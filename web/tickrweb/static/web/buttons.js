@@ -5,7 +5,8 @@
 // - A screen reader or switch activation (a click with no press before it): no hold; a short
 //   confirmation with the same consequence text opens instead.
 // When the hold completes, a submit button sends its form once (app.js then shows Loading);
-// any other control gets a "b-held" event. Done is shown by the next page, never guessed here.
+// any other control (type=button, the tour's end button) never gets a click: listen for its
+// "b-held" event instead. Done is shown by the next page, never guessed here.
 // Without this file a hold button is a plain button.
 (function () {
   const ROLLBACK_MS = 200; // the fill's roll back after an early release (ButtonLib)
@@ -31,8 +32,9 @@
     const dialog = document.createElement('dialog');
     dialog.className = 'b-confirm';
     const text = document.createElement('p');
-    const consequence = el.querySelector('.cq');
-    text.textContent = consequence ? consequence.textContent : (el.getAttribute('aria-label') || el.textContent.trim());
+    // The consequence line, else the title alone (never the card's hidden Done and Loading texts).
+    const said = el.querySelector('.cq') || el.querySelector('.t0');
+    text.textContent = said ? said.textContent : (el.getAttribute('aria-label') || el.textContent.trim());
     const acts = document.createElement('div');
     acts.className = 'acts';
     const cancel = document.createElement('button');
@@ -65,7 +67,7 @@
       if (start === null) return;
       const p = Math.min(1, (now - start) / ms);
       progress(el, p);
-      if (p >= 1) { start = null; complete(el); return; }
+      if (p >= 1) { start = null; settle(); complete(el); return; }
       frame = requestAnimationFrame(tick);
     };
     const begin = () => {
@@ -75,7 +77,11 @@
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(tick);
     };
+    // The press's own click (if the browser sends one) comes in this task; after it, a click
+    // with no press is a screen reader's again. Keyboard presses send no click (prevented).
+    const settle = () => setTimeout(() => { pressed = false; }, 0);
     const release = () => {
+      settle();
       if (start === null) return;
       start = null;
       cancelAnimationFrame(frame);
