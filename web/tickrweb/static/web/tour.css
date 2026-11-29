@@ -52,17 +52,17 @@ span.cfoot[aria-disabled=true]{cursor:default}
 .touring .dpill{position:fixed;top:16px;right:24px}
 @media (max-width:860px){.touring .dpill{top:16px;right:72px;z-index:42}}
 
-/* Coach-mark scrim: the page behind takes no presses; the lit card is a hole in it */
-.tscrim{position:fixed;inset:0;z-index:40}
-.tspot{position:fixed;left:0;top:0;width:0;height:0;border-radius:18px;box-shadow:0 0 0 200vmax rgba(3,5,12,.62),0 0 0 2px var(--teal)}
-@media (prefers-color-scheme:light){.tspot{box-shadow:0 0 0 200vmax rgba(14,20,48,.45),0 0 0 2px var(--teal)}}
+/* Coach-mark scrim: one still layer over the page that takes no presses. The lit card rises above
+   it (z-index), so moving to the next card repaints two cards and nothing else, and scrolling moves
+   the card and its tip natively with the page (no script runs while the page scrolls). */
+.tscrim{position:fixed;inset:0;z-index:40;background:rgba(3,5,12,.62)}
+@media (prefers-color-scheme:light){.tscrim{background:rgba(14,20,48,.45)}}
+.demo .card.tlit{position:relative;z-index:41;overflow:visible;box-shadow:0 0 0 2px var(--teal)}
 
-/* A move to the next card glides; scrolling follows at once */
-.tmove .tspot{transition:transform .32s cubic-bezier(.2,.8,.2,1),width .32s cubic-bezier(.2,.8,.2,1),height .32s cubic-bezier(.2,.8,.2,1)}
-.tmove .ttip{transition:transform .32s cubic-bezier(.2,.8,.2,1)}
-
-/* Tip: title, text and an arrow to the card; no controls (they live in the bar) */
-.ttip{position:fixed;left:0;top:0;z-index:43;width:min(340px,calc(100vw - 32px));padding:14px 16px;border-radius:16px;border:1px solid var(--line2);background:var(--card);box-shadow:var(--shadow)}
+/* Tip: title, text and an arrow to the card; no controls (they live in the bar). It sits in the
+   page (absolute), so it scrolls with its card; a new tip fades in where it belongs. */
+.ttip{position:absolute;left:0;top:0;z-index:43;width:min(340px,calc(100vw - 32px));padding:14px 16px;border-radius:16px;border:1px solid var(--line2);background:var(--card);box-shadow:var(--shadow);will-change:opacity,transform;transition:opacity .2s ease}
+.ttip.out{opacity:0;transition:none}
 .ttip b{display:block;font-size:16px;font-weight:650;margin-bottom:4px}
 .ttip p{color:var(--mut);font-size:14px;line-height:1.45}
 .ttip .warn{color:var(--amber2);font-weight:600}
@@ -70,10 +70,10 @@ span.cfoot[aria-disabled=true]{cursor:default}
 .ttip.below .tarr{top:-8px;border-right:0;border-bottom:0}
 .ttip.above .tarr{bottom:-8px;border-left:0;border-top:0}
 
-/* The bar: one glass capsule centred at the bottom of the viewport */
-.tbar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));z-index:44;display:flex;align-items:center;gap:10px;width:min(440px,calc(100vw - 24px));height:66px;padding:8px 13px;border-radius:30px;border:1px solid var(--line2);background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:var(--shadow);transform:translateX(-50%)}
+/* The bar: one capsule centred at the bottom of the viewport. It sits over the scrim, so it is a
+   solid card: a backdrop blur there would only cost a repaint per scrolled frame. */
+.tbar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));z-index:44;display:flex;align-items:center;gap:10px;width:min(440px,calc(100vw - 24px));height:66px;padding:8px 13px;border-radius:30px;border:1px solid var(--line2);background:color-mix(in srgb,var(--card) 94%,var(--tx));box-shadow:var(--shadow);transform:translateX(-50%)}
 .tbar[hidden],.ttip[hidden],.tscrim[hidden],.ttoast[hidden]{display:none}
-@media (prefers-reduced-transparency:reduce){.tbar{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
 .tbar .b-ico>svg:not(.ring){width:19px;height:19px;stroke-width:2.4}
 .tbar .b-ico.tx .ring{inset:-6px;width:calc(100% + 12px);height:calc(100% + 12px)}
 .tbar .b-ico.tx .ring .tr{stroke:color-mix(in srgb,var(--line2) 50%,transparent)}
@@ -118,6 +118,6 @@ span.cfoot[aria-disabled=true]{cursor:default}
 
 @media (prefers-reduced-motion:reduce){
   .demo .card,.demo .deq .ln,.ttoast{animation:none!important}
-  .tmove .tspot,.tmove .ttip,.tdots i,.tlab{transition:none!important}
+  .ttip,.tdots i,.tlab{transition:none!important}
   .tbar:has(.tx.on) .tdots i.rest{transform:none;transition:none}
 }
