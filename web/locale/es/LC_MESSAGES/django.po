@@ -873,9 +873,13 @@ msgstr "%(email)s ahora es administrador"
 msgid "%(email)s is no longer an admin"
 msgstr "%(email)s ya no es administrador"
 
-#: tickrweb/templates/usersessions/usersession_list.html:7
+#: tickrweb/templates/usersessions/usersession_list.html:8
 msgid "Browsers signed in to tickr.bot."
 msgstr "Navegadores con sesión iniciada en tickr.bot."
+
+#: tickrweb/templates/usersessions/usersession_list.html:8
+msgid "The Mac, iPhone and iPad apps are not listed here yet: sign one out in the app, under Settings › Sign Out."
+msgstr "Las apps de Mac, iPhone y iPad aún no aparecen aquí: cierra su sesión en la app, en Ajustes › Cerrar sesión."
 
 #: tickrweb/templates/usersessions/usersession_list.html:9
 msgid "Browsers"
