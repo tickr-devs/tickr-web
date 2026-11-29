@@ -122,7 +122,10 @@
     el.addEventListener('click', (e) => {
       e.preventDefault();
       if (pressed) { pressed = false; return; }
-      if (!el.dataset.held && !el.disabled) confirmFirst(el);
+      if (el.dataset.held || el.disabled) return;
+      // data-confirm="none": the activation itself is the answer (the tour's end button ends the
+      // tour at once for a screen reader, as the apps do); nothing irreversible may use it.
+      if (el.dataset.confirm === 'none') complete(el); else confirmFirst(el);
     });
   });
 

@@ -279,6 +279,8 @@ BUTTON_HOLD_MS = {
     "destructive": 1500,
     # Remove a broker key: hold, then a fresh passkey check.
     "broker_remove": 2000,
+    # End the account tour early (its ✕ and the Esc key): the apps' tour hold.
+    "tour_end": 1200,
 }
 
 LOGGING = {

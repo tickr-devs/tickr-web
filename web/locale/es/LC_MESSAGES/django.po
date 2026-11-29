@@ -1088,3 +1088,216 @@ msgstr "Enviado una vez · esperando"
 #: tickrweb/templates/waitlist/result.html:14
 msgid "Your address is deleted from the list. This can't be undone."
 msgstr "Tu dirección se borra de la lista. No se puede deshacer."
+
+msgid "Net after fees · 3 trades · 2 open"
+msgstr "Neto tras comisiones · 3 operaciones · 2 abiertas"
+
+msgid "Running · regular session"
+msgstr "En marcha · sesión regular"
+
+msgid "Open positions · 2 of 20"
+msgstr "Posiciones abiertas · 2 de 20"
+
+msgid "Stop at broker"
+msgstr "Stop en el bróker"
+
+msgid "40 sh · 24.18 → stop 23.62"
+msgstr "40 acc. · 24.18 → stop 23.62"
+
+msgid "120 sh · 7.41 → stop 7.18"
+msgstr "120 acc. · 7.41 → stop 7.18"
+
+msgid "Daily loss limit"
+msgstr "Límite de pérdida diaria"
+
+msgid "$110 of $500 used, fees included"
+msgstr "$110 de $500 usados, comisiones incluidas"
+
+msgid "Settings"
+msgstr "Ajustes"
+
+msgid "Live"
+msgstr "En vivo"
+
+msgid "MATCH"
+msgstr "CUADRE"
+
+msgid "records match the broker"
+msgstr "registros iguales al bróker"
+
+msgid "NO ENTRY"
+msgstr "SIN ENTRADA"
+
+msgid "LMNO: spread 0.9% over your 0.5%"
+msgstr "LMNO: diferencial 0.9 % sobre su 0.5 %"
+
+msgid "STOP"
+msgstr "STOP"
+
+msgid "WXYZ stop 7.18 confirmed at broker"
+msgstr "stop 7.18 de WXYZ confirmado en el bróker"
+
+msgid "ORDER"
+msgstr "ORDEN"
+
+msgid "buy 120 WXYZ limit 7.41, sent once"
+msgstr "compra 120 WXYZ límite 7.41, enviada una vez"
+
+msgid "RISK"
+msgstr "RIESGO"
+
+msgid "120 shares, inside your limits"
+msgstr "120 acciones, dentro de sus límites"
+
+msgid "MODEL"
+msgstr "MODELO"
+
+msgid "entry signal on WXYZ"
+msgstr "señal de entrada en WXYZ"
+
+msgid "Broker"
+msgstr "Bróker"
+
+msgid "Paper key"
+msgstr "Clave paper"
+
+msgid "Working"
+msgstr "Funciona"
+
+msgid "Margin · •••• 4821"
+msgstr "Margen · •••• 4821"
+
+msgid "Live key"
+msgstr "Clave live"
+
+msgid "Model"
+msgstr "Modelo"
+
+msgid "Version"
+msgstr "Versión"
+
+msgid "Your model · v3"
+msgstr "Su modelo · v3"
+
+msgid "Trained"
+msgstr "Entrenado"
+
+msgid "Nov 26"
+msgstr "26 nov"
+
+msgid "Trading since"
+msgstr "Opera desde"
+
+msgid "Nov 27"
+msgstr "27 nov"
+
+msgid "Apps and devices"
+msgstr "Apps y dispositivos"
+
+msgid "Mac"
+msgstr "Mac"
+
+msgid "Signed in"
+msgstr "Sesión iniciada"
+
+msgid "iPhone"
+msgstr "iPhone"
+
+msgid "Signed in · alerts on"
+msgstr "Sesión iniciada · alertas activas"
+
+msgid "Today 09:12 ET"
+msgstr "Hoy 09:12 ET"
+
+msgid "Your day at a glance"
+msgstr "Su día de un vistazo"
+
+msgid "Net after fees, trades and whether the bot is running."
+msgstr "Neto tras comisiones, operaciones y si el bot funciona."
+
+msgid "For the tour this is an example day: nothing is sent to your bot, and your own data comes back when the tour ends."
+msgstr "Durante la guía es un día de ejemplo: no se envía nada a su bot y sus datos vuelven al terminar."
+
+msgid "Open positions and their stops"
+msgstr "Posiciones abiertas y sus stops"
+
+msgid "Each position shows its stop. In the regular session the stop is at your broker; before 9:30 and after 16:00 the bot watches it."
+msgstr "Cada posición muestra su stop. En la sesión regular el stop está en su bróker; antes de las 9:30 y después de las 16:00 lo vigila el bot."
+
+msgid "Journal: every step and its reason"
+msgstr "Diario: cada paso y su motivo"
+
+msgid "Entries, exits and skipped entries, each with the reason it was recorded. The full journal is on the Bot page."
+msgstr "Entradas, salidas y entradas omitidas, cada una con el motivo registrado. El diario completo está en la página Bot."
+
+msgid "Your model and its past days"
+msgstr "Su modelo y sus días pasados"
+
+msgid "The version trading now, when it was trained, and how it would have done on past days it never saw."
+msgstr "La versión que opera ahora, cuándo se entrenó y cómo le habría ido en días pasados que nunca vio."
+
+msgid "Limits: tighten now, loosen next session"
+msgstr "Límites: endurecer ya, ampliar en la próxima sesión"
+
+msgid "Tightening applies at once. Loosening needs your passkey and starts at the next session."
+msgstr "Endurecer se aplica al momento. Ampliar requiere su llave de acceso y empieza en la próxima sesión."
+
+msgid "Broker keys: paper now, live prepared here"
+msgstr "Claves del bróker: paper ahora, live se prepara aquí"
+
+msgid "Connect paper first. Live is prepared here and turned on in the app."
+msgstr "Conecte primero paper. Live se prepara aquí y se activa en la app."
+
+msgid "Install the apps, sign devices out"
+msgstr "Instale las apps y cierre sesión en dispositivos"
+
+msgid "Pause, stop and close positions in the Mac, iPhone and iPad apps. Here you see where you are signed in."
+msgstr "Pause, detenga y cierre posiciones en las apps de Mac, iPhone y iPad. Aquí ve dónde tiene la sesión iniciada."
+
+msgid "Passkeys and sign-in"
+msgstr "Llaves de acceso e inicio de sesión"
+
+msgid "Sign in with a passkey (Face ID or Touch ID). An authenticator app is the second step."
+msgstr "Entre con una llave de acceso (Face ID o Touch ID). Una app de autenticación es el segundo paso."
+
+msgid "Tour controls"
+msgstr "Controles de la guía"
+
+msgid "Hold to end the tour"
+msgstr "Mantenga pulsado para terminar la guía"
+
+msgid "1 tip left won’t be shown"
+msgstr "No se mostrará 1 consejo más"
+
+msgid "{n} tips left won’t be shown"
+msgstr "No se mostrarán {n} consejos más"
+
+msgid "End tour"
+msgstr "Terminar guía"
+
+msgid "Step {n} of {total}"
+msgstr "Paso {n} de {total}"
+
+msgid "{n} of {total}"
+msgstr "{n} de {total}"
+
+msgid "Next"
+msgstr "Siguiente"
+
+msgid "Done"
+msgstr "Listo"
+
+msgid "Esc hold to end · ← → back · next"
+msgstr "Mantener Esc para terminar · ← → atrás · siguiente"
+
+msgid "Tour ended · your own data is back"
+msgstr "Guía terminada · sus datos han vuelto"
+
+msgid "Demo data: an example day for the tour"
+msgstr "Datos de ejemplo: un día de ejemplo para la guía"
+
+msgid "Demo data"
+msgstr "Datos de ejemplo"
+
+msgid "Take the tour"
+msgstr "Ver la guía"
