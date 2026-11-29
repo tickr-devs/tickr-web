@@ -286,3 +286,43 @@ input.code[aria-invalid=true]{animation:shake .3s cubic-bezier(.36,.07,.19,.97);
   [aria-busy=true]::before{animation-duration:2.4s}
 }
 @keyframes fade{from{opacity:0}}
+
+/* Site 2.0 account area (boards Site2Overview, Site2Bot, Site2Settings, Site2Apps): every signed-in
+   page. Roomier cards (radius 22), sans-serif section labels, a larger title, the selected page in
+   teal, and cards that rise in once on arrival. The entrance pages keep the sign-in look above. */
+.shell .content{padding:36px 44px 72px}
+.shell .inner{max-width:1180px;gap:20px}
+.shell .h1{font-size:34px;letter-spacing:-.035em}
+.shell .lbl{font:600 12px/1.2 var(--text);letter-spacing:.12em}
+.shell .tick{display:none}
+.shell .card{gap:14px;padding:20px 22px;border-radius:22px}
+.shell .cfoot{min-height:48px;margin:auto -22px -20px;padding:8px 16px 8px 22px;width:calc(100% + 44px)}
+.shell .grid2,.shell .grid3{gap:16px}
+.navi[aria-current=page]{background:color-mix(in srgb,var(--teal) 12%,transparent);color:var(--teal2)}
+@media (hover:hover) and (pointer:fine){.navi[aria-current=page]:hover{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal2)}}
+.shell .inner>.card,.shell .grid2>.card,.shell .grid3>.card{animation:card-in .6s cubic-bezier(.2,.8,.2,1) both}
+.shell .grid2>.card:nth-child(2),.shell .grid3>.card:nth-child(2){animation-delay:.05s}
+.shell .grid2>.card:nth-child(3),.shell .grid3>.card:nth-child(3){animation-delay:.1s}
+.shell .grid2>.card:nth-child(n+4),.shell .grid3>.card:nth-child(n+4){animation-delay:.15s}
+html.ptr-swapped .shell .card{animation:none}
+@keyframes card-in{from{opacity:0;transform:translateY(12px)}}
+@media (max-width:860px){
+  .shell .content{padding:20px 16px 44px}
+  .shell .h1{font-size:30px}
+  .shell .card{padding:18px 18px;border-radius:20px}
+  .shell .cfoot{margin:auto -18px -18px;padding:8px 12px 8px 18px;width:calc(100% + 36px)}
+}
+@media (prefers-reduced-motion:reduce){.shell .card{animation:none!important}}
+
+/* Pull to refresh on touch screens (refresh.js, spec p-webptr): the browser's own pull is off on
+   the account area only, and the apps' ring shows in the gap above the page. */
+html.ptr,html.ptr body{overscroll-behavior-y:none}
+.ptr-ring{position:fixed;left:50%;top:0;z-index:30;width:28px;height:28px;opacity:0;pointer-events:none;transform:translate3d(-50%,0,0)}
+.ptr-ring svg{display:block;width:28px;height:28px;transform:rotate(-90deg)}
+.ptr-ring circle{fill:none;stroke-width:2.5}
+.ptr-ring .tr{stroke:color-mix(in srgb,var(--dim) 22%,transparent)}
+.ptr-ring .fg{stroke:var(--dim);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0) * 100)}
+.ptr-ring.spin svg{animation:ptr-turn .9s linear infinite}
+@keyframes ptr-turn{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
+@media (prefers-reduced-motion:reduce){.ptr-ring.spin svg{animation:ptr-pulse 2.4s ease-in-out infinite alternate}}
+@keyframes ptr-pulse{from{opacity:1}to{opacity:.6}}

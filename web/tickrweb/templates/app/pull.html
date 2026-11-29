@@ -1,0 +1,2 @@
+{% load static %}{# Pull to refresh (spec p-webptr). Only read-only pages include it: a pull swaps the page's content, so a page with typed fields or scripts bound at load (security, password, passkeys) never does. #}
+<script src="{% static 'web/refresh.js' %}" defer></script>

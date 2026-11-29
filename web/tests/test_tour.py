@@ -65,3 +65,19 @@ def test_the_first_tip_says_the_data_is_an_example_in_both_languages(language, s
     html = _overview(language)
     assert said in html
     assert ("Demo data" if language == "en" else "Datos de ejemplo") in html
+
+
+def test_only_read_only_pages_load_the_pull_to_refresh():
+    # A pull swaps the page's content, so pages with typed fields or scripts bound at load
+    # (security, password, passkeys, sessions) never load it, nor does the sign-in page.
+    user = get_user_model().objects.create_user(username="m", email="member@example.com")
+    client = Client()
+    client.force_login(user)
+    for name in ("cabinet", "bot", "apps"):
+        assert "web/refresh.js" in client.get(reverse(name)).content.decode(), name
+    for name in ("account_set_password", "mfa_index", "usersessions_list"):
+        response = client.get(reverse(name))
+        assert response.status_code == 200, name
+        assert "web/refresh.js" not in response.content.decode(), name
+    signin = Client().get(reverse("account_login")).content.decode()
+    assert "web/refresh.js" not in signin

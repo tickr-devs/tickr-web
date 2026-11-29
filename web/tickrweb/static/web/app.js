@@ -23,7 +23,7 @@
   });
 
   // Early access: a tap anywhere on a row ticks it; the button counts the ticked rows.
-  document.querySelectorAll('table.pick').forEach(table => {
+  const bindPick = (root) => root.querySelectorAll('table.pick').forEach(table => {
     const form = table.closest('form');
     const button = form && form.querySelector('button[data-count-label]');
     const boxes = Array.from(table.querySelectorAll('input[type=checkbox]'));
@@ -46,6 +46,7 @@
     });
     update();
   });
+  bindPick(document);
 
   // Phone menu (a <details>): grows from its button, shrinks back on close; closes on Escape or a
   // tap outside it.
@@ -68,7 +69,7 @@
   if (wrong) { wrong.focus(); wrong.select(); }
 
   // Wide tables scroll sideways without a scroll bar; a soft fade at the edge says there is more.
-  document.querySelectorAll('.scroll').forEach(box => {
+  const bindScroll = (root) => root.querySelectorAll('.scroll').forEach(box => {
     const edge = () => {
       const more = box.scrollLeft + box.clientWidth < box.scrollWidth - 1;
       box.classList.toggle('more-r', more);
@@ -78,4 +79,8 @@
     window.addEventListener('resize', edge);
     edge();
   });
+  bindScroll(document);
+
+  // A pull to refresh swaps in a new part of the page (refresh.js): give it the same touches.
+  document.addEventListener('tickr:swap', (e) => { bindPick(e.target); bindScroll(e.target); });
 })();
