@@ -1,9 +1,11 @@
 {% extends "app/shell.html" %}
-{% load i18n %}
+{% load i18n static %}
 {# Overview (SiteCabinet, "overview"). What is not built yet is marked In development, never shown as broken. #}
 {% block head_title %}{% translate "Overview" %}{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'web/tour.css' %}"><script src="{% static 'web/tour.js' %}" defer></script>{% endblock %}
 {% block content %}
-<div class="ph"><h1 class="h1">{% translate "Overview" %}</h1></div>
+<div class="ph"><h1 class="h1" tabindex="-1">{% translate "Overview" %}</h1><span class="dpill" data-demo-pill role="note" aria-label="{% translate 'Demo data: an example day for the tour' %}" hidden><span class="dot"></span>{% translate "Demo data" %}</span></div>
+<div data-own>
 {% if not passkey_count %}
 <div class="ban warning mid"><span class="gi">{% include "icons/key.svg" %}</span><span class="bt"><b>{% translate "Add a passkey." %}</b><span>{% translate "Sign in with Face ID or Touch ID. The admin sections and the apps need it." %}</span></span><a class="b-pri sm" href="{% url 'mfa_add_webauthn' %}">{% translate "Add passkey" %}</a></div>
 {% endif %}
@@ -50,4 +52,7 @@
 </section>
 {% endif %}
 </div>
+</div>
+{% include "cabinet/demo.html" %}
+{% include "cabinet/tour.html" %}
 {% endblock %}
