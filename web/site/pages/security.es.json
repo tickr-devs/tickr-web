@@ -55,7 +55,7 @@
  "y1b": "Limite la clave a nuestros servidores",
  "y1p": "Al crear la clave, su bróker le permite indicar desde qué direcciones se puede usar. Le mostramos las nuestras. Así, una clave copiada no sirve en ningún otro lugar.",
  "y2b": "Desactívela en un solo lugar",
- "y2p": "Si algo no le cuadra, revoque la clave en su bróker. El bot deja de operar al instante y los stops que ya están en su bróker siguen ahí. Antes de las 9:30 o después de las 16:00 el bot ya no puede vigilar un stop, así que cierre usted cualquier posición abierta.",
+ "y2p": "Si algo no le cuadra, revoque la clave en su bróker. El bot deja de operar al instante. Un stop que ya está en su bróker dura hasta las 16:00 de ese día, así que cierre usted las posiciones abiertas antes de esa hora, o de inmediato antes de las 9:30 o después de las 16:00, cuando el bot ya no puede vigilar un stop.",
  "rep": "¿Encontró un problema de seguridad? Escriba a hello@tickr.bot.",
  "h2e": "¿Preguntas sobre seguridad?",
  "endCta": "Leer las preguntas frecuentes ›"

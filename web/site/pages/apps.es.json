@@ -61,7 +61,7 @@
  "f2b": "Los avisos que usted elige",
  "f2p": "Entradas, salidas, stops, pausas y el cierre del día. Active o desactive cada uno. Lo que requiere su atención nunca llega en silencio.",
  "f3b": "Un toque para detener",
- "f3p": "Detenga el bot, cierre una posición o cierre todo desde el bolsillo. Los stops en su bróker siguen ahí hasta que se cierran las posiciones.",
+ "f3p": "Detenga el bot, cierre una posición o cierre todo desde el bolsillo. Un stop en su bróker dura hasta las 16:00 de ese día.",
  "f4b": "Face ID para lo importante",
  "f4p": "Aflojar un ajuste de protección pide Face ID, se aplica en la siguiente sesión y le envía un correo.",
  "k3": "Disponibilidad",
