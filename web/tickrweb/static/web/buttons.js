@@ -1,0 +1,129 @@
+// tickr.bot button library: hold-to-confirm for every [data-hold] control (buttons.css).
+// data-hold is the hold in milliseconds, written by the template from settings.BUTTON_HOLD_MS.
+// - Pointer: press and hold; release early and the fill rolls back in 0.2 s.
+// - Keyboard: hold Space or Return the same way.
+// - A screen reader or switch activation (a click with no press before it): no hold; a short
+//   confirmation with the same consequence text opens instead.
+// When the hold completes, a submit button sends its form once (app.js then shows Loading);
+// any other control gets a "b-held" event. Done is shown by the next page, never guessed here.
+// Without this file a hold button is a plain button.
+(function () {
+  const ROLLBACK_MS = 200; // the fill's roll back after an early release (ButtonLib)
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const progress = (el, p) => {
+    el.style.setProperty('--p', String(p));
+    el.classList.toggle('on', p > 0 && p < 1);
+  };
+
+  const complete = (el) => {
+    el.dataset.held = '1';
+    progress(el, 1);
+    el.classList.remove('on');
+    if (el.type === 'submit' && el.form) {
+      el.form.requestSubmit(el);
+    } else {
+      el.dispatchEvent(new CustomEvent('b-held', { bubbles: true }));
+    }
+  };
+
+  const confirmFirst = (el) => {
+    const dialog = document.createElement('dialog');
+    dialog.className = 'b-confirm';
+    const text = document.createElement('p');
+    const consequence = el.querySelector('.cq');
+    text.textContent = consequence ? consequence.textContent : (el.getAttribute('aria-label') || el.textContent.trim());
+    const acts = document.createElement('div');
+    acts.className = 'acts';
+    const cancel = document.createElement('button');
+    cancel.type = 'button';
+    cancel.className = 'b-sec sm';
+    cancel.textContent = el.dataset.cancelLabel || '';
+    const ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'b-pri sm';
+    ok.textContent = el.dataset.confirmLabel || '';
+    acts.append(cancel, ok);
+    dialog.append(text, acts);
+    document.body.append(dialog);
+    const close = () => { dialog.close(); dialog.remove(); el.focus(); };
+    cancel.addEventListener('click', close);
+    dialog.addEventListener('cancel', (e) => { e.preventDefault(); close(); });
+    ok.addEventListener('click', () => { dialog.close(); dialog.remove(); complete(el); });
+    dialog.showModal();
+    cancel.focus();
+  };
+
+  document.querySelectorAll('[data-hold]').forEach((el) => {
+    const ms = Number(el.dataset.hold);
+    if (!(ms > 0)) return;
+    let start = null; // when the press began (performance.now), null when not pressed
+    let frame = 0;
+    let pressed = false; // a pointer or key press preceded the next click
+
+    const tick = (now) => {
+      if (start === null) return;
+      const p = Math.min(1, (now - start) / ms);
+      progress(el, p);
+      if (p >= 1) { start = null; complete(el); return; }
+      frame = requestAnimationFrame(tick);
+    };
+    const begin = () => {
+      if (el.disabled || el.dataset.held || el.getAttribute('aria-busy') === 'true') return;
+      pressed = true;
+      start = performance.now();
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(tick);
+    };
+    const release = () => {
+      if (start === null) return;
+      start = null;
+      cancelAnimationFrame(frame);
+      const from = parseFloat(el.style.getPropertyValue('--p')) || 0;
+      if (reduce || from === 0) { progress(el, 0); return; }
+      const t0 = performance.now();
+      const back = (now) => {
+        const k = Math.min(1, (now - t0) / ROLLBACK_MS);
+        progress(el, from * (1 - k));
+        if (k < 1 && start === null) frame = requestAnimationFrame(back);
+      };
+      frame = requestAnimationFrame(back);
+    };
+
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      begin();
+    });
+    el.addEventListener('pointerup', release);
+    el.addEventListener('pointercancel', release);
+    el.addEventListener('lostpointercapture', release);
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+    el.addEventListener('keydown', (e) => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      if (!e.repeat) begin();
+    });
+    el.addEventListener('keyup', (e) => {
+      if (e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault();
+      release();
+    });
+    // A click never sends on its own: after a press it is the press's click (ignored); with no
+    // press before it, it came from a screen reader or switch control: confirm instead of a hold.
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      if (pressed) { pressed = false; return; }
+      if (!el.dataset.held && !el.disabled) confirmFirst(el);
+    });
+  });
+
+  // Back with the browser's Back button: the page shows as it was left, so make it holdable again.
+  window.addEventListener('pageshow', () => {
+    document.querySelectorAll('[data-held]').forEach((el) => {
+      delete el.dataset.held;
+      progress(el, 0);
+    });
+  });
+})();

@@ -1064,3 +1064,23 @@ msgstr "%(email)s ahora es administrador."
 #, python-format
 msgid "%(email)s is no longer an admin."
 msgstr "%(email)s ya no es administrador."
+
+#: tickrweb/templates/app/action.html:1
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: tickrweb/templates/app/action.html:1
+msgid "Hold"
+msgstr "Mantener"
+
+#: tickrweb/templates/app/action.html:1
+msgid "Tap"
+msgstr "Tocar"
+
+#: tickrweb/templates/app/action.html:1
+msgid "Sent once · waiting"
+msgstr "Enviado una vez · esperando"
+
+#: tickrweb/templates/waitlist/result.html:14
+msgid "Your address is deleted from the list. This can't be undone."
+msgstr "Tu dirección se borra de la lista. No se puede deshacer."

@@ -8,7 +8,7 @@
 <div class="grid2">
 {% with n=authenticators.webauthn|length %}
 <section class="card"><div class="ch">{% translate "Passkeys" as t %}{% include "app/label.html" with text=t %}<span class="note">{{ n }}</span></div>
-{% for a in authenticators.webauthn %}<div class="lrow"><span class="it" style="--itc:var(--teal)">{% include "icons/key.svg" %}</span><span class="sp">{{ a.name }}<small class="num">{{ a.instance.created_at|date:"M j, Y" }}</small></span><a class="bs sm dest" href="{% url 'mfa_remove_webauthn' pk=a.instance.pk %}">{% translate "Remove" %}</a></div>{% empty %}<p class="lede" style="color:var(--amber2)">{% translate "None yet" %}</p>{% endfor %}
+{% for a in authenticators.webauthn %}<div class="lrow"><span class="it" style="--itc:var(--teal)">{% include "icons/key.svg" %}</span><span class="sp">{{ a.name }}<small class="num">{{ a.instance.created_at|date:"M j, Y" }}</small></span><a class="b-lnk" href="{% url 'mfa_remove_webauthn' pk=a.instance.pk %}">{% translate "Remove" %}</a></div>{% empty %}<p class="lede" style="color:var(--amber2)">{% translate "None yet" %}</p>{% endfor %}
 {% url 'mfa_add_webauthn' as add_url %}{% translate "Add a passkey" as label %}{% include "app/foot.html" with href=add_url label=label count=None %}
 </section>
 {% endwith %}

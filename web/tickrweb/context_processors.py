@@ -1,5 +1,7 @@
 """What every signed-in page's frame needs: the side navigation and whether the admin parts show."""
 
+from django.conf import settings
+
 from .roles import admin_session, is_admin
 
 # (url prefix, label key) of the side navigation; admin items only for an admin.
@@ -31,3 +33,8 @@ def frame(request):
         "nav_admin": is_admin(request.user),
         "admin_session": admin_session(request),
     }
+
+
+def buttons(request):
+    """The button library's hold durations (settings.BUTTON_HOLD_MS), on every page."""
+    return {"hold_ms": settings.BUTTON_HOLD_MS}

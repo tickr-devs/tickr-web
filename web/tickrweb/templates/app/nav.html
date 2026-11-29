@@ -10,4 +10,4 @@
 <a class="navi" href="{% url 'people' %}"{% if nav_active == "/app/people" %} aria-current="page"{% endif %}>{% include "icons/people.svg" %}<span>{% translate "People" %}</span></a>
 {% endif %}
 <div class="me"><div class="who"><span class="it" style="--itc:var(--teal);border-radius:99px">{% include "icons/people.svg" %}</span><div><b>{{ user.email }}</b><span class="note">{% if nav_admin %}{% translate "Admin" %}{% else %}{% translate "Member" %}{% endif %}</span></div></div>
-<div class="ft">{% include "app/lang.html" %}<form class="inline" method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="lk" type="submit">{% translate "Sign out" %}</button></form></div></div>
+<div class="ft">{% include "app/lang.html" %}<form class="inline" method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="b-sec sm" type="submit">{% translate "Sign out" %}</button></form></div></div>

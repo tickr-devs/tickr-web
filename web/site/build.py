@@ -21,6 +21,8 @@ import sys
 from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).parent
+# Files the site shares with the web app (one button library for both): published name -> file.
+SHARED = {"buttons.css": ROOT.parent / "tickrweb" / "static" / "web" / "buttons.css"}
 PAGES = [
     "index",
     "404",
@@ -83,7 +85,7 @@ def form(n, lang):
 <input type="hidden" name="lang" value="{lang}">
 <div class="field-row">
 <input id="email{i}" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" data-i18n-ph="emailPh">
-<button type="submit" data-i18n="cta">Join the beta</button>
+<button class="b-pri" type="submit" data-i18n="cta">Join the beta</button>
 </div>
 <p class="note msg" role="status" aria-live="polite" data-i18n="formNote">One email when the beta opens. Nothing else.</p>
 <div class="done" tabindex="-1" role="status" hidden>
@@ -133,9 +135,14 @@ def url(slug, mode, depth, lang="en"):
     return f"{up}{pre}index.html" if slug == "index" else f"{up}{pre}{slug}/index.html"
 
 
+def source(name):
+    """Where an asset's file is: the site's own assets, or a file it shares with the web app."""
+    return SHARED.get(name, ROOT / "assets" / name)
+
+
 def asset(name, mode, depth):
     # ?v= is the file's content hash: a deploy changes the URL, so no browser keeps an old copy.
-    v = hashlib.sha256((ROOT / "assets" / name).read_bytes()).hexdigest()[:10]
+    v = hashlib.sha256(source(name).read_bytes()).hexdigest()[:10]
     path = f"/assets/{name}" if mode == "site" else "../" * depth + f"assets/{name}"
     return f"{path}?v={v}"
 
@@ -161,8 +168,8 @@ def header(cur, mode, depth, lang):
 <div class="top-r">
 <nav class="seg" aria-label="Language" data-i18n-aria="langLabel">{seg}</nav>
 <a class="signin" href="/login" data-i18n="signIn">Sign in</a>
-<a class="btn" href="{url("early-access", mode, depth, lang)}#signup" data-i18n="nJoin">Join the beta</a>
-<button class="menu-b" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu" data-i18n-aria="menu"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7h16M3 15h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
+<a class="b-pri sm" href="{url("early-access", mode, depth, lang)}#signup" data-i18n="nJoin">Join the beta</a>
+<button class="b-ico menu-b" type="button" aria-controls="nav" aria-expanded="false" aria-label="Menu" data-i18n-aria="menu"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7h16M3 15h16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
 </div>
 </div>
 </header>'''
@@ -286,6 +293,8 @@ def build(mode):
     (out / "assets").mkdir(parents=True)
     for f in (ROOT / "assets").iterdir():
         shutil.copy(f, out / "assets" / f.name)
+    for name, f in SHARED.items():
+        shutil.copy(f, out / "assets" / name)
     for name in PAGES:
         raw = (ROOT / "pages" / f"{name}.html").read_text()
         meta_line, body = raw.split("\n", 1)
@@ -346,6 +355,7 @@ def page_html(name, meta, body, mode, depth, lang):
 <link rel="icon" type="image/svg+xml" href="{FAVICON}">
 <script>{head_js(other, None if name == "404" else url(name, mode, depth, other))}</script>
 <link rel="stylesheet" href="{asset("site.css", mode, depth)}">
+<link rel="stylesheet" href="{asset("buttons.css", mode, depth)}">
 </head>
 <body>
 {header(name, mode, depth, lang)}

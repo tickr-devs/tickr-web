@@ -2,7 +2,7 @@
 {% load i18n %}
 {# Two-step verification (SiteSignIn, "two-step"): an authenticator or recovery code, or a passkey. #}
 {% block head_title %}{% translate "Sign in" %}{% endblock head_title %}
-{% block back %}<button type="submit" form="logout-from-stage" class="bk">{% include "icons/back.svg" %}{% translate "Back" %}</button>{% endblock %}
+{% block back %}<button type="submit" form="logout-from-stage" class="b-ico" aria-label="{% translate 'Back' %}">{% include "icons/back.svg" %}</button>{% endblock %}
 {% block content %}
 <div class="head"><h1 class="h1">{% translate "Two-step verification" %}</h1><p class="lede">{% translate "Enter the 6-digit code from your authenticator app, or one of your recovery codes. Each recovery code works once." %}</p></div>
 {% if form.errors %}<div class="ban error" role="alert"><span class="gi">{% include "icons/alert.svg" %}</span><span class="bt">{% for f in form %}{% for e in f.errors %}<b>{{ e }}</b>{% endfor %}{% endfor %}{% for e in form.non_field_errors %}<b>{{ e }}</b>{% endfor %}</span></div>{% endif %}
@@ -11,7 +11,7 @@
 <form method="post" action="{{ action_url }}" class="fstack" style="padding-bottom:8px">
 {% csrf_token %}
 {% for field in form %}{% if field.is_hidden %}{{ field }}{% else %}<label class="sr" for="{{ field.id_for_label }}">{% translate "Code" %}</label><input class="code" type="text" name="{{ field.html_name }}" id="{{ field.id_for_label }}" autocomplete="one-time-code" placeholder="······" required autofocus{% if form.errors %} aria-invalid="true" value="{{ field.value|default:'' }}"{% endif %}>{% endif %}{% endfor %}
-<button type="submit" class="bp tall">{% translate "Verify" %}</button>
+<button type="submit" class="b-pri">{% translate "Verify" %}</button>
 </form>
 {% if "webauthn" in MFA_SUPPORTED_TYPES %}
 <button type="button" form="webauthn_form" id="mfa_webauthn_authenticate" class="rw"><span class="it" style="--itc:var(--teal)">{% include "icons/key.svg" %}</span><span class="sp">{% translate "Use passkey instead" %}</span><span class="cc">{% include "icons/chev.svg" %}</span></button>

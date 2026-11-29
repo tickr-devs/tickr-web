@@ -14,7 +14,7 @@
 <label class="lbl" for="authenticator_secret">{% translate "Or type this key" %}</label>
 <input class="secret" type="text" id="authenticator_secret" value="{{ form.secret }}" readonly spellcheck="false" autocomplete="off">
 {% for field in form %}{% if field.is_hidden %}{{ field }}{% else %}<label class="lbl" for="{{ field.id_for_label }}">{% translate "Code" %}</label><input class="code" type="text" name="{{ field.html_name }}" id="{{ field.id_for_label }}" inputmode="numeric" autocomplete="one-time-code" placeholder="······" required{% if form.errors %} aria-invalid="true"{% endif %}>{% endif %}{% endfor %}
-<button type="submit" class="bp tall">{% translate "Turn on" %}</button>
+<button type="submit" class="b-pri">{% translate "Turn on" %}</button>
 </form>
 </section>
 {% endblock content %}

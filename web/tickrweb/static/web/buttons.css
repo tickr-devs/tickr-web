@@ -1,0 +1,102 @@
+/* tickr.bot button library: the one component per button type, shared by the account area
+   (base.html) and the public site (site/build.py copies this file). Built from the approved
+   board ButtonLib (mockup page "common"), the same shapes, colours and states as the apps.
+
+   Types (class):
+     .b-pri              Primary: 48 px, radius 14, 16 semibold, teal
+     .b-sec              Secondary: same size, outlined
+     .b-pri.sm/.b-sec.sm Compact (40 px): in tables and sheets
+     .b-act              Action card: 72 px, radius 20, a 44 px icon tile, title, consequence line,
+                         TAP/HOLD tag. data-hold="<ms>" makes it hold-to-confirm (buttons.js);
+                         data-tone = teal (start/resume), amber (pause), red (irreversible),
+                         violet (live); .auth adds the passkey step after the hold.
+     .b-ico              Icon button: 40 px circle; .fill = filled teal
+     .b-ico[data-hold]   Icon · hold (the tour's end button): a ring fills around it
+     .b-lnk              Link: 30 px capsule, always ending in ›
+   States: default, hover (pointer only), pressed (:active), holding (.on), done (.fin),
+   disabled (:disabled / aria-disabled), loading (aria-busy, app.js and buttons.js). */
+
+.b-pri,.b-sec{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 20px;border-radius:14px;font:600 16px/1.15 var(--text);cursor:pointer;white-space:normal;text-align:center;text-decoration:none}
+.b-pri{border:0;background:var(--prim);color:var(--onprim);box-shadow:0 2px 10px color-mix(in srgb,var(--teal) 30%,transparent)}
+.b-sec{border:1px solid var(--line2);background:color-mix(in srgb,var(--tx) 6%,var(--card));color:var(--tx)}
+.b-pri>svg,.b-sec>svg{width:18px;height:18px;flex:none}
+.b-sec>svg{color:var(--mut)}
+.b-pri .kg{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.22)}
+.b-pri .kg svg{width:14px;height:14px}
+.b-pri.sm,.b-sec.sm{min-height:40px;padding:0 14px;border-radius:12px;font-size:14px}
+.b-sec.wide{justify-content:flex-start;padding:0 12px}
+.b-pri.full,.b-sec.full{width:100%}
+
+.b-ico{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:99px;background:color-mix(in srgb,var(--tx) 9%,transparent);color:var(--tx2);cursor:pointer}
+.b-ico>svg{width:20px;height:20px}
+.b-ico.fill{background:var(--prim);color:var(--onprim)}
+
+.b-lnk{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border:0;border-radius:99px;background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue2);font:600 14px/1 var(--text);cursor:pointer;white-space:nowrap;text-decoration:none}
+.b-lnk::after{content:"›";font-size:1.15em;line-height:1}
+
+/* Action card */
+.b-act{--c:var(--teal);--fg:var(--teal2);--p:0;position:relative;overflow:hidden;display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 16px 14px 12px;border:1px solid color-mix(in srgb,var(--c) 35%,var(--line));border-radius:20px;background:linear-gradient(180deg,color-mix(in srgb,var(--c) 14%,var(--card)),color-mix(in srgb,var(--c) 7%,var(--card)));color:var(--tx);font:inherit;text-align:left;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.b-act[data-tone=amber]{--c:var(--amber);--fg:var(--amber2)}
+.b-act[data-tone=red]{--c:var(--red);--fg:var(--red2)}
+.b-act[data-tone=violet]{--c:var(--violet);--fg:var(--violet2)}
+.b-act[data-hold]{touch-action:none}
+.b-act .ti{position:relative;display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;background:var(--c);color:#0A0E1C}
+.b-act .ti svg{width:22px;height:22px}
+.b-act .tt{position:relative;display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.b-act .tt b{font:600 17px/1.2 var(--text);overflow-wrap:anywhere}
+.b-act .tt>span{color:var(--mut);font-size:13px;line-height:1.3}
+.b-act .hl{position:relative;flex:none;display:flex;align-items:center;gap:6px;font:700 11px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--fg)}
+.b-act:not([data-hold]) .hl{color:var(--dim)}
+.b-act .wash{position:absolute;inset:0;width:calc(var(--p) * 100%);background:color-mix(in srgb,var(--c) 14%,transparent);pointer-events:none}
+.b-act .bar{position:absolute;left:0;bottom:0;height:4px;width:calc(var(--p) * 100%);background:var(--c);border-radius:0 4px 4px 0;pointer-events:none}
+.b-act .ti>span{display:grid;place-items:center}
+.b-act .ti .ok,.b-act .tt .ok,.b-act .tt .ld,.b-act.fin .ti .ic,.b-act.fin .tt .t0,.b-act[aria-busy=true] .tt .t0{display:none}
+.b-act.fin .ti .ok{display:grid}
+.b-act.fin .tt .ok,.b-act[aria-busy=true] .tt .ld{display:inline}
+.b-act[aria-busy=true] .ti{background:color-mix(in srgb,var(--c) 30%,transparent);color:var(--fg)}
+.b-act[aria-busy=true]::before{display:none}
+.b-act[aria-busy=true] .ti>span{display:none}
+.b-act[aria-busy=true] .ti::after{content:"";width:18px;height:18px;border-radius:99px;border:2px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;animation:spin .8s linear infinite}
+.b-act.on{transform:scale(.985)}
+
+/* Icon · hold: a ring around the button fills while held */
+.b-ico[data-hold]{position:relative;overflow:visible;touch-action:none;-webkit-user-select:none;user-select:none}
+.b-ico .ring{position:absolute;inset:-5px;width:calc(100% + 10px);height:calc(100% + 10px);transform:rotate(-90deg);pointer-events:none;fill:none;stroke-width:3}
+.b-ico .ring .tr{stroke:var(--line2)}
+.b-ico .ring .fg{stroke:var(--pink);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0) * 100)}
+.b-ico.on>svg:not(.ring){transform:scale(.92)}
+
+/* Disabled */
+.b-pri:disabled,.b-sec:disabled,.b-ico:disabled,.b-lnk:disabled,.b-act:disabled,[aria-disabled=true]:is(.b-pri,.b-sec,.b-ico,.b-lnk,.b-act):not([aria-busy=true]){opacity:.38;box-shadow:none;cursor:default}
+
+/* Hover only for a pointer that hovers: on a phone a tap would leave it stuck on. */
+@media (hover:hover) and (pointer:fine){
+  .b-pri:hover:not(:disabled){color:var(--onprim);background:color-mix(in srgb,var(--prim) 88%,white)}
+  .b-sec:hover:not(:disabled){border-color:var(--mut);color:var(--tx)}
+  .b-ico:hover:not(:disabled){background:color-mix(in srgb,var(--tx) 15%,transparent)}
+  .b-ico.fill:hover:not(:disabled){background:color-mix(in srgb,var(--prim) 88%,white)}
+  .b-lnk:hover{color:var(--blue2);background:color-mix(in srgb,var(--blue) 24%,transparent)}
+  .b-act:hover:not(:disabled){border-color:color-mix(in srgb,var(--c) 70%,transparent)}
+}
+
+/* Pressed: the control answers at once (160 ms strong ease-out); colours fade in 150 ms. */
+.b-pri,.b-sec,.b-ico,.b-lnk,.b-act{transition:color .15s ease,background-color .15s ease,border-color .15s ease,transform .16s cubic-bezier(.23,1,.32,1)}
+.b-pri:active:not(:disabled),.b-sec:active:not(:disabled),.b-lnk:active{transform:scale(.97)}
+.b-pri:active:not(:disabled){background:color-mix(in srgb,var(--prim) 80%,black)}
+.b-sec:active:not(:disabled){background:color-mix(in srgb,var(--tx) 14%,transparent)}
+.b-ico:active:not(:disabled):not([data-hold]){transform:scale(.9)}
+.b-act:not([data-hold]):active:not(:disabled){transform:scale(.985)}
+
+/* The short confirmation a screen reader or switch user gets instead of a hold (buttons.js) */
+.b-confirm{max-width:min(420px,calc(100vw - 32px));padding:18px;border:1px solid var(--line2);border-radius:20px;background:var(--card);color:var(--tx);box-shadow:var(--shadow)}
+.b-confirm::backdrop{background:rgba(5,7,15,.55)}
+.b-confirm p{margin:0 0 14px}
+.b-confirm .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* Reduce Motion: the fill still shows, without the scale effect. */
+@media (prefers-reduced-motion:reduce){
+  .b-pri:active,.b-sec:active,.b-lnk:active,.b-ico:active,.b-act:active,.b-act.on,.b-ico.on>svg{transform:none}
+  .b-act[aria-busy=true] .ti::after{animation-duration:2.4s}
+}
