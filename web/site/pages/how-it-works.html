@@ -16,7 +16,7 @@
 <li><span class="i">03</span><span class="n"><span data-i18n="s3">Model</span><small class="you" data-i18n="tYou">your settings</small></span><p data-i18n="s3p">Your personal model looks at each stock and decides whether this is an entry. It was trained for your settings, and you saw how it would have done on past days before it traded.</p></li>
 <li><span class="i">04</span><span class="n"><span data-i18n="s4">Risk</span><small class="you" data-i18n="tYou">your settings</small></span><p data-i18n="s4p">Position size, the daily loss limit including fees, and the number of open positions. If an entry would cross any of them, it does not happen.</p></li>
 <li><span class="i">05</span><span class="n"><span data-i18n="s5">Order</span><small class="fixed" data-i18n="tFixed">fixed</small></span><p data-i18n="s5p">The order is written down first, then sent exactly once. If the answer is unclear, the bot asks the broker instead of sending again.</p></li>
-<li><span class="i">06</span><span class="n"><span data-i18n="s6">Broker stop</span><small class="fixed" data-i18n="tFixed">fixed</small></span><p data-i18n="s6p">A stop is placed at your broker and confirmed. Only then does the bot count the position as open. Without a confirmed stop, there is no position.</p></li>
+<li><span class="i">06</span><span class="n"><span data-i18n="s6">Stop</span><small class="fixed" data-i18n="tFixed">fixed</small></span><p data-i18n="s6p">In the regular session a stop is placed at your broker and confirmed. Before 9:30 and after 16:00 your broker takes no stops, so the bot watches the stop itself and trades a smaller size. Only once the stop is in place does the bot count the position as open. Without a stop, there is no position.</p></li>
 <li><span class="i">07</span><span class="n"><span data-i18n="s7">Reconcile</span><small class="fixed" data-i18n="tFixed">fixed</small></span><p data-i18n="s7p">All day, the bot compares its records with your broker's. If they differ, new entries stop until they match, and you get a notice.</p></li>
 </ol>
 </section>
@@ -36,7 +36,7 @@
 <li data-i18n="y6">When to stop it. One tap, any time</li>
 </ul></div>
 <div class="fx"><b class="mono fixed" data-i18n="lf">Always the same</b><ul>
-<li data-i18n="f1">A stop at your broker for every position</li>
+<li data-i18n="f1">A stop on every position, at your broker in the regular session</li>
 <li data-i18n="f2">One send per decision, never an automatic retry</li>
 <li data-i18n="f3">Your broker's records win over the bot's</li>
 <li data-i18n="f4">Flat by the end of your last session</li>

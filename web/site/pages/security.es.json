@@ -43,7 +43,7 @@
  "n1h": "Mover dinero.",
  "n1p": "Coloca y cancela órdenes de acciones. Depósitos, retiros y transferencias no son algo que pueda pedirle a su bróker.",
  "n2h": "Mantener una posición sin stop.",
- "n2p": "El stop está en su bróker. Si el bot, nuestros servidores o su teléfono se quedan en silencio, sigue ahí.",
+ "n2p": "En la sesión regular el stop está en su bróker: si el bot, nuestros servidores o su teléfono se quedan en silencio, sigue ahí. Antes de las 9:30 y después de las 16:00 su bróker no acepta stops, así que el stop es del propio bot y esas operaciones son más pequeñas.",
  "n3h": "Enviar una orden dos veces.",
  "n3p": "Cada orden se anota antes de salir. Una respuesta poco clara significa preguntar al bróker, no volver a enviar.",
  "n4h": "Seguir operando con registros distintos.",
@@ -55,7 +55,7 @@
  "y1b": "Limite la clave a nuestros servidores",
  "y1p": "Al crear la clave, su bróker le permite indicar desde qué direcciones se puede usar. Le mostramos las nuestras. Así, una clave copiada no sirve en ningún otro lugar.",
  "y2b": "Desactívela en un solo lugar",
- "y2p": "Si algo no le cuadra, revoque la clave en su bróker. El bot deja de operar al instante y los stops que ya están en su bróker siguen ahí.",
+ "y2p": "Si algo no le cuadra, revoque la clave en su bróker. El bot deja de operar al instante. Un stop que ya está en su bróker dura hasta las 16:00 de ese día, así que cierre usted las posiciones abiertas antes de esa hora, o de inmediato antes de las 9:30 o después de las 16:00, cuando el bot ya no puede vigilar un stop.",
  "rep": "¿Encontró un problema de seguridad? Escriba a hello@tickr.bot.",
  "h2e": "¿Preguntas sobre seguridad?",
  "endCta": "Leer las preguntas frecuentes ›"
