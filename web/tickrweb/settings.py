@@ -81,6 +81,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "tickrweb.context_processors.frame",
+                "tickrweb.context_processors.buttons",
             ],
         },
     },
@@ -269,6 +270,16 @@ WAITLIST_DAY_SECONDS = 86400
 WAITLIST_RESEND_COOLDOWN_SECONDS = 3600
 # Seconds a confirmation link stays valid; unconfirmed rows older than this are pruned (7 days).
 WAITLIST_CONFIRM_MAX_AGE_SECONDS = 604800
+
+# Hold-to-confirm durations of the button library (ButtonLib hold policy), in milliseconds; read by
+# tickrweb.context_processors.buttons into each hold button's data-hold (static/web/buttons.js).
+BUTTON_HOLD_MS = {
+    # An irreversible change to one item (remove a passkey, delete a waitlist address): the same
+    # hold as closing one position in the apps.
+    "destructive": 1500,
+    # Remove a broker key: hold, then a fresh passkey check.
+    "broker_remove": 2000,
+}
 
 LOGGING = {
     "version": 1,

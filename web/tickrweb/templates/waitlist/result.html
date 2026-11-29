@@ -10,7 +10,7 @@
 {% elif outcome == "removed" %}<h1 class="h1">{% translate "Address deleted" %}</h1><p class="lede">{% translate "You won't get any more email from tickr.bot." %}</p>
 {% else %}<h1 class="h1">{% translate "This link has expired" %}</h1><p class="lede">{% translate "Sign up again on the beta page to get a new one." %}</p>
 {% endif %}</div>
-{% if outcome == "confirm" %}<form method="post" action="?t={{ token|urlencode }}" class="fstack"><button class="bp tall" type="submit">{% include "icons/check.svg" %}{% translate "Confirm" %}</button></form>
-{% elif outcome == "ask" %}<form method="post" action="?t={{ token|urlencode }}" class="fstack"><button class="bs dest" type="submit">{% translate "Delete my address" %}</button></form>
+{% if outcome == "confirm" %}<form method="post" action="?t={{ token|urlencode }}" class="fstack"><button class="b-pri" type="submit">{% include "icons/check.svg" %}{% translate "Confirm" %}</button></form>
+{% elif outcome == "ask" %}<form method="post" action="?t={{ token|urlencode }}" class="fstack">{% translate "Delete my address" as t %}{% translate "Your address is deleted from the list. This can't be undone." as c %}{% include "app/action.html" with icon="icons/close.svg" title=t consequence=c tone="red" hold=hold_ms.destructive %}</form>
 {% endif %}
 {% endblock %}

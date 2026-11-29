@@ -5,7 +5,7 @@
 {% block content %}
 <div class="ph"><h1 class="h1">{% translate "Overview" %}</h1></div>
 {% if not passkey_count %}
-<div class="ban warning mid"><span class="gi">{% include "icons/key.svg" %}</span><span class="bt"><b>{% translate "Add a passkey." %}</b><span>{% translate "Sign in with Face ID or Touch ID. The admin sections and the apps need it." %}</span></span><a class="bp sm" href="{% url 'mfa_add_webauthn' %}">{% translate "Add passkey" %}</a></div>
+<div class="ban warning mid"><span class="gi">{% include "icons/key.svg" %}</span><span class="bt"><b>{% translate "Add a passkey." %}</b><span>{% translate "Sign in with Face ID or Touch ID. The admin sections and the apps need it." %}</span></span><a class="b-pri sm" href="{% url 'mfa_add_webauthn' %}">{% translate "Add passkey" %}</a></div>
 {% endif %}
 <div class="grid2">
 <section class="card span2"><div class="ch">{% translate "Bot" as t %}{% include "app/label.html" with text=t %}{% include "app/dev.html" %}</div>
