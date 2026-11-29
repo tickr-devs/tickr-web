@@ -4,7 +4,7 @@
 // Released full, the page holds HOLD_PX down, the ring turns (at least one turn), the page's data is
 // read again in place (no reload: the scroll position and open sections stay), and the page settles.
 // Released early, it springs back and nothing is read. Only transform and opacity move. Without this
-// file, or with a mouse, nothing changes.
+// file, or with a mouse, nothing changes. Only read-only pages load it (app/pull.html).
 (function () {
   const shell = document.querySelector('.shell');
   if (!shell || !window.matchMedia('(pointer: coarse)').matches) return;
@@ -61,10 +61,13 @@
     const open = Array.from(now.querySelectorAll('details')).map((d) => d.open);
     now.replaceChildren(...Array.from(fresh.childNodes).map((n) => document.importNode(n, true)));
     now.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true; });
+    root.classList.add('ptr-swapped'); // the new cards are already here: no rise-in again
     now.dispatchEvent(new CustomEvent('tickr:swap', { bubbles: true }));
   };
 
   let startY = null;
+  let startX = 0;
+  let decided = false; // the first move decides: mostly sideways (a wide table) is not a pull
   let offset = 0;
   let busy = false;
 
@@ -74,6 +77,8 @@
   document.addEventListener('touchstart', (e) => {
     if (e.touches.length !== 1 || !allowed()) { startY = null; return; }
     startY = e.touches[0].clientY;
+    startX = e.touches[0].clientX;
+    decided = false;
     offset = 0;
     still();
   }, { passive: true });
@@ -81,6 +86,12 @@
   document.addEventListener('touchmove', (e) => {
     if (startY === null) return;
     const dy = e.touches[0].clientY - startY;
+    if (!decided) {
+      const dx = Math.abs(e.touches[0].clientX - startX);
+      if (dx === 0 && dy === 0) return;
+      decided = true;
+      if (dx > dy) { startY = null; return; }
+    }
     if (dy <= 0 || window.scrollY > 0) {
       if (offset) { offset = 0; show(0, 0); }
       return;

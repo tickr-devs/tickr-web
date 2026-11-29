@@ -304,6 +304,7 @@ input.code[aria-invalid=true]{animation:shake .3s cubic-bezier(.36,.07,.19,.97);
 .shell .grid2>.card:nth-child(2),.shell .grid3>.card:nth-child(2){animation-delay:.05s}
 .shell .grid2>.card:nth-child(3),.shell .grid3>.card:nth-child(3){animation-delay:.1s}
 .shell .grid2>.card:nth-child(n+4),.shell .grid3>.card:nth-child(n+4){animation-delay:.15s}
+html.ptr-swapped .shell .card{animation:none}
 @keyframes card-in{from{opacity:0;transform:translateY(12px)}}
 @media (max-width:860px){
   .shell .content{padding:20px 16px 44px}
