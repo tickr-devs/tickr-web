@@ -67,7 +67,7 @@
       if (start === null) return;
       const p = Math.min(1, (now - start) / ms);
       progress(el, p);
-      if (p >= 1) { start = null; settle(); complete(el); return; }
+      if (p >= 1) { start = null; complete(el); return; }
       frame = requestAnimationFrame(tick);
     };
     const begin = () => {
@@ -77,11 +77,7 @@
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(tick);
     };
-    // The press's own click (if the browser sends one) comes in this task; after it, a click
-    // with no press is a screen reader's again. Keyboard presses send no click (prevented).
-    const settle = () => setTimeout(() => { pressed = false; }, 0);
     const release = () => {
-      settle();
       if (start === null) return;
       start = null;
       cancelAnimationFrame(frame);
@@ -102,8 +98,12 @@
       el.setPointerCapture(e.pointerId);
       begin();
     });
+    // A pointer press is followed by its own click, which clears `pressed` (on iOS that click can
+    // come well after pointerup, so no timer); a cancelled press gets no click. A key press sends
+    // no click (prevented below), so keyup clears it. After that, a click with no press before it
+    // is a screen reader's or a switch's.
     el.addEventListener('pointerup', release);
-    el.addEventListener('pointercancel', release);
+    el.addEventListener('pointercancel', () => { pressed = false; release(); });
     el.addEventListener('lostpointercapture', release);
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     el.addEventListener('keydown', (e) => {
@@ -114,6 +114,7 @@
     el.addEventListener('keyup', (e) => {
       if (e.key !== ' ' && e.key !== 'Enter') return;
       e.preventDefault();
+      pressed = false;
       release();
     });
     // A click never sends on its own: after a press it is the press's click (ignored); with no
