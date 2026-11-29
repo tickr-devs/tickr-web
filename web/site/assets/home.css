@@ -106,6 +106,11 @@ main>section{position:relative;z-index:1}
 .hm-track .s2{flex:6.5;background:color-mix(in srgb,var(--teal) 18%,transparent);color:var(--teal2)}
 .hm-track .s3{flex:4;border-radius:0 14px 14px 0;background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue2)}
 .hm-now{position:absolute;top:-6px;bottom:-6px;width:2px;margin-left:-1px;border-radius:2px;background:var(--tx);box-shadow:0 0 18px color-mix(in srgb,var(--tx) 60%,transparent)}
+.hm-legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 10px;font-size:13px}
+.hm-legend span{display:flex;align-items:center;gap:8px;color:var(--mut)}
+.hm-legend span::before{content:"";flex:none;width:10px;height:10px;border-radius:3px}
+.hm-legend .s2::before{background:var(--teal)}
+.hm-legend .s1::before{background:var(--violet)}
 .hm-ticks{display:flex;justify-content:space-between;gap:8px;color:var(--dim);font-size:13px}
 
 /* apps */

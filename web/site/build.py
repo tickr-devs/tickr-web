@@ -113,7 +113,7 @@ COMMON_ES = {
     "nFaq": "Preguntas",
     "nJoin": "Unirse a la beta",
     "signIn": "Iniciar sesión",
-    "fTag": "Automatización intradía para acciones de EE. UU., con stops que guarda su bróker.",
+    "fTag": "Automatización intradía para acciones de EE. UU., con un stop en cada posición.",
     "fProduct": "Producto",
     "fHelp": "Ayuda",
     "fLegal": "Legal",
@@ -181,7 +181,7 @@ def footer(mode, depth, lang):
     return f'''<footer class="site-f">
 <div class="wrap">
 <div class="fgrid">
-<div><a class="brand" href="{u("index")}" aria-label="tickr.bot" data-i18n-aria="home">{WORDMARK}</a><p class="tag" data-i18n="fTag">Intraday automation for US stocks, with stops your broker holds.</p></div>
+<div><a class="brand" href="{u("index")}" aria-label="tickr.bot" data-i18n-aria="home">{WORDMARK}</a><p class="tag" data-i18n="fTag">Intraday automation for US stocks, with a stop on every position.</p></div>
 <div><h4 data-i18n="fProduct">Product</h4><ul><li><a href="{u("how-it-works")}" data-i18n="nHow">How it works</a></li><li><a href="{u("apps")}" data-i18n="nApps">Apps</a></li><li><a href="{u("security")}" data-i18n="nSec">Security</a></li><li><a href="{u("early-access")}" data-i18n="nAccess">Beta</a></li></ul></div>
 <div><h4 data-i18n="fHelp">Help</h4><ul><li><a href="{u("faq")}" data-i18n="nFaq">FAQ</a></li><li><a href="{u("contact")}" data-i18n="nContact">Contact</a></li><li><a href="/login" data-i18n="signIn">Sign in</a></li></ul></div>
 <div><h4 data-i18n="fLegal">Legal</h4><ul><li><a href="{u("privacy")}" data-i18n="nPrivacy">Privacy</a></li><li><a href="{u("terms")}" data-i18n="nTerms">Terms</a></li></ul></div>

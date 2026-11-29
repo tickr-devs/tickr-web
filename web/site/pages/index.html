@@ -1,13 +1,13 @@
-{"slug": "index", "title": "tickr.bot · Intraday automation for US stocks", "desc": "tickr.bot trades US stocks inside the limits you set. A stop at your broker before every position, and a note on why for every step. Closed beta soon.", "css": ["home.css"], "js": ["home.js"]}
+{"slug": "index", "title": "tickr.bot · Intraday automation for US stocks", "desc": "tickr.bot trades US stocks inside the limits you set. A stop before every position, and a note on why for every step. Closed beta soon.", "css": ["home.css"], "js": ["home.js"]}
 <div class="hm-bgfx" aria-hidden="true"><div class="hm-dots"></div><div class="hm-glow g1"></div><div class="hm-glow g2"></div></div>
 <section class="wrap hm-hero">
 <div class="hm-hl">
 <p class="label" data-i18n="hl">Intraday · US stocks · 4:00 to 20:00 ET</p>
 <h1 class="hm-xl"><span data-i18n="h1a">Every decision,</span><br><span class="hm-gr" data-i18n="h1b">written down.</span></h1>
-<p class="lede" data-i18n="sub">tickr.bot trades US stocks inside the limits you set. A stop at your broker before every position, and a plain note on why for every step.</p>
+<p class="lede" data-i18n="sub">tickr.bot trades US stocks inside the limits you set. A stop before every position, and a plain note on why for every step.</p>
 <div class="hm-form">{{form}}</div>
 <ul class="hm-trust">
-<li>{{icon:shield}}<span data-i18n="t1">Stop at your broker</span></li>
+<li>{{icon:shield}}<span data-i18n="t1">Stop at your broker in the regular session</span></li>
 <li>{{icon:send}}<span data-i18n="t2">One send per decision</span></li>
 <li>{{icon:moon}}<span data-i18n="t3">Flat every night</span></li>
 </ul>
@@ -45,7 +45,7 @@
 <li class="hm-node" style="--d:1.2s;--c:var(--violet)"><span class="hm-nb"><span class="hm-cnt">3</span></span><b data-i18n="p3">Model</b><span class="hm-tag tu" data-i18n="tYours">yours</span><span class="hm-nd" data-i18n="p3d">Your personal model decides</span></li>
 <li class="hm-node" style="--d:1.8s;--c:var(--pink)"><span class="hm-nb"><span class="hm-cnt">2</span></span><b data-i18n="p4">Risk</b><span class="hm-tag tu" data-i18n="tYours">yours</span><span class="hm-nd" data-i18n="p4d">Size, daily loss, open positions</span></li>
 <li class="hm-node" style="--d:2.4s;--c:var(--amber)"><span class="hm-nb"><span class="hm-cnt">2</span></span><b data-i18n="p5">Order</b><span class="hm-tag tf" data-i18n="tFixed">fixed</span><span class="hm-nd" data-i18n="p5d">Written first, sent once</span></li>
-<li class="hm-node" style="--d:3s;--c:var(--green)"><span class="hm-nb"><span class="hm-cnt">2</span></span><b data-i18n="p6">Broker stop</b><span class="hm-tag tf" data-i18n="tFixed">fixed</span><span class="hm-nd" data-i18n="p6d">Confirmed before it counts</span></li>
+<li class="hm-node" style="--d:3s;--c:var(--green)"><span class="hm-nb"><span class="hm-cnt">2</span></span><b data-i18n="p6">Stop</b><span class="hm-tag tf" data-i18n="tFixed">fixed</span><span class="hm-nd" data-i18n="p6d">Confirmed before the position counts</span></li>
 <li class="hm-node" style="--d:3.6s;--c:var(--teal)"><span class="hm-nb"><span class="hm-cnt">✓</span></span><b data-i18n="p7">Reconcile</b><span class="hm-tag tf" data-i18n="tFixed">fixed</span><span class="hm-nd" data-i18n="p7d">Records checked all day</span></li>
 </ol>
 </section>
@@ -54,7 +54,7 @@
 <p class="label" data-reveal data-i18n="rL">Fixed by design</p>
 <h2 class="hm-h2" id="h-rules" data-reveal data-i18n="rH">Four rules no setting can loosen.</h2>
 <div class="hm-cards">
-<div class="hm-card" data-reveal><span class="hm-ic">{{icon:shield}}</span><h3 data-i18n="r1">No position without a broker stop.</h3><p data-i18n="r1p">The stop sits at your broker and is confirmed before the position counts. If everything on our side goes quiet, it is still there.</p><div class="hm-jline hm-mono"><span class="hm-dim">11:37</span> <b style="color:var(--pink)" data-i18n="r1t">NO ENTRY</b> <span data-i18n="r1j">WXYZ: stop not confirmed</span></div></div>
+<div class="hm-card" data-reveal><span class="hm-ic">{{icon:shield}}</span><h3 data-i18n="r1">No position without a stop.</h3><p data-i18n="r1p">In the regular session the stop sits at your broker and is confirmed before the position counts. Before 9:30 and after 16:00 your broker takes no stops, so the bot watches the price itself and trades a smaller size.</p><div class="hm-jline hm-mono"><span class="hm-dim">11:37</span> <b style="color:var(--pink)" data-i18n="r1t">NO ENTRY</b> <span data-i18n="r1j">WXYZ: stop not confirmed</span></div></div>
 <div class="hm-card" data-reveal><span class="hm-ic">{{icon:send}}</span><h3 data-i18n="r2">One send per decision.</h3><p data-i18n="r2p">Every order is written down first and sent once. An unclear answer means asking the broker, never sending again.</p><div class="hm-jline hm-mono"><span class="hm-dim">12:05</span> <b style="color:var(--blue)" data-i18n="r2t">CHECK</b> <span data-i18n="r2j">no reply, asked broker: received</span></div></div>
 <div class="hm-card" data-reveal><span class="hm-ic">{{icon:scale}}</span><h3 data-i18n="r3">The broker has the last word.</h3><p data-i18n="r3p">If the bot's records and your broker's disagree, new entries stop until they match, and you are told.</p><div class="hm-jline hm-mono"><span class="hm-dim">14:21</span> <b style="color:var(--amber)" data-i18n="r3t">PAUSED</b> <span data-i18n="r3j">broker 0 EFGH, records 25</span></div></div>
 <div class="hm-card" data-reveal><span class="hm-ic">{{icon:moon}}</span><h3 data-i18n="r4">Flat every night.</h3><p data-i18n="r4p">Positions may run across sessions in a day. By the end of after-hours, every one is closed.</p><div class="hm-jline hm-mono"><span class="hm-dim">19:50</span> <b style="color:var(--teal2)" data-i18n="r4t">CLOSE</b> <span data-i18n="r4j">2 positions closed, records match</span></div></div>
@@ -62,6 +62,7 @@
 <div class="hm-day" data-reveal>
 <div class="hm-dayh"><div><h3 data-i18n="dH">One trading day, three sessions.</h3><p data-i18n="dP">Turn on the sessions you want. Entries from 4:00, exits until 20:00, nothing overnight.</p></div><span class="hm-live" data-now-label hidden><span class="hm-pulse"></span><span data-i18n="dNow">The line is “now”</span></span></div>
 <div class="hm-track"><div class="s1" data-i18n="s1">Pre-market</div><div class="s2" data-i18n="s2">Regular</div><div class="s3" data-i18n="s3">After-hours</div><span class="hm-now" data-now hidden></span></div>
+<div class="hm-legend"><span class="s2" data-i18n="lg2">Regular: stop at your broker</span><span class="s1" data-i18n="lg1">Pre-market and after-hours: the bot watches the stop, smaller size</span></div>
 <div class="hm-ticks"><span>4:00</span><span>9:30</span><span>16:00</span><span data-i18n="dEnd">20:00 ET · flat</span></div>
 </div>
 </section>
@@ -120,7 +121,7 @@
 <div class="hm-faq" data-reveal>
 <details name="hm-faq" open><summary data-i18n="q1">What is tickr.bot?</summary><p data-i18n="a1">Software that trades US stocks intraday in your own brokerage account, inside the limits you set. It runs on our servers; you watch it in the Mac and iPhone apps.</p></details>
 <details name="hm-faq"><summary data-i18n="q2">Can tickr.bot withdraw my money?</summary><p data-i18n="a2">No. It places and cancels stock orders. Deposits, withdrawals and transfers are not something it can ask your broker for.</p></details>
-<details name="hm-faq"><summary data-i18n="q3">What if your servers go offline?</summary><p data-i18n="a3">Every position has a stop at your broker, so it stays protected even if everything on our side goes quiet.</p></details>
+<details name="hm-faq"><summary data-i18n="q3">What if your servers go offline?</summary><p data-i18n="a3">In the regular session every position has a stop at your broker, so it stays protected. Before and after it, the stop is the bot's own: if the bot goes quiet there, nothing limits that position's loss, which is why those trades are smaller.</p></details>
 <details name="hm-faq"><summary data-i18n="q4">Can I trade by hand on the same account?</summary><p data-i18n="a4">Yes. The bot asks “was it you?” only when something touches its own positions or stops.</p></details>
 <details name="hm-faq"><summary data-i18n="q5">Is this investment advice?</summary><p data-i18n="a5">No. tickr.bot is software. You choose every setting it trades by, and the decisions about your money are yours.</p></details>
 </div>
