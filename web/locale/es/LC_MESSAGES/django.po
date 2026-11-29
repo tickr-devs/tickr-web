@@ -1301,3 +1301,15 @@ msgstr "Datos de ejemplo"
 
 msgid "Take the tour"
 msgstr "Ver la guía"
+
+msgid "Demo"
+msgstr "Demo"
+
+msgid "Net after fees, trades and whether the bot is running. This badge says Paper trading or Live trading."
+msgstr "Neto tras comisiones, operaciones y si el bot funciona. Esta etiqueta indica Paper trading o Live trading."
+
+msgid "During the tour it reads Demo:"
+msgstr "Durante la guía dice Demo:"
+
+msgid "an example day, nothing is sent to your bot, and your own data comes back when the tour ends."
+msgstr "un día de ejemplo, no se envía nada a su bot y sus datos vuelven al terminar."

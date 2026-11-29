@@ -1,6 +1,6 @@
 {% load i18n %}{# The account tour (specs p-tour, p-tipctl, p-tourbar; board TourSpec): 8 tips over the example day, one fixed bar at the bottom. Hidden until tour.js starts it; without scripts nothing here shows. #}
 <ol class="tsteps" data-tour-steps hidden>
-<li data-for="today"><b>{% translate "Your day at a glance" %}</b><p>{% translate "Net after fees, trades and whether the bot is running." %} <strong class="warn">{% translate "For the tour this is an example day: nothing is sent to your bot, and your own data comes back when the tour ends." %}</strong></p></li>
+<li data-for="today"><b>{% translate "Your day at a glance" %}</b><p>{% translate "Net after fees, trades and whether the bot is running. This badge says Paper trading or Live trading." %} <strong class="warn">{% translate "During the tour it reads Demo:" %}</strong> {% translate "an example day, nothing is sent to your bot, and your own data comes back when the tour ends." %}</p></li>
 <li data-for="positions"><b>{% translate "Open positions and their stops" %}</b><p>{% translate "Each position shows its stop. In the regular session the stop is at your broker; before 9:30 and after 16:00 the bot watches it." %}</p></li>
 <li data-for="journal"><b>{% translate "Journal: every step and its reason" %}</b><p>{% translate "Entries, exits and skipped entries, each with the reason it was recorded. The full journal is on the Bot page." %}</p></li>
 <li data-for="model"><b>{% translate "Your model and its past days" %}</b><p>{% translate "The version trading now, when it was trained, and how it would have done on past days it never saw." %}</p></li>
@@ -12,6 +12,7 @@
 <div class="tscrim" data-tour-scrim hidden></div>
 <div class="ttip" data-tour-tip role="status" aria-live="polite" hidden><span class="tarr"></span><b></b><p></p></div>
 <div class="tbar" data-tour role="group" aria-label="{% translate 'Tour controls' %}" hidden>
+<span class="dpill" role="note" aria-label="{% translate 'Demo data: an example day for the tour' %}"><span class="dot"></span>{% translate "Demo data" %}</span>
 <div class="tlab" aria-hidden="true"><b>{% translate "Hold to end the tour" %}</b><span data-left-one="{% translate '1 tip left won’t be shown' %}" data-left-many="{% translate '{n} tips left won’t be shown' %}"></span></div>
 <button class="b-ico tx" type="button" data-tour-end data-hold="{{ hold_ms.tour_end }}" data-confirm="none" aria-label="{% translate 'End tour' %}" aria-description="{% translate 'Hold to end the tour' %}"><svg class="ring" viewBox="0 0 50 50" aria-hidden="true" focusable="false"><circle class="tr" cx="25" cy="25" r="23.5" pathLength="100"/><circle class="fg" cx="25" cy="25" r="23.5" pathLength="100"/></svg>{% include "icons/close.svg" %}</button>
 <div class="tmid"><span class="tdots" role="img" data-of="{% translate 'Step {n} of {total}' %}"></span><span class="tcount" aria-hidden="true" data-of="{% translate '{n} of {total}' %}"></span></div>
