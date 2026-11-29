@@ -56,7 +56,9 @@
     cancel.focus();
   };
 
-  document.querySelectorAll('[data-hold]').forEach((el) => {
+  // Binds every hold control under root: the page at load, and the part of it a pull to refresh
+  // swaps in (refresh.js sends tickr:swap on the new part).
+  const bind = (root) => root.querySelectorAll('[data-hold]').forEach((el) => {
     const ms = Number(el.dataset.hold);
     if (!(ms > 0)) return;
     let start = null; // when the press began (performance.now), null when not pressed
@@ -128,6 +130,9 @@
       if (el.dataset.confirm === 'none') complete(el); else confirmFirst(el);
     });
   });
+
+  bind(document);
+  document.addEventListener('tickr:swap', (e) => bind(e.target));
 
   // Back with the browser's Back button: the page shows as it was left, so make it holdable again.
   window.addEventListener('pageshow', () => {

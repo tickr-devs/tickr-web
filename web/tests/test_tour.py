@@ -65,3 +65,9 @@ def test_the_first_tip_says_the_data_is_an_example_in_both_languages(language, s
     html = _overview(language)
     assert said in html
     assert ("Demo data" if language == "en" else "Datos de ejemplo") in html
+
+
+def test_signed_in_pages_load_the_pull_to_refresh_and_the_sign_in_page_does_not():
+    assert "web/refresh.js" in _overview()
+    signin = Client().get(reverse("account_login")).content.decode()
+    assert "web/refresh.js" not in signin

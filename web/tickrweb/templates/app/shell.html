@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 {# Every signed-in page (mockup board SiteCabinet): side bar on a computer, a top bar with the menu on a phone. #}
 {% block body %}
 <div class="shell">
@@ -11,4 +11,5 @@
 {% block content %}{% endblock %}
 </div></main>
 </div>
+<script src="{% static 'web/refresh.js' %}" defer></script>
 {% endblock %}
