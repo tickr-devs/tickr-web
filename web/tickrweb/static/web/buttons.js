@@ -5,7 +5,8 @@
 // - A screen reader or switch activation (a click with no press before it): no hold; a short
 //   confirmation with the same consequence text opens instead.
 // When the hold completes, a submit button sends its form once (app.js then shows Loading);
-// any other control gets a "b-held" event. Done is shown by the next page, never guessed here.
+// any other control (type=button, the tour's end button) never gets a click: listen for its
+// "b-held" event instead. Done is shown by the next page, never guessed here.
 // Without this file a hold button is a plain button.
 (function () {
   const ROLLBACK_MS = 200; // the fill's roll back after an early release (ButtonLib)
@@ -31,8 +32,9 @@
     const dialog = document.createElement('dialog');
     dialog.className = 'b-confirm';
     const text = document.createElement('p');
-    const consequence = el.querySelector('.cq');
-    text.textContent = consequence ? consequence.textContent : (el.getAttribute('aria-label') || el.textContent.trim());
+    // The consequence line, else the title alone (never the card's hidden Done and Loading texts).
+    const said = el.querySelector('.cq') || el.querySelector('.t0');
+    text.textContent = said ? said.textContent : (el.getAttribute('aria-label') || el.textContent.trim());
     const acts = document.createElement('div');
     acts.className = 'acts';
     const cancel = document.createElement('button');
@@ -96,8 +98,12 @@
       el.setPointerCapture(e.pointerId);
       begin();
     });
+    // A pointer press is followed by its own click, which clears `pressed` (on iOS that click can
+    // come well after pointerup, so no timer); a cancelled press gets no click. A key press sends
+    // no click (prevented below), so keyup clears it. After that, a click with no press before it
+    // is a screen reader's or a switch's.
     el.addEventListener('pointerup', release);
-    el.addEventListener('pointercancel', release);
+    el.addEventListener('pointercancel', () => { pressed = false; release(); });
     el.addEventListener('lostpointercapture', release);
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     el.addEventListener('keydown', (e) => {
@@ -108,6 +114,7 @@
     el.addEventListener('keyup', (e) => {
       if (e.key !== ' ' && e.key !== 'Enter') return;
       e.preventDefault();
+      pressed = false;
       release();
     });
     // A click never sends on its own: after a press it is the press's click (ignored); with no
