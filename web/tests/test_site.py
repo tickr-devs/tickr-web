@@ -70,3 +70,15 @@ def test_one_word_for_signing_up_the_beta():
     assert "Notify me" not in html and "Early access is by invite" not in html
     assert html.count(">Join the beta<") >= 3
     assert "La beta es por invitación." in (out / "es" / "index.html").read_text()
+
+
+def test_only_the_home_page_loads_its_motion_and_it_hides_nothing_without_scripts():
+    out = _build()
+    home = (out / "index.html").read_text()
+    assert re.search(r'href="/assets/home\.css\?v=[0-9a-f]{10}"', home)
+    assert re.search(r'src="/assets/home\.js\?v=[0-9a-f]{10}"', home)
+    assert "home.css" not in (out / "faq" / "index.html").read_text()
+    css = (SITE / "assets" / "home.css").read_text()
+    # The journal hides lines only once home.js has marked it playing.
+    assert ".hm-jr.run li{visibility:hidden}" in css and ".hm-jr li{visibility:hidden" not in css
+    assert "prefers-reduced-motion:reduce" in css

@@ -3,7 +3,8 @@
     python3 web/site/build.py            -> web/site/out/site/ (pretty links, for web/deploy/ship.sh)
     python3 web/site/build.py preview    -> web/site/out/preview/ (relative links, opens from disk)
 
-Design: the approved mockup page "tickr.bot site", board SiteLanding (app tokens, system fonts).
+Design: the approved mockup page "tickr.bot site", board SiteLanding (app tokens, system fonts);
+the home page follows board Site2Main (site 2.0) with its own home.css and home.js.
 The wordmark is read from the Django templates, so the site and the app share one source.
 Each page file starts with a JSON line: {"slug": "...", "title": "...", "desc": "...", "nav": "..."}
 followed by the page body. Its Spanish is pages/<name>.es.json (keys of the page's data-i18n
@@ -45,8 +46,6 @@ def _svg(name):
 
 
 WORDMARK = _svg("brand.svg")
-# The brand inside pages is the wordmark, never the app-icon tile (mockup p-logo B).
-CTA_MARK = f'<span class="cmark">{WORDMARK}</span>'
 
 FAVICON = (
     "data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 24 24%27%3E%3Crect width=%2724%27 height=%2724%27 rx=%275%27 fill=%27%23070A16%27/%3E"
@@ -331,10 +330,16 @@ def page_html(name, meta, body, mode, depth, lang):
     body = (
         body.replace("{{form}}", form(1, lang))
         .replace("{{form2}}", form(2, lang))
-        .replace("{{mark}}", CTA_MARK)
+        # The brand inside pages is the wordmark, never the app-icon tile (mockup p-logo B).
+        .replace("{{wordmark}}", WORDMARK)
     )
     body = re.sub(r"\{\{a:([a-z.-]+)\}\}", lambda m, d=depth: asset(m.group(1), mode, d), body)
     robots = '\n<meta name="robots" content="noindex">' if meta.get("noindex") else ""
+    # A page's own stylesheet and script (the home page's motion), named in its JSON line.
+    extra_css = "".join(
+        f'\n<link rel="stylesheet" href="{asset(n, mode, depth)}">' for n in meta.get("css", [])
+    )
+    extra_js = "".join(f'\n<script src="{asset(n, mode, depth)}"></script>' for n in meta.get("js", []))
     other = "en" if lang == "es" else "es"
     title = html.escape(meta["title"])
     if lang == "es":
@@ -355,7 +360,7 @@ def page_html(name, meta, body, mode, depth, lang):
 <link rel="icon" type="image/svg+xml" href="{FAVICON}">
 <script>{head_js(other, None if name == "404" else url(name, mode, depth, other))}</script>
 <link rel="stylesheet" href="{asset("site.css", mode, depth)}">
-<link rel="stylesheet" href="{asset("buttons.css", mode, depth)}">
+<link rel="stylesheet" href="{asset("buttons.css", mode, depth)}">{extra_css}
 </head>
 <body>
 {header(name, mode, depth, lang)}
@@ -363,7 +368,7 @@ def page_html(name, meta, body, mode, depth, lang):
 {body.strip()}
 </main>
 {footer(mode, depth, lang)}
-<script src="{asset("site.js", mode, depth)}"></script>
+<script src="{asset("site.js", mode, depth)}"></script>{extra_js}
 </body>
 </html>
 """
