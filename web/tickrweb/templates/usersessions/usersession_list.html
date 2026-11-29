@@ -1,10 +1,11 @@
 {% extends "usersessions/base_manage.html" %}
 {% load i18n humanize devices %}
-{# Devices (SiteCabinet, "devices"): the browsers signed in to tickr.bot. #}
+{# Devices (SiteCabinet, "devices"): the browsers signed in to tickr.bot. The apps hold only a bot
+   session (grants.py signs them out of tickr.bot after the grant), so the lede says where they sign out. #}
 {% block head_title %}{% translate "Devices" %}{% endblock head_title %}
 {% block content %}
 <div class="ph"><h1 class="h1">{% translate "Devices" %}</h1></div>
-<p class="lede">{% translate "Browsers signed in to tickr.bot." %}</p>
+<p class="lede">{% translate "Browsers signed in to tickr.bot." %} {% translate "The Mac, iPhone and iPad apps are not listed here yet: sign one out in the app, under Settings › Sign Out." %}</p>
 <section class="card">
 <div class="ch">{% translate "Browsers" as t %}{% include "app/label.html" with text=t %}<span class="note">{{ session_count }}</span></div>
 {% for session in sessions %}

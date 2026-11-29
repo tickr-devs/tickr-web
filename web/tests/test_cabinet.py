@@ -7,6 +7,7 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.management import call_command
 from django.test import Client
+from django.urls import reverse
 from django.utils import timezone
 
 from tickrweb.models import Subscriber
@@ -215,3 +216,14 @@ def test_early_access_rows_pick_by_tap_and_the_button_counts_them():
     assert 'data-count-label="Invite {count}"' in page
     assert 'data-empty-label="Invite selected"' in page
     assert "/static/web/app.js" in page
+
+
+@pytest.mark.parametrize(("language", "said"), [
+    ("en", "under Settings › Sign Out"),
+    ("es", "en Ajustes › Cerrar sesión"),
+])
+def test_devices_says_it_lists_browsers_and_where_the_apps_sign_out(language, said):
+    # The apps hold only a bot session, so this page cannot list them: it says so plainly.
+    client = _client(_account("member@example.com"))
+    html = client.get(reverse("usersessions_list"), HTTP_ACCEPT_LANGUAGE=language).content.decode()
+    assert said in html
