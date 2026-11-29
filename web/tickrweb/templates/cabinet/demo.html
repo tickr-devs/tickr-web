@@ -2,9 +2,9 @@
 <div class="demo" data-demo hidden>
 <div class="grid3">
 <section class="card span3" data-step="today">
+<div class="ch">{% translate "Today" as t %}{% include "app/label.html" with text=t %}<span class="badge amber">{% translate "Demo" %}</span></div>
 <div class="dhero">
 <div class="dl">
-{% translate "Today" as t %}{% include "app/label.html" with text=t %}
 <span class="dbig num">+$17.10</span>
 <span class="note">{% translate "Net after fees · 3 trades · 2 open" %}</span>
 <span class="pill on dlive"><span class="dot"></span>{% translate "Running · regular session" %}</span>

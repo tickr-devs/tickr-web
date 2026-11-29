@@ -30,9 +30,9 @@ def test_eight_tips_each_light_a_card_of_the_example_day_in_order():
 
 
 def test_without_the_script_the_page_is_the_users_own():
-    # The example day, pill, bar, tip and scrim all start hidden; tour.js shows them.
+    # The example day, the bar (with the pill), tip and scrim start hidden; tour.js shows them.
     html = _overview()
-    for hook in ("data-demo", "data-demo-pill", "data-tour", "data-tour-tip", "data-tour-scrim",
+    for hook in ("data-demo", "data-tour", "data-tour-tip", "data-tour-scrim",
                  "data-tour-steps", "data-tour-toast"):
         tag = re.search(rf"<[a-z0-9]+ [^>]*\b{hook}(?![-\w])[^>]*>", html)
         assert tag and " hidden" in tag.group(0), hook
@@ -58,8 +58,8 @@ def test_the_account_menu_replays_the_tour():
 
 
 @pytest.mark.parametrize("language,said", [
-    ("en", "For the tour this is an example day: nothing is sent to your bot"),
-    ("es", "Durante la guía es un día de ejemplo: no se envía nada a su bot"),
+    ("en", "During the tour it reads Demo:"),
+    ("es", "Durante la guía dice Demo:"),
 ])
 def test_the_first_tip_says_the_data_is_an_example_in_both_languages(language, said):
     html = _overview(language)

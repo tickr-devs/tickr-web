@@ -19,7 +19,6 @@
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const steps = Array.from(document.querySelectorAll('[data-tour-steps] > li'));
-  const pill = document.querySelector('[data-demo-pill]');
   const scrim = document.querySelector('[data-tour-scrim]');
   const tip = document.querySelector('[data-tour-tip]');
   const toast = document.querySelector('[data-tour-toast]');
@@ -42,12 +41,11 @@
   const seen = () => { try { return localStorage.getItem(SEEN_KEY) !== null; } catch (e) { return true; } };
   const markSeen = () => { try { localStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* private window: shows again */ } };
 
-  // The free band for the tip and the lit card: below the top bar and the Demo data pill (both
-  // above the scrim), above ✕'s hold label (it rises over the bar and never covers the tip).
+  // The free band for the tip and the lit card: below the phone's top bar, above ✕'s hold label and
+  // the Demo data pill (both rise over the bar; a tip never covers them).
   const band = () => {
-    const top = Math.max(header && header.offsetParent ? header.getBoundingClientRect().bottom : 0,
-      pill ? pill.getBoundingClientRect().bottom : 0) + GAP;
-    const bottom = bar.getBoundingClientRect().top - label.offsetHeight - GAP * 2;
+    const top = (header && header.offsetParent ? header.getBoundingClientRect().bottom : 0) + GAP;
+    const bottom = label.getBoundingClientRect().top - GAP;
     return { top, bottom };
   };
 
@@ -113,7 +111,6 @@
     if (at >= 0) return;
     own.hidden = true;
     demo.hidden = false;
-    if (pill) pill.hidden = false;
     scrim.hidden = tip.hidden = bar.hidden = false;
     toast.hidden = true;
     root.classList.add('touring');
@@ -130,7 +127,6 @@
     scrim.hidden = tip.hidden = bar.hidden = true;
     demo.hidden = true;
     own.hidden = false;
-    if (pill) pill.hidden = true;
     root.classList.remove('touring');
     delete end.dataset.held;
     end.style.setProperty('--p', '0');

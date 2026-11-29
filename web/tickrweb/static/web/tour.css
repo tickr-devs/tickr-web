@@ -45,12 +45,8 @@ span.cfoot[aria-disabled=true]{cursor:default}
 .grid3>.card{align-self:stretch}
 @media (max-width:860px){.span3{grid-column:auto}.dbig{font-size:44px}.deq{height:96px}}
 
-/* Demo data pill: right, above the account content; above the scrim, never a target */
-.dpill{position:relative;z-index:42;display:inline-flex;align-items:center;gap:7px;height:28px;margin-left:auto;padding:0 12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);background:color-mix(in srgb,var(--amber) 16%,var(--card));color:var(--amber2);font:600 13px/1 var(--text);white-space:nowrap}
-.dpill[hidden]{display:none}
-/* While the tour runs the pill stays put: top right of the window, beside the phone's menu button */
-.touring .dpill{position:fixed;top:16px;right:24px}
-@media (max-width:860px){.touring .dpill{top:16px;right:72px;z-index:42}}
+/* Demo data pill: on the bar's top edge, centred, half over the edge (moves and hides with the bar) */
+.dpill{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px;border-radius:99px;border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);background:color-mix(in srgb,var(--amber) 16%,var(--card));color:var(--amber2);font:600 13px/1 var(--text);white-space:nowrap}
 
 /* Coach-mark scrim: one still layer over the page that takes no presses. The lit card rises above
    it (z-index), so moving to the next card repaints two cards and nothing else, and scrolling moves
@@ -91,7 +87,7 @@ span.cfoot[aria-disabled=true]{cursor:default}
 .tnext.last .gn{display:none}.tnext.last .gd{display:inline-flex}
 .tnext .gn{display:grid;place-items:center}.tnext .gn svg{width:19px;height:19px;stroke-width:2.4}
 /* Hold label: rises above ✕ inside the screen, on hover or while held */
-.tlab{position:absolute;left:6px;bottom:calc(100% + 10px);display:flex;flex-direction:column;gap:2px;max-width:calc(100vw - 36px);padding:8px 12px;border-radius:12px;background:var(--tx);color:var(--bg);font:500 12.5px/1.3 var(--text);white-space:nowrap;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .15s ease,transform .15s ease}
+.tlab{position:absolute;left:6px;bottom:calc(100% + 22px);display:flex;flex-direction:column;gap:2px;max-width:calc(100vw - 36px);padding:8px 12px;border-radius:12px;background:var(--tx);color:var(--bg);font:500 12.5px/1.3 var(--text);white-space:nowrap;opacity:0;transform:translateY(4px);pointer-events:none;transition:opacity .15s ease,transform .15s ease}
 .tlab b{font-weight:650}
 .tlab span:empty{display:none}
 .tbar:has(.tx.on) .tlab,.tbar.esc .tlab{opacity:1;transform:none}
