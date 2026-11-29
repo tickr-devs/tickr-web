@@ -21,7 +21,6 @@
   const steps = Array.from(document.querySelectorAll('[data-tour-steps] > li'));
   const pill = document.querySelector('[data-demo-pill]');
   const scrim = document.querySelector('[data-tour-scrim]');
-  const spot = scrim.querySelector('.tspot');
   const tip = document.querySelector('[data-tour-tip]');
   const toast = document.querySelector('[data-tour-toast]');
   const end = bar.querySelector('[data-tour-end]');
@@ -39,7 +38,6 @@
   const fill = (text, n) => text.replace('{n}', n).replace('{total}', total);
   let at = -1; // the tip shown, -1 when the tour is not running
   let target = null;
-  let frame = 0;
 
   const seen = () => { try { return localStorage.getItem(SEEN_KEY) !== null; } catch (e) { return true; } };
   const markSeen = () => { try { localStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* private window: shows again */ } };
@@ -53,53 +51,47 @@
     return { top, bottom };
   };
 
-  // Light the target and put the tip below it if it fits above the bar, else above it; a card too
-  // tall for both keeps its tip just above the bar.
-  const place = () => {
-    frame = 0;
-    if (!target) return;
+  // Light the card (it rises above the scrim) and put its tip in the page next to it: below the
+  // card if both fit in the band, else above it; a card too tall for both keeps its tip at the
+  // band's bottom. The page then scrolls (natively, smoothly) so the card and tip sit in the band;
+  // the tip lives in page coordinates, so it rides along with no script running during the scroll.
+  // Only opacity and transform change, so a step costs one small paint, never a frame per move.
+  const place = (scroll) => {
     const r = target.getBoundingClientRect();
-    spot.style.width = r.width + 'px';
-    spot.style.height = r.height + 'px';
-    spot.style.transform = `translate(${r.left}px, ${r.top}px)`;
     const { top: bandTop, bottom: bandBottom } = band();
     const h = tip.offsetHeight;
     const w = tip.offsetWidth;
-    let below = r.bottom + GAP + h <= bandBottom;
+    let dy = 0;
+    if (scroll) {
+      const need = r.height + GAP + h;
+      const room = bandBottom - bandTop;
+      const want = need <= room ? bandTop + (room - need) / 2 : bandTop;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      dy = Math.min(Math.max(0, window.scrollY + r.top - want), Math.max(0, max)) - window.scrollY;
+    }
+    const top = r.top - dy;
+    const bottom = r.bottom - dy;
+    let below = bottom + GAP + h <= bandBottom;
     let y;
-    if (below) y = r.bottom + GAP;
-    else if (r.top - GAP - h >= bandTop) y = r.top - GAP - h;
+    if (below) y = bottom + GAP;
+    else if (top - GAP - h >= bandTop) y = top - GAP - h;
     else { below = true; y = bandBottom - h; }
     const x = Math.min(Math.max(EDGE, r.left), window.innerWidth - EDGE - w);
     const arrow = Math.min(Math.max(GAP * 2, r.left + Math.min(r.width / 2, w / 2) - x), w - GAP * 2);
     tip.classList.toggle('below', below);
     tip.classList.toggle('above', !below);
     tip.style.setProperty('--ax', arrow + 'px');
-    tip.style.transform = `translate(${x}px, ${y}px)`;
+    tip.style.transform = `translate(${x + window.scrollX}px, ${y + window.scrollY + dy}px)`;
+    if (dy) window.scrollBy({ top: dy, behavior: reduce ? 'auto' : 'smooth' });
   };
 
-  // Scroll so the card and its tip fit in the band together, else the card's top at the band's top.
-  const bring = () => {
-    const r = target.getBoundingClientRect();
-    const { top: bandTop, bottom: bandBottom } = band();
-    const need = r.height + GAP + tip.offsetHeight;
-    const room = bandBottom - bandTop;
-    const want = need <= room ? bandTop + (room - need) / 2 : bandTop;
-    window.scrollBy({ top: r.top - want, behavior: reduce ? 'auto' : 'smooth' });
-  };
-  const schedule = () => { if (!frame) frame = requestAnimationFrame(place); };
-
-  // The light and the tip glide to a new card (CSS .tmove); while the page scrolls they follow it.
-  const MOVE_MS = 320;
-  let moveTimer = 0;
   const show = (n) => {
-    const glide = at >= 0;
     at = n;
-    root.classList.toggle('tmove', glide);
-    clearTimeout(moveTimer);
-    if (glide) moveTimer = setTimeout(() => root.classList.remove('tmove'), MOVE_MS);
     const step = steps[n];
+    if (target) target.classList.remove('tlit');
     target = demo.querySelector(`[data-step="${step.dataset.for}"]`);
+    target.classList.add('tlit');
+    tip.classList.add('out');
     tip.querySelector('b').textContent = step.querySelector('b').textContent;
     tip.querySelector('p').innerHTML = step.querySelector('p').innerHTML;
     dots.forEach((d, i) => {
@@ -113,8 +105,8 @@
     const last = n === total - 1;
     next.classList.toggle('last', last);
     next.setAttribute('aria-label', last ? next.dataset.done : next.dataset.next);
-    bring();
-    schedule();
+    place(true);
+    requestAnimationFrame(() => requestAnimationFrame(() => tip.classList.remove('out')));
   };
 
   const start = () => {
@@ -132,6 +124,7 @@
   const stop = () => {
     if (at < 0) return;
     at = -1;
+    if (target) target.classList.remove('tlit');
     target = null;
     markSeen();
     scrim.hidden = tip.hidden = bar.hidden = true;
@@ -151,8 +144,14 @@
   back.addEventListener('click', () => { if (at > 0) show(at - 1); });
   next.addEventListener('click', () => { if (at === total - 1) stop(); else if (at >= 0) show(at + 1); });
   end.addEventListener('b-held', stop);
-  window.addEventListener('scroll', schedule, { passive: true });
-  window.addEventListener('resize', schedule);
+  // A new window width moves the cards: put the tip back by its card (the toolbar of a phone's
+  // browser growing or shrinking changes only the height, and needs nothing).
+  let width = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (at < 0 || window.innerWidth === width) return;
+    width = window.innerWidth;
+    place(false);
+  });
 
   // Keys: ← and → move; Esc held for the same time as ✕ ends the tour, filling ✕'s ring.
   const holdMs = Number(end.dataset.hold);
