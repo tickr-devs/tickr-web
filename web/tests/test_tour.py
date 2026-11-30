@@ -81,3 +81,16 @@ def test_only_read_only_pages_load_the_pull_to_refresh():
         assert "web/refresh.js" not in response.content.decode(), name
     signin = Client().get(reverse("account_login")).content.decode()
     assert "web/refresh.js" not in signin
+
+
+@pytest.mark.parametrize("language,mac,phone", [
+    ("en", "tickr.bot for Mac", "tickr.bot for iPhone and iPad"),
+    ("es", "tickr.bot para Mac", "tickr.bot para iPhone y iPad"),
+])
+def test_the_apps_carry_the_tickr_bot_name(language, mac, phone):
+    user = get_user_model().objects.create_user(username="m", email="member@example.com")
+    client = Client()
+    client.force_login(user)
+    for name in ("cabinet", "apps"):
+        html = client.get(reverse(name), HTTP_ACCEPT_LANGUAGE=language).content.decode()
+        assert mac in html and phone in html and "Tickr " not in html, name

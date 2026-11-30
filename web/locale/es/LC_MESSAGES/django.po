@@ -389,8 +389,8 @@ msgstr "Esta sección es para los administradores de tickr.bot."
 
 #: tickrweb/templates/cabinet/apps.html:8
 #: tickrweb/templates/cabinet/index.html:38
-msgid "Tickr for Mac"
-msgstr "Tickr para Mac"
+msgid "tickr.bot for Mac"
+msgstr "tickr.bot para Mac"
 
 #: tickrweb/templates/cabinet/apps.html:8
 msgid "Requires macOS 26."
@@ -405,8 +405,8 @@ msgstr "Pruebas privadas"
 
 #: tickrweb/templates/cabinet/apps.html:9
 #: tickrweb/templates/cabinet/index.html:39
-msgid "Tickr for iPhone and iPad"
-msgstr "Tickr para iPhone y iPad"
+msgid "tickr.bot for iPhone and iPad"
+msgstr "tickr.bot para iPhone y iPad"
 
 #: tickrweb/templates/cabinet/apps.html:9
 msgid "Requires iOS 26 or iPadOS 26."
