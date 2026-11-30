@@ -34,6 +34,9 @@ a{color:var(--tealText);text-decoration:none}
 .hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 .skip{position:absolute;left:16px;top:-60px;z-index:50;padding:10px 14px;background:var(--ink);color:var(--bg);border-radius:4px;font:600 14px var(--text)}
 .skip:focus{top:12px}
+/* Out of sight by clipping, not only by its place above the page: a pull to refresh moves the page
+   down and would show it in the gap. */
+.skip:not(:focus){clip-path:inset(50%);opacity:0}
 
 /* header */
 .site-h{position:sticky;top:0;z-index:20;background:var(--head);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid var(--line)}
