@@ -1,15 +1,17 @@
 /* Pull to refresh on touch screens (refresh.js, spec p-webptr, board Site2Refresh). Shared by the
    web app and the public site. The browser's own pull is off, and the apps' ring shows in the gap
    above the page: its arc fills with the pull (--p), then shortens to a quarter and turns until the
-   page is read again. Reduce Motion: the quarter arc pulses instead of turning. */
+   page is read again. The same ring as the apps' RefreshRing: 28 px, stroke 2.5, the tertiary
+   text colour (--mut) on a 22% track, a butt-capped quarter arc turning once per 0.9 s.
+   Reduce Motion: the quarter arc pulses instead of turning. */
 html.ptr,html.ptr body{overscroll-behavior-y:none}
 .ptr-ring{position:fixed;left:50%;top:0;z-index:60;width:28px;height:28px;opacity:0;pointer-events:none;transform:translate3d(-50%,0,0)}
 .ptr-ring svg{display:block;width:28px;height:28px;transform:rotate(-90deg)}
 .ptr-ring circle{fill:none;stroke-width:2.5}
-.ptr-ring .tr{stroke:color-mix(in srgb,var(--dim) 22%,transparent)}
-.ptr-ring .fg{stroke:var(--dim);stroke-linecap:butt;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0) * 100)}
+.ptr-ring .tr{stroke:color-mix(in srgb,var(--mut) 22%,transparent)}
+.ptr-ring .fg{stroke:var(--mut);stroke-linecap:butt;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0) * 100)}
 .ptr-ring.spin .fg{stroke-dashoffset:75;transition:stroke-dashoffset .3s cubic-bezier(.2,.8,.2,1)}
-.ptr-ring.spin svg{animation:ptr-turn .5s linear infinite}
+.ptr-ring.spin svg{animation:ptr-turn .9s linear infinite}
 @keyframes ptr-turn{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
 @media (prefers-reduced-motion:reduce){
   .ptr-ring.spin .fg{transition:none}
