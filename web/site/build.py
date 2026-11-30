@@ -22,8 +22,10 @@ import sys
 from html.parser import HTMLParser
 
 ROOT = pathlib.Path(__file__).parent
-# Files the site shares with the web app (one button library for both): published name -> file.
-SHARED = {"buttons.css": ROOT.parent / "tickrweb" / "static" / "web" / "buttons.css"}
+# Files the site shares with the web app (one button library and one pull to refresh for both):
+# published name -> file.
+WEB_STATIC = ROOT.parent / "tickrweb" / "static" / "web"
+SHARED = {name: WEB_STATIC / name for name in ("buttons.css", "refresh.css", "refresh.js")}
 PAGES = [
     "index",
     "404",
@@ -360,7 +362,8 @@ def page_html(name, meta, body, mode, depth, lang):
 <link rel="icon" type="image/svg+xml" href="{FAVICON}">
 <script>{head_js(other, None if name == "404" else url(name, mode, depth, other))}</script>
 <link rel="stylesheet" href="{asset("site.css", mode, depth)}">
-<link rel="stylesheet" href="{asset("buttons.css", mode, depth)}">{extra_css}
+<link rel="stylesheet" href="{asset("buttons.css", mode, depth)}">
+<link rel="stylesheet" href="{asset("refresh.css", mode, depth)}">{extra_css}
 </head>
 <body>
 {header(name, mode, depth, lang)}
@@ -368,7 +371,8 @@ def page_html(name, meta, body, mode, depth, lang):
 {body.strip()}
 </main>
 {footer(mode, depth, lang)}
-<script src="{asset("site.js", mode, depth)}"></script>{extra_js}
+<script src="{asset("site.js", mode, depth)}"></script>
+<script src="{asset("refresh.js", mode, depth)}" defer></script>{extra_js}
 </body>
 </html>
 """

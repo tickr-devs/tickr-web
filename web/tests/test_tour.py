@@ -1,6 +1,7 @@
 """The account tour on Overview (specs p-tour, p-tipctl, p-tourbar): eight tips over the example
 day, one bar of controls, the Demo data pill, and nothing of it shown without the script."""
 
+import pathlib
 import re
 
 import pytest
@@ -67,20 +68,28 @@ def test_the_first_tip_says_the_data_is_an_example_in_both_languages(language, s
     assert ("Demo data" if language == "en" else "Datos de ejemplo") in html
 
 
-def test_only_read_only_pages_load_the_pull_to_refresh():
-    # A pull swaps the page's content, so pages with typed fields or scripts bound at load
-    # (security, password, passkeys, sessions) never load it, nor does the sign-in page.
+def test_every_page_and_the_public_site_load_the_pull_to_refresh():
+    # One pull with the ring everywhere: account pages, form pages (typed fields are kept by
+    # refresh.js), the sign-in page and every page of the public site.
+    from tests.test_site import _build
+
     user = get_user_model().objects.create_user(username="m", email="member@example.com")
     client = Client()
     client.force_login(user)
-    for name in ("cabinet", "bot", "apps"):
-        assert "web/refresh.js" in client.get(reverse(name)).content.decode(), name
-    for name in ("account_set_password", "mfa_index", "usersessions_list"):
-        response = client.get(reverse(name))
-        assert response.status_code == 200, name
-        assert "web/refresh.js" not in response.content.decode(), name
+    pages = ("cabinet", "bot", "apps", "account_set_password", "mfa_index", "usersessions_list")
+    for name in pages:
+        html = client.get(reverse(name)).content.decode()
+        assert "web/refresh.js" in html and "web/refresh.css" in html, name
     signin = Client().get(reverse("account_login")).content.decode()
-    assert "web/refresh.js" not in signin
+    assert "web/refresh.js" in signin
+    out = _build()
+    static = pathlib.Path(settings.BASE_DIR) / "tickrweb" / "static" / "web"
+    for name in ("refresh.js", "refresh.css"):
+        assert (out / "assets" / name).read_bytes() == (static / name).read_bytes()
+    for page in out.rglob("*.html"):
+        text = page.read_text()
+        assert re.search(r'src="/assets/refresh\.js\?v=[0-9a-f]{10}"', text), page
+        assert re.search(r'href="/assets/refresh\.css\?v=[0-9a-f]{10}"', text), page
 
 
 @pytest.mark.parametrize("language,mac,phone", [
