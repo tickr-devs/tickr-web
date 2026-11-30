@@ -314,15 +314,3 @@ html.ptr-swapped .shell .card{animation:none}
 }
 @media (prefers-reduced-motion:reduce){.shell .card{animation:none!important}}
 
-/* Pull to refresh on touch screens (refresh.js, spec p-webptr): the browser's own pull is off on
-   the account area only, and the apps' ring shows in the gap above the page. */
-html.ptr,html.ptr body{overscroll-behavior-y:none}
-.ptr-ring{position:fixed;left:50%;top:0;z-index:30;width:28px;height:28px;opacity:0;pointer-events:none;transform:translate3d(-50%,0,0)}
-.ptr-ring svg{display:block;width:28px;height:28px;transform:rotate(-90deg)}
-.ptr-ring circle{fill:none;stroke-width:2.5}
-.ptr-ring .tr{stroke:color-mix(in srgb,var(--dim) 22%,transparent)}
-.ptr-ring .fg{stroke:var(--dim);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0) * 100)}
-.ptr-ring.spin svg{animation:ptr-turn .9s linear infinite}
-@keyframes ptr-turn{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
-@media (prefers-reduced-motion:reduce){.ptr-ring.spin svg{animation:ptr-pulse 2.4s ease-in-out infinite alternate}}
-@keyframes ptr-pulse{from{opacity:1}to{opacity:.6}}
