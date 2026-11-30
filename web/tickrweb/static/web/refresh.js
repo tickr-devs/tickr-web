@@ -73,6 +73,10 @@
 
   // Read the page again. Resolves when the page was swapped or left as it is, and never resolves
   // when it reloads: the ring turns for at least `turned`, then on until the new page shows.
+  // A reload is a new GET of this address, never location.reload(): a page drawn by a POST (a
+  // failed sign-in, a wrong code) would send that form again. The fragment is dropped, as a
+  // navigation to the same address with one only scrolls.
+  const again = () => location.replace(location.href.split('#')[0]);
   const reload = async (turned, go) => {
     await turned;
     go();
@@ -83,7 +87,7 @@
     const dirty = typed(document);
     if (!now) {
       if (dirty.length) return;
-      return reload(turned, () => location.reload());
+      return reload(turned, () => again());
     }
     const res = await fetch(location.href, { credentials: 'same-origin', headers: { Accept: 'text/html' } });
     const same = new URL(res.url).pathname === location.pathname;
@@ -92,7 +96,7 @@
     const fresh = pick(doc);
     if (!fresh || fresh.querySelector('script, [data-allauth-onload]')) {
       if (dirty.length) return;
-      return reload(turned, () => location.reload());
+      return reload(turned, () => again());
     }
     // Typed values, by form, kind and name (several of one name keep their order).
     const kept = new Map();
@@ -175,7 +179,7 @@
     try {
       await reread(turned);
     } catch (err) {
-      location.reload();
+      again();
       return;
     }
     await turned;
