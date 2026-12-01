@@ -11,6 +11,9 @@
 // - A page whose content has scripts that bind at load (passkey forms), or that has no such
 //   container (sign-in, public site), reloads. If one of its fields holds typed text, it does not
 //   reload (a reload would lose it): the ring turns once and the page stays as it is.
+// After an in-place swap a card whose rows changed glides to its new height (spec p-cardmotion,
+// variant A, as the apps' Motion.standard): the card, its new rows and the cards below move
+// together on one spring instead of jumping. Reduce Motion swaps at once.
 // Without this file, or with a mouse, nothing changes.
 (function () {
   if (!window.matchMedia('(pointer: coarse)').matches) return;
@@ -25,6 +28,11 @@
   const SPRING_MS = 450; // an early release springs back
   const RESIST = 0.55; // rubber-band constant, as UIScrollView's
   const RING = 28; // ring size in px
+  const GLIDE_MS = 600; // a card's height glide: the apps' spring (response 0.5 s) settled
+  const RESPONSE = 0.5; // spring period in seconds, as the apps' Motion.standard
+  const DAMPING = 0.85; // spring damping fraction, as the apps' Motion.standard: no bounce
+  const ROW_RISE_PX = 8; // a new row slides down this far as it fades in
+  const SAMPLES = 40; // points of the spring curve handed to CSS linear()
 
   root.classList.add('ptr');
   const ring = document.createElement('div');
@@ -107,7 +115,9 @@
     });
     const open = Array.from(now.querySelectorAll('details')).map((d) => d.open);
     const focused = now.contains(document.activeElement) ? key(document.activeElement) : null;
+    const before = cards(now);
     now.replaceChildren(...Array.from(fresh.childNodes).map((n) => document.importNode(n, true)));
+    regrow(now, before);
     now.querySelectorAll('details').forEach((d, i) => { if (open[i]) d.open = true; });
     const seen = new Map();
     now.querySelectorAll(FIELDS).forEach((f) => {
@@ -123,6 +133,56 @@
     });
     root.classList.add('ptr-swapped'); // the new cards are already here: no rise-in again
     now.dispatchEvent(new CustomEvent('tickr:swap', { bubbles: true }));
+  };
+
+  // The apps' spring as a CSS easing: x(t) of a damped spring sampled over GLIDE_MS.
+  const spring = (() => {
+    const w = 2 * Math.PI / RESPONSE;
+    const wd = w * Math.sqrt(1 - DAMPING * DAMPING);
+    const points = [];
+    for (let i = 0; i <= SAMPLES; i++) {
+      const t = i / SAMPLES * GLIDE_MS / 1000;
+      const x = i === SAMPLES ? 1 : 1 - Math.exp(-DAMPING * w * t) * (Math.cos(wd * t) + DAMPING * w / wd * Math.sin(wd * t));
+      points.push(x.toFixed(4));
+    }
+    const curve = 'linear(' + points.join(',') + ')';
+    return CSS.supports('animation-timing-function', curve) ? curve : 'cubic-bezier(0.2, 0.8, 0.2, 1)';
+  })();
+  const ROWS = 'tr, li, .dpos';
+  // Each card's key (its place and its heading), height and row texts, before a swap.
+  const cardKey = (card, i) => i + '|' + ((card.querySelector('.ch') || card).textContent.trim().slice(0, 80));
+  const cards = (box) => {
+    const seen = new Map();
+    box.querySelectorAll('.card').forEach((card, i) => {
+      seen.set(cardKey(card, i), {
+        height: card.getBoundingClientRect().height,
+        rows: new Set(Array.from(card.querySelectorAll(ROWS)).map((r) => r.textContent.trim())),
+      });
+    });
+    return seen;
+  };
+  // A card that changed height starts at its old one and springs to the new; rows it did not
+  // have fade in sliding down. Cards whose height is the same are left alone.
+  const regrow = (box, before) => {
+    if (reduce) return;
+    box.querySelectorAll('.card').forEach((card, i) => {
+      const was = before.get(cardKey(card, i));
+      if (!was) return;
+      const height = card.getBoundingClientRect().height;
+      if (Math.abs(height - was.height) < 1) return;
+      // Heights are border-box (getBoundingClientRect), and the card hides its rows below the
+      // moving edge until the glide ends.
+      const done = () => { card.style.overflow = ''; card.style.boxSizing = ''; };
+      card.style.overflow = 'hidden';
+      card.style.boxSizing = 'border-box';
+      card.animate([{ height: was.height + 'px' }, { height: height + 'px' }], { duration: GLIDE_MS, easing: spring })
+        .finished.then(done, done);
+      card.querySelectorAll(ROWS).forEach((row) => {
+        if (was.rows.has(row.textContent.trim())) return;
+        row.animate([{ opacity: 0, transform: `translateY(-${ROW_RISE_PX}px)` }, { opacity: 1, transform: 'none' }],
+          { duration: GLIDE_MS, easing: spring });
+      });
+    });
   };
 
   let startY = null;
