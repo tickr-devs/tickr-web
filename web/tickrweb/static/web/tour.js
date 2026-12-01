@@ -9,6 +9,7 @@
   const bar = document.querySelector('[data-tour]');
   const demo = document.querySelector('[data-demo]');
   const own = document.querySelector('[data-own]');
+  const head = document.querySelector('[data-demo-head]'); // Demo data pill and Demo badge
   if (!bar || !demo || !own) return;
 
   const SEEN_KEY = 'tickr.tour_seen'; // this browser has seen or ended the tour
@@ -41,8 +42,8 @@
   const seen = () => { try { return localStorage.getItem(SEEN_KEY) !== null; } catch (e) { return true; } };
   const markSeen = () => { try { localStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* private window: shows again */ } };
 
-  // The free band for the tip and the lit card: below the phone's top bar, above ✕'s hold label and
-  // the Demo data pill (both rise over the bar; a tip never covers them).
+  // The free band for the tip and the lit card: below the phone's top bar, above ✕'s hold label
+  // (it rises over the bar; a tip never covers it).
   const band = () => {
     const top = (header && header.offsetParent ? header.getBoundingClientRect().bottom : 0) + GAP;
     const bottom = label.getBoundingClientRect().top - GAP;
@@ -54,7 +55,7 @@
   // band's bottom. The page then scrolls (natively, smoothly) so the card and tip sit in the band;
   // the tip lives in page coordinates, so it rides along with no script running during the scroll.
   // Only opacity and transform change, so a step costs one small paint, never a frame per move.
-  const place = (scroll) => {
+  const place = (scroll, first) => {
     const r = target.getBoundingClientRect();
     const { top: bandTop, bottom: bandBottom } = band();
     const h = tip.offsetHeight;
@@ -66,13 +67,16 @@
       const want = need <= room ? bandTop + (room - need) / 2 : bandTop;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       dy = Math.min(Math.max(0, window.scrollY + r.top - want), Math.max(0, max)) - window.scrollY;
+      // The first tip explains the Demo badge: keep the header with the pill and badge in view.
+      if (first && head) dy = Math.min(dy, Math.max(0, head.parentElement.getBoundingClientRect().top - (bandTop - GAP)));
     }
     const top = r.top - dy;
     const bottom = r.bottom - dy;
     let below = bottom + GAP + h <= bandBottom;
     let y;
     if (below) y = bottom + GAP;
-    else if (top - GAP - h >= bandTop) y = top - GAP - h;
+    // Above the card only below the Demo data pill: a tip never covers it (it scrolls with the page).
+    else if (top - GAP - h >= Math.max(bandTop, head ? head.getBoundingClientRect().bottom - dy + GAP : bandTop)) y = top - GAP - h;
     else { below = true; y = bandBottom - h; }
     const x = Math.min(Math.max(EDGE, r.left), window.innerWidth - EDGE - w);
     const arrow = Math.min(Math.max(GAP * 2, r.left + Math.min(r.width / 2, w / 2) - x), w - GAP * 2);
@@ -103,7 +107,7 @@
     const last = n === total - 1;
     next.classList.toggle('last', last);
     next.setAttribute('aria-label', last ? next.dataset.done : next.dataset.next);
-    place(true);
+    place(true, n === 0);
     requestAnimationFrame(() => requestAnimationFrame(() => tip.classList.remove('out')));
   };
 
@@ -111,6 +115,7 @@
     if (at >= 0) return;
     own.hidden = true;
     demo.hidden = false;
+    if (head) head.hidden = false;
     scrim.hidden = tip.hidden = bar.hidden = false;
     toast.hidden = true;
     root.classList.add('touring');
@@ -126,6 +131,7 @@
     markSeen();
     scrim.hidden = tip.hidden = bar.hidden = true;
     demo.hidden = true;
+    if (head) head.hidden = true;
     own.hidden = false;
     root.classList.remove('touring');
     delete end.dataset.held;

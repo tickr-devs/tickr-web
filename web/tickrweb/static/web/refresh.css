@@ -15,6 +15,6 @@ html.ptr,html.ptr body{overscroll-behavior-y:none}
 @keyframes ptr-turn{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
 @media (prefers-reduced-motion:reduce){
   .ptr-ring.spin .fg{transition:none}
-  .ptr-ring.spin svg{animation:ptr-pulse 1.2s ease-in-out infinite alternate}
+  .ptr-ring.spin svg{animation:ptr-pulse 2.4s ease-in-out infinite alternate}
 }
-@keyframes ptr-pulse{from{opacity:1}to{opacity:.45}}
+@keyframes ptr-pulse{from{opacity:1}to{opacity:.6}}
