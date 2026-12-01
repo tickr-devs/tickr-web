@@ -101,7 +101,8 @@
       sym.textContent = p.symbol;
       const chip = document.createElement('span');
       chip.className = `badge ${p.stop.state === 'verified' ? 'green' : 'amber'}`;
-      chip.textContent = p.stop.price !== null ? `${price(p.stop.price)} · ${words[p.stop.state]}` : words[p.stop.state];
+      const said = words[p.stop.state] || words.unknown; // a state from a newer bot reads as unknown
+      chip.textContent = p.stop.price !== null ? `${price(p.stop.price)} · ${said}` : said;
       const b = held.get(p.symbol);
       const res = cell(b ? money(b.unrealized_pl_usd) : '—', 'num r');
       if (b) sign(res, b.unrealized_pl_usd);
