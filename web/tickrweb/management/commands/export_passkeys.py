@@ -1,0 +1,70 @@
+"""Write every account's passwordless login passkeys to a new JSON file, for tickr-auth's
+`import-passkeys` (tickr-bot `src/tickr/auth/__main__.py`), so the owner keeps signing in with the
+passkeys he already has once sign-in moves to the bot API.
+
+Each entry is {account_id, credential_id, user_handle, public_key, sign_count, backup_eligible,
+passwordless}: bytes as unpadded base64url, `public_key` the COSE key the authenticator
+registered, `user_handle` the WebAuthn user id this site gave the passkey (allauth's encoding of
+the account's primary key), `sign_count` the counter at registration (allauth keeps no later
+one). Only public data: no private key, password, TOTP secret or session leaves the site. The
+file is created owner-only (0600) and never overwritten; nothing is printed but the count.
+"""
+
+import base64
+import json
+import os
+
+from allauth.account.utils import user_pk_to_url_str
+from allauth.mfa.models import Authenticator
+from allauth.mfa.webauthn.internal.auth import WebAuthn
+from django.core.management.base import BaseCommand, CommandError
+from fido2 import cbor
+from fido2.webauthn import AuthenticatorData
+
+EXPORT_FILE_MODE = 0o600  # public keys only, still the owner's account data
+
+
+def b64url(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
+
+
+def export_rows() -> list[dict]:
+    """One row per passwordless WebAuthn authenticator, ordered by account and creation."""
+    rows = []
+    found = Authenticator.objects.filter(type=Authenticator.Type.WEBAUTHN).select_related("user")
+    for authenticator in found.order_by("user_id", "created_at", "id"):
+        wrapped = WebAuthn(authenticator)
+        if wrapped.is_passwordless is not True:
+            continue  # a second factor only; tickr-auth signs in with login passkeys
+        data = wrapped.authenticator_data
+        credential = data.credential_data
+        if credential is None:
+            raise CommandError(f"passkey {authenticator.pk} has no credential data")
+        rows.append({
+            "account_id": str(authenticator.user.pk),
+            "credential_id": b64url(credential.credential_id),
+            "user_handle": b64url(user_pk_to_url_str(authenticator.user).encode("utf8")),
+            "public_key": b64url(cbor.encode(dict(credential.public_key))),
+            "sign_count": data.counter,
+            "backup_eligible": bool(data.flags & AuthenticatorData.FLAG.BE),
+            "passwordless": True,
+        })
+    return rows
+
+
+class Command(BaseCommand):
+    help = "Write the login passkeys to a new 0600 JSON file for tickr-auth import-passkeys."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--out", required=True, help="A new file; never overwritten.")
+
+    def handle(self, *args, out, **options):
+        rows = export_rows()
+        try:
+            fd = os.open(out, os.O_CREAT | os.O_EXCL | os.O_WRONLY, EXPORT_FILE_MODE)
+        except FileExistsError as error:
+            raise CommandError(f"{out} exists; give a new file") from error
+        with os.fdopen(fd, "w", encoding="ascii") as handle:
+            json.dump(rows, handle, indent=1)
+            handle.write("\n")
+        self.stdout.write(f"wrote {len(rows)} passkeys to {out} (0600)")
