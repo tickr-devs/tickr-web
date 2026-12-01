@@ -23,7 +23,7 @@
   const words = {};
   box.querySelector('template[data-words]').content.querySelectorAll('[data-k]')
     .forEach((w) => { words[w.dataset.k] = w.textContent; });
-  const f = (name) => box.querySelector(`[data-f="${name}"]`);
+  const f = (name) => document.querySelector(`[data-f="${name}"]`); // the state pill and badge sit in the page header
   const signin = box.querySelector('[data-signin]');
   const live = box.querySelector('[data-live]');
   const down = box.querySelector('[data-down]');
@@ -31,6 +31,7 @@
   const go = box.querySelector('[data-signin-go]');
 
   const money = (v) => {
+    if (v === null || v === undefined) return '—';
     const n = Number(v);
     const abs = Math.abs(n).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return `${n < 0 ? '−' : ''}$${abs}`;
@@ -45,38 +46,71 @@
   };
   const time = (iso) => new Date(iso).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
 
+  // The trading day's parts in New York time (the bot trades 4:00 to 20:00 ET).
+  const PRE_MIN = 4 * 60;
+  const REG_MIN = 9 * 60 + 30;
+  const AFT_MIN = 16 * 60;
+  const END_MIN = 20 * 60;
+  const PERCENT = 100;
+  const part = () => {
+    const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
+      .formatToParts(new Date()).map((x) => [x.type, x.value]));
+    const m = Number(t.hour) * 60 + Number(t.minute);
+    if (m >= PRE_MIN && m < REG_MIN) return words.pre;
+    if (m >= REG_MIN && m < AFT_MIN) return words.reg;
+    if (m >= AFT_MIN && m < END_MIN) return words.aft;
+    return '';
+  };
+  const limit = (s, key) => {
+    const p = (s.protection_in_force || []).find((x) => x.key === key);
+    return p ? Number(p.value) : null;
+  };
+  const cell = (text, cls) => {
+    const td = document.createElement('td');
+    if (cls) td.className = cls;
+    if (text instanceof Node) td.append(text); else td.textContent = text;
+    return td;
+  };
+
   const render = (st, ac) => {
     const s = st.status;
+    const run = s.bot_state === 'running';
     const pill = f('state');
-    pill.classList.toggle('on', s.bot_state === 'running');
-    pill.classList.toggle('off', s.bot_state !== 'running');
-    f('state-word').textContent = words[s.bot_state] || words.unknown;
-    f('read').textContent = s.freshness.last_broker_read_at ? `${words.read} ${time(s.freshness.last_broker_read_at)}` : '';
-    const result = s.result_today_net_usd ?? s.result_today_gross_usd;
-    f('result').textContent = money(result);
-    sign(f('result'), result);
-    f('room').textContent = `${words.room} ${money(s.daily_room_usd)}`;
+    pill.classList.toggle('on', run);
+    pill.classList.toggle('off', !run);
+    const when = run ? part() : '';
+    f('state-word').textContent = when ? `${words[s.bot_state]} · ${when}` : (words[s.bot_state] || words.unknown);
+    pill.hidden = false;
+    const env = f('env');
+    env.textContent = words[`env-${s.environment}`] || s.environment;
+    env.className = `badge ${s.environment === 'production' ? 'amber' : 'blue'}`;
+    env.hidden = false;
+    const net = s.result_today_net_usd ?? s.result_today_gross_usd;
+    f('net').textContent = money(net);
+    sign(f('net'), net);
     f('trades').textContent = String(s.trades_today.length);
+    f('open').textContent = String(s.positions.length);
+    const most = limit(s, 'risk.max_open_positions');
+    f('open-of').textContent = most !== null ? `${words.of} ${most}` : '';
+    const loss = limit(s, 'risk.max_daily_loss_usd');
+    f('used').textContent = loss ? `${Math.round(Number(s.realized_loss_today_usd) / loss * PERCENT)}%` : '—';
     const held = ac ? new Map(ac.account.positions.map((p) => [p.symbol, p])) : new Map();
     const rows = s.positions.map((p) => {
       const tr = document.createElement('tr');
-      const cells = [p.symbol, p.quantity, p.stop.price !== null ? `${price(p.stop.price)} · ${words[p.stop.state]}` : words[p.stop.state]];
-      cells.forEach((c) => { const td = document.createElement('td'); td.textContent = c; tr.append(td); });
-      const td = document.createElement('td');
-      td.className = 'num';
+      const sym = document.createElement('b');
+      sym.textContent = p.symbol;
+      const chip = document.createElement('span');
+      chip.className = `badge ${p.stop.state === 'verified' ? 'green' : 'amber'}`;
+      chip.textContent = p.stop.price !== null ? `${price(p.stop.price)} · ${words[p.stop.state]}` : words[p.stop.state];
       const b = held.get(p.symbol);
-      td.textContent = b ? money(b.unrealized_pl_usd) : '—';
-      if (b) sign(td, b.unrealized_pl_usd);
-      tr.append(td);
+      const res = cell(b ? money(b.unrealized_pl_usd) : '—', 'num r');
+      if (b) sign(res, b.unrealized_pl_usd);
+      tr.append(cell(sym), cell(p.quantity, 'num'), cell(price(p.entry_price), 'num'), cell(chip), cell(time(p.opened_at), 'num'), res);
       return tr;
     });
     f('positions').replaceChildren(...rows);
     f('flat').hidden = rows.length > 0;
-    f('count').textContent = String(rows.length);
-    if (ac) {
-      f('equity').textContent = money(ac.account.equity_usd);
-      f('match').textContent = ac.account.matches_records ? words['match-yes'] : words['match-no'];
-    }
+    f('read').textContent = s.freshness.last_broker_read_at ? `${words.read} ${time(s.freshness.last_broker_read_at)}` : '';
     live.removeAttribute('aria-busy');
   };
 
@@ -88,8 +122,13 @@
   });
 
   let active = true; // the next read follows the owner's own action
+  let busy = false; // one read at a time: a tab shown mid-read does not start another
   async function read() {
-    if (document.hidden) return; // read again when the tab shows (visibilitychange)
+    if (document.hidden || busy) return; // read again when the tab shows (visibilitychange)
+    busy = true;
+    try { await once(); } finally { busy = false; }
+  }
+  async function once() {
     const was = active;
     active = false;
     let st;

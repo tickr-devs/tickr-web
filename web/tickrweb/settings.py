@@ -7,6 +7,7 @@ never a value. The web app runs on its own server, never beside the trading bot.
 """
 
 import os
+import re
 from pathlib import Path
 
 from botocore.config import Config as _BotoConfig
@@ -37,8 +38,10 @@ DEBUG = _optional("TICKR_WEB_DEBUG") == "1"
 # cookie session the API issues; the site server never sees a token), and the Content Security
 # Policy lets pages connect to this origin only. Read by tickrweb.security and views.bot.
 BOT_API_ORIGIN = _optional("TICKR_WEB_BOT_API_ORIGIN")
-if BOT_API_ORIGIN and (not BOT_API_ORIGIN.startswith("https://") or "/" in BOT_API_ORIGIN[len("https://"):]):
-    raise ImproperlyConfigured("TICKR_WEB_BOT_API_ORIGIN must be an https origin with no path.")
+# It goes into the Content Security Policy verbatim, so only https://host[:port] passes.
+_ORIGIN = r"https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]+)?"
+if BOT_API_ORIGIN and not re.fullmatch(_ORIGIN, BOT_API_ORIGIN):
+    raise ImproperlyConfigured("TICKR_WEB_BOT_API_ORIGIN must be https://host[:port], lower case.")
 
 ALLOWED_HOSTS = [SITE_HOST]
 CSRF_TRUSTED_ORIGINS = [f"https://{SITE_HOST}"]
