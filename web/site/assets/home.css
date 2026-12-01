@@ -72,14 +72,16 @@ main>section{position:relative;z-index:1}
 
 /* the seven checks */
 .hm-pipe{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin:64px 0 0;padding:0;list-style:none}
-.hm-rail{position:absolute;left:4%;right:4%;top:35px;height:2px;border-radius:2px;background:var(--line2);overflow:hidden}
-.hm-rail i{position:absolute;left:0;top:0;width:22%;height:2px;background:linear-gradient(90deg,transparent,var(--teal),transparent);animation:hm-run 4.2s linear infinite}
-@keyframes hm-run{from{transform:translateX(-100%)}to{transform:translateX(460%)}}
-.hm-node{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.hm-rail{position:absolute;left:4%;right:4%;top:35px;height:2px;border-radius:2px;background:var(--line2)}
+/* Funnel motion (p-funnelmotion A): nothing runs on its own. When the stages come into view their
+   values arrive: a stage's ring sends one wave and a dot in the next stage's colour runs along the
+   rail to it, which waves when the dot arrives (home.js, Web Animations). Reduce Motion: no dot,
+   the wave is a short flash. */
+.hm-wv{position:absolute;inset:-1px;border:1.5px solid var(--c);border-radius:20px;opacity:0;pointer-events:none}
+.hm-dot{position:absolute;left:0;top:32px;width:8px;height:8px;border-radius:50%;opacity:0;pointer-events:none}
+.hm-node{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .hm-node>b{font:600 15px var(--text)}
 .hm-nb{position:relative;display:grid;place-items:center;width:72px;height:72px;border:1px solid var(--line2);border-radius:20px;background:var(--card)}
-.hm-nb::after{content:"";position:absolute;inset:-1px;border:1px solid var(--teal);border-radius:20px;box-shadow:0 0 0 6px color-mix(in srgb,var(--teal) 14%,transparent),0 10px 40px color-mix(in srgb,var(--teal) 25%,transparent);opacity:0;animation:hm-lit 4.2s var(--d) infinite}
-@keyframes hm-lit{0%,22%,100%{opacity:0}8%{opacity:1}}
 .hm-cnt{color:var(--c);font:700 22px var(--display);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .hm-nd{max-width:150px;color:var(--dim);font-size:13px}
 .hm-tag{padding:3px 8px;border-radius:6px;font:600 11px var(--text);letter-spacing:.08em;text-transform:uppercase}
@@ -211,5 +213,4 @@ main>section{position:relative;z-index:1}
   main *,main *::before,main *::after{animation:none!important;transition:none!important}
   .hm-spark .ln{stroke-dashoffset:0}.hm-spark .ar{opacity:1}
   .hm-isl{transform:none}.hm-isl span{opacity:1}
-  .hm-nb::after{display:none}
 }
