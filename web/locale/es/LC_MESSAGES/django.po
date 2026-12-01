@@ -1296,9 +1296,6 @@ msgstr "Guía terminada · sus datos han vuelto"
 msgid "Demo data: an example day for the tour"
 msgstr "Datos de ejemplo: un día de ejemplo para la guía"
 
-msgid "Demo data"
-msgstr "Datos de ejemplo"
-
 msgid "Take the tour"
 msgstr "Ver la guía"
 

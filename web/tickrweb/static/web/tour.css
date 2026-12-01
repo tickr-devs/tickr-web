@@ -45,11 +45,10 @@ span.cfoot[aria-disabled=true]{cursor:default}
 .grid3>.card{align-self:stretch}
 @media (max-width:860px){.span3{grid-column:auto}.dbig{font-size:44px}.deq{height:96px}}
 
-/* Demo data pill and Demo badge (p-demobar): in the page header, right of the title, the pill 8 px
-   left of the badge and as tall; above the scrim and never lit, scrolling with the header. */
-.tphx{position:relative;z-index:41;display:flex;align-items:stretch;gap:8px;margin-left:auto}
+/* Demo badge: in the page header, right of the title, in place of the Paper/Live badge; above the
+   scrim and never lit, scrolling with the header. The one sign that the page is an example. */
+.tphx{position:relative;z-index:41;display:flex;align-items:center;margin-left:auto}
 .tphx[hidden]{display:none}
-.dpill{display:inline-flex;align-items:center;gap:7px;padding:0 10px;border-radius:99px;border:1px solid color-mix(in srgb,var(--amber) 55%,transparent);background:color-mix(in srgb,var(--amber) 16%,var(--card));color:var(--amber2);font:600 12.5px/1 var(--text);white-space:nowrap}
 
 /* Coach-mark scrim: one still layer over the page that takes no presses. The lit card rises above
    it (z-index), so moving to the next card repaints two cards and nothing else, and scrolling moves
@@ -103,7 +102,7 @@ span.cfoot[aria-disabled=true]{cursor:default}
 .ttoast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:44;max-width:calc(100vw - 32px);padding:10px 16px;border-radius:99px;border:1px solid var(--line2);background:var(--card);box-shadow:var(--shadow);font:600 14px/1.3 var(--text);text-align:center;transform:translateX(-50%);animation:t-in .25s cubic-bezier(.2,.8,.2,1)}
 @keyframes t-in{from{opacity:0;transform:translate(-50%,8px)}}
 
-/* The phone's top bar during the tour: above the header pill, so the pill slides under it when the
+/* The phone's top bar during the tour: above the header badge, so the badge slides under it when the
    page scrolls, yet dimmed like the page (its own copy of the scrim; no backdrop blur, which would
    repaint every scrolled frame) and taking no presses. */
 .touring .mtop{z-index:42;pointer-events:none;background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}

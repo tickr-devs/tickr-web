@@ -1,6 +1,6 @@
 // tickr.bot account tour (specs p-tour, p-tipctl, p-tourbar; board TourSpec). Eight tips over the
-// example day on Overview: the user's own cards are hidden and the example shows with the Demo data
-// pill; nothing here sends anything. The bar at the bottom holds the controls: hold ✕ (or Esc) to
+// example day on Overview: the user's own cards are hidden and the example shows with a Demo badge
+// in the page header; nothing here sends anything. The bar at the bottom holds the controls: hold ✕ (or Esc) to
 // end, ‹ and › (or ← and →) to move, ✓ Done on the last tip. Ending in any way brings the user's own
 // page back at once with a 3 s toast.
 // It starts by itself once, on the first Overview after sign-in in this browser, and again from the
@@ -9,7 +9,7 @@
   const bar = document.querySelector('[data-tour]');
   const demo = document.querySelector('[data-demo]');
   const own = document.querySelector('[data-own]');
-  const head = document.querySelector('[data-demo-head]'); // Demo data pill and Demo badge
+  const head = document.querySelector('[data-demo-head]'); // the Demo badge in the page header
   if (!bar || !demo || !own) return;
 
   const SEEN_KEY = 'tickr.tour_seen'; // this browser has seen or ended the tour
@@ -67,7 +67,7 @@
       const want = need <= room ? bandTop + (room - need) / 2 : bandTop;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       dy = Math.min(Math.max(0, window.scrollY + r.top - want), Math.max(0, max)) - window.scrollY;
-      // The first tip explains the Demo badge: keep the header with the pill and badge in view.
+      // The first tip explains the Demo badge: keep the header with the badge in view.
       if (first && head) dy = Math.min(dy, Math.max(0, head.parentElement.getBoundingClientRect().top - (bandTop - GAP)));
     }
     const top = r.top - dy;
@@ -75,7 +75,7 @@
     let below = bottom + GAP + h <= bandBottom;
     let y;
     if (below) y = bottom + GAP;
-    // Above the card only below the Demo data pill: a tip never covers it (it scrolls with the page).
+    // Above the card only below the Demo badge: a tip never covers it (it scrolls with the page).
     else if (top - GAP - h >= Math.max(bandTop, head ? head.getBoundingClientRect().bottom - dy + GAP : bandTop)) y = top - GAP - h;
     else { below = true; y = bandBottom - h; }
     const x = Math.min(Math.max(EDGE, r.left), window.innerWidth - EDGE - w);
