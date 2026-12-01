@@ -226,6 +226,8 @@ ul.errorlist{margin:6px 0 0;padding:0;list-style:none;font-size:13px;color:var(-
 
 /* Bot and Apps pages */
 .num.big{font-size:28px;font-weight:700}
+.num.neg{color:var(--pink2)}.num.pos{color:var(--green2)}
+[data-bot-api] [hidden]{display:none}
 .lrow.app{border:0;padding:4px 0}
 .lrow.app .it{width:48px;height:48px;border-radius:14px}
 .lrow.app .it svg{width:24px;height:24px}
