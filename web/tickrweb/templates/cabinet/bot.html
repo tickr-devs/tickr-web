@@ -1,8 +1,42 @@
 {% extends "app/shell.html" %}
-{% load i18n %}
-{# Bot (SiteCabinet, "bot"): in development. Ghost cards show what will be here, with no numbers. #}
+{% load i18n static %}
+{# Bot (SiteCabinet, "bot"). With the bot's API configured (views.bot, admins only) the cards are filled from the bot in the browser by web/bot.js; otherwise ghost cards show what will be here, with no numbers. #}
 {% block head_title %}{% translate "Bot" %}{% endblock %}
 {% block content %}
+{% if bot_api %}
+<div class="ph"><h1 class="h1">{% translate "Bot" %}</h1></div>
+<p class="lede">{% translate "Live status from your bot, read only." %}</p>
+{# The script sits in the content, so pull to refresh reloads this page instead of swapping it. #}
+<script src="{% static 'web/bot.js' %}" defer></script>
+<div data-bot-api="{{ bot_api }}">
+<section class="card" data-signin hidden>
+<div class="ch">{% translate "Your bot" as t %}{% include "app/label.html" with text=t %}</div>
+<p class="devnote">{% include "icons/key.svg" %}<span>{% translate "Sign in to your bot with a passkey to see it here. This page only reads: control stays in the apps." %}</span></p>
+<button class="b-pri" type="button" data-signin-go><span class="kg">{% include "icons/key.svg" %}</span>{% translate "Sign in with a passkey" %}</button>
+<p class="ferr" data-signin-err role="alert" hidden></p>
+</section>
+<div class="grid3" data-live aria-busy="true" hidden>
+<section class="card"><div class="ch">{% translate "Status" as t %}{% include "app/label.html" with text=t %}</div><span class="pill off" data-f="state" style="align-self:flex-start"><span class="dot"></span><span data-f="state-word"><span class="sk" style="width:60px"></span></span></span><span class="note" data-f="read"></span></section>
+<section class="card"><div class="ch">{% translate "Day result" as t %}{% include "app/label.html" with text=t %}</div><span class="num big" data-f="result">$ —</span><span class="note" data-f="room"></span></section>
+<section class="card"><div class="ch">{% translate "Trades" as t %}{% include "app/label.html" with text=t %}</div><span class="num big" data-f="trades">—</span><span class="note">{% translate "closed today" %}</span></section>
+<section class="card span2"><div class="ch">{% translate "Positions" as t %}{% include "app/label.html" with text=t %}<span class="note" data-f="count"></span></div><table class="tb keep">
+<thead><tr><th>{% translate "Symbol" %}</th><th>{% translate "Shares" %}</th><th>{% translate "Broker stop" %}</th><th>{% translate "Result" %}</th></tr></thead>
+<tbody data-f="positions"></tbody></table><p class="note" data-f="flat" hidden>{% translate "No open positions." %}</p></section>
+<section class="card"><div class="ch">{% translate "Broker" as t %}{% include "app/label.html" with text=t %}</div><span class="num big" data-f="equity">$ —</span><span class="note">{% translate "equity" %}</span><span class="note" data-f="match"></span></section>
+</div>
+<p class="ban error" data-down role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "Your bot does not answer right now. The page tries again in a minute." %}</span></p>
+<template data-words>
+<span data-k="starting">{% translate "Starting" %}</span><span data-k="running">{% translate "Running" %}</span><span data-k="stopping">{% translate "Stopping" %}</span><span data-k="stopped">{% translate "Stopped" %}</span>
+<span data-k="verified">{% translate "At broker" %}</span><span data-k="pending">{% translate "Placing" %}</span><span data-k="missing">{% translate "Missing" %}</span><span data-k="unknown">{% translate "Unknown" %}</span>
+<span data-k="read">{% translate "Broker read at" %}</span><span data-k="room">{% translate "Loss still allowed today" %}</span>
+<span data-k="match-yes">{% translate "Matches the bot’s records" %}</span><span data-k="match-no">{% translate "Differs from the bot’s records: new entries are blocked" %}</span>
+<span data-k="err-cancel">{% translate "Sign-in was cancelled. Try again." %}</span><span data-k="err-refused">{% translate "This passkey cannot open your bot." %}</span><span data-k="err-down">{% translate "Sign-in is not available right now. Try again later." %}</span>
+</template>
+</div>
+<section class="card">
+<p class="devnote">{% include "icons/apps.svg" %}<span>{% translate "Pause, stop and emergency stop stay in the Mac and iPhone apps." %}</span></p>
+</section>
+{% else %}
 <div class="ph"><h1 class="h1">{% translate "Bot" %}</h1>{% include "app/dev.html" %}</div>
 <p class="lede">{% translate "Live status from your bot, read only." %}</p>
 <div class="grid3" aria-hidden="true">
@@ -18,4 +52,5 @@
 <p class="devnote">{% include "icons/clock.svg" %}<span>{% translate "Your bot’s status, today’s result and positions will show here once the bot reports to tickr.bot. Control stays in the apps." %}</span></p>
 <p class="devnote">{% include "icons/apps.svg" %}<span>{% translate "Pause, stop and emergency stop stay in the Mac and iPhone apps." %}</span></p>
 </section>
+{% endif %}
 {% endblock %}

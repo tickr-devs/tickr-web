@@ -32,6 +32,14 @@ SECRET_KEY = _required("TICKR_WEB_SECRET_KEY")
 # "1" only on a developer machine: debug pages, plain-HTTP cookies. Anything else is production.
 DEBUG = _optional("TICKR_WEB_DEBUG") == "1"
 
+# Origin of the bot's API, e.g. "https://api.tickr.bot". Empty: the Bot page stays "in development".
+# Set: the Bot page reads the bot from the browser (passkey sign-in at the API's tickr-auth, then a
+# cookie session the API issues; the site server never sees a token), and the Content Security
+# Policy lets pages connect to this origin only. Read by tickrweb.security and views.bot.
+BOT_API_ORIGIN = _optional("TICKR_WEB_BOT_API_ORIGIN")
+if BOT_API_ORIGIN and (not BOT_API_ORIGIN.startswith("https://") or "/" in BOT_API_ORIGIN[len("https://"):]):
+    raise ImproperlyConfigured("TICKR_WEB_BOT_API_ORIGIN must be an https origin with no path.")
+
 ALLOWED_HOSTS = [SITE_HOST]
 CSRF_TRUSTED_ORIGINS = [f"https://{SITE_HOST}"]
 

@@ -3,6 +3,7 @@
 import re
 import time
 from html.parser import HTMLParser
+from pathlib import Path
 
 import pytest
 from allauth.mfa.models import Authenticator
@@ -24,6 +25,7 @@ from tickrweb.templatetags.devices import device_name
 pytestmark = pytest.mark.django_db
 
 PASSWORD = "correct horse battery staple"
+BASE = Path(__file__).resolve().parents[1]
 
 ENTRANCE = [
     "/login",
@@ -206,3 +208,29 @@ def test_pages_render_with_the_production_static_storage(path, tmp_path):
         client = _owner_client("en") if path in SIGNED_IN else Client()
         html = client.get(path).content.decode()
     assert re.search(r'href="/static/web/app\.[0-9a-f]{12}\.css"', html), path
+
+
+def test_the_bot_page_reads_the_bot_only_with_its_api_configured_and_only_for_an_admin():
+    owner = _owner_client("en")
+    with override_settings(BOT_API_ORIGIN=""):
+        response = owner.get("/app/bot")
+        assert b"data-bot-api" not in response.content and b"web/bot.js" not in response.content
+        assert "connect-src 'self';" in response["Content-Security-Policy"]
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        response = owner.get("/app/bot")
+        html = response.content.decode()
+        assert 'data-bot-api="https://api.tickr.bot"' in html and "web/bot.js" in html
+        assert "connect-src 'self' https://api.tickr.bot;" in response["Content-Security-Policy"]
+        call_command("invite", "member@example.com")
+        member = Client()
+        member.force_login(get_user_model().objects.get(email="member@example.com"))
+        assert b"data-bot-api" not in member.get("/app/bot").content
+
+
+def test_the_live_bot_page_sends_no_token_and_keeps_the_session_idle_on_timed_reads():
+    js = (BASE / "tickrweb" / "static" / "web" / "bot.js").read_text()
+    # The ceremony carries no cookie; reads and the session route carry the API's own cookie.
+    assert "credentials: 'omit'" in js and "credentials: 'include'" in js
+    assert "Authorization" not in js and "localStorage" not in js and "sessionStorage" not in js
+    # Activity goes only with the read that follows the owner's own action.
+    assert "'X-Tickr-Activity': '1'" in js and js.count("X-Tickr-Activity") == 2

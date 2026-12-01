@@ -6,6 +6,7 @@ from functools import wraps
 from allauth.account.models import EmailAddress
 from allauth.mfa.models import Authenticator
 from allauth.usersessions.models import UserSession
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
@@ -65,8 +66,10 @@ def cabinet(request):
 @login_required
 @require_GET
 def bot(request):
-    """The bot's live status, read only. In development: the bot does not report here yet."""
-    return render(request, "cabinet/bot.html")
+    """The bot's live status, read only. With the bot's API configured, an admin's browser reads it
+    there (bot.js); otherwise, and for members, the page is in development."""
+    live = bool(settings.BOT_API_ORIGIN) and is_admin(request.user)
+    return render(request, "cabinet/bot.html", {"bot_api": settings.BOT_API_ORIGIN if live else ""})
 
 
 @login_required

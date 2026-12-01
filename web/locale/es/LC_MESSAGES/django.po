@@ -1310,3 +1310,69 @@ msgstr "Durante la guía dice Demo:"
 
 msgid "an example day, nothing is sent to your bot, and your own data comes back when the tour ends."
 msgstr "un día de ejemplo, no se envía nada a su bot y sus datos vuelven al terminar."
+
+msgid "Your bot"
+msgstr "Su bot"
+
+msgid "Sign in to your bot with a passkey to see it here. This page only reads: control stays in the apps."
+msgstr "Inicie sesión en su bot con una llave de acceso para verlo aquí. Esta página solo lee: el control sigue en las apps."
+
+msgid "Sign in with a passkey"
+msgstr "Iniciar sesión con llave de acceso"
+
+msgid "closed today"
+msgstr "cerradas hoy"
+
+msgid "No open positions."
+msgstr "No hay posiciones abiertas."
+
+msgid "equity"
+msgstr "patrimonio"
+
+msgid "Your bot does not answer right now. The page tries again in a minute."
+msgstr "Su bot no responde ahora. La página vuelve a intentarlo en un minuto."
+
+msgid "Starting"
+msgstr "Iniciando"
+
+msgid "Running"
+msgstr "En marcha"
+
+msgid "Stopping"
+msgstr "Deteniéndose"
+
+msgid "Stopped"
+msgstr "Detenido"
+
+msgid "At broker"
+msgstr "En el bróker"
+
+msgid "Placing"
+msgstr "Colocando"
+
+msgid "Missing"
+msgstr "Falta"
+
+msgid "Unknown"
+msgstr "Desconocido"
+
+msgid "Broker read at"
+msgstr "Lectura del bróker a las"
+
+msgid "Loss still allowed today"
+msgstr "Pérdida aún permitida hoy"
+
+msgid "Matches the bot’s records"
+msgstr "Coincide con los registros del bot"
+
+msgid "Differs from the bot’s records: new entries are blocked"
+msgstr "No coincide con los registros del bot: las nuevas entradas están bloqueadas"
+
+msgid "Sign-in was cancelled. Try again."
+msgstr "Se canceló el inicio de sesión. Inténtelo de nuevo."
+
+msgid "This passkey cannot open your bot."
+msgstr "Esta llave de acceso no puede abrir su bot."
+
+msgid "Sign-in is not available right now. Try again later."
+msgstr "El inicio de sesión no está disponible ahora. Inténtelo más tarde."
