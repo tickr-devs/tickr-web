@@ -149,8 +149,12 @@
     return CSS.supports('animation-timing-function', curve) ? curve : 'cubic-bezier(0.2, 0.8, 0.2, 1)';
   })();
   const ROWS = 'tr, li, .dpos';
-  // Each card's key (its place and its heading), height and row texts, before a swap.
-  const cardKey = (card, i) => i + '|' + ((card.querySelector('.ch') || card).textContent.trim().slice(0, 80));
+  // Each card's key (its place and its title, never a count in its header, which changes with
+  // its rows), height and row texts, before a swap.
+  const cardKey = (card, i) => {
+    const title = card.querySelector('.lbl');
+    return i + '|' + (title ? title.textContent.trim() : '');
+  };
   const cards = (box) => {
     const seen = new Map();
     box.querySelectorAll('.card').forEach((card, i) => {
