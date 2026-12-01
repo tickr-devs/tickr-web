@@ -234,3 +234,21 @@ def test_the_live_bot_page_sends_no_token_and_keeps_the_session_idle_on_timed_re
     assert "Authorization" not in js and "localStorage" not in js and "sessionStorage" not in js
     # Activity goes only with the read that follows the owner's own action.
     assert "'X-Tickr-Activity': '1'" in js and js.count("X-Tickr-Activity") == 2
+
+
+def test_the_policy_is_built_from_parts_and_the_api_origin_must_be_one_https_origin():
+    import re as _re
+
+    from tickrweb import security
+    from tickrweb import settings as site_settings
+
+    assert security.CONTENT_SECURITY_POLICY == (
+        "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; "
+        "img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; "
+        "frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+    )
+    ok = ["https://api.tickr.bot", "https://api.tickr.bot:8767"]
+    bad = ["http://api.tickr.bot", "https://api.tickr.bot/", "https://a.b; script-src *",
+           "https://a.b *", "https://a.b#x", "https://a.b?x", "https://A.b", "https://'a.b'"]
+    assert all(_re.fullmatch(site_settings._ORIGIN, o) for o in ok)
+    assert not any(_re.fullmatch(site_settings._ORIGIN, o) for o in bad)

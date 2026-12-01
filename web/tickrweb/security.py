@@ -5,20 +5,37 @@ from django.conf import settings
 # Scripts, styles, fonts and images come from this site only. allauth's passkey pages pass data
 # in <script type="application/json">, which is never executed, so no inline script is allowed.
 # Inline style attributes are allowed: allauth hides two forms with style="display: none".
-CONTENT_SECURITY_POLICY = (
-    "default-src 'self'; script-src 'self'; style-src 'self'; style-src-attr 'unsafe-inline'; "
-    "img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; "
-    "frame-ancestors 'none'; base-uri 'none'; object-src 'none'"
+_DIRECTIVES = (
+    ("default-src", "'self'"),
+    ("script-src", "'self'"),
+    ("style-src", "'self'"),
+    ("style-src-attr", "'unsafe-inline'"),
+    ("img-src", "'self' data:"),
+    ("font-src", "'self'"),
+    ("connect-src", "'self'"),
+    ("form-action", "'self'"),
+    ("frame-ancestors", "'none'"),
+    ("base-uri", "'none'"),
+    ("object-src", "'none'"),
 )
 
 
+def _policy(connect_extra: str = "") -> str:
+    parts = []
+    for name, sources in _DIRECTIVES:
+        if name == "connect-src" and connect_extra:
+            sources = f"{sources} {connect_extra}"
+        parts.append(f"{name} {sources}")
+    return "; ".join(parts)
+
+
+CONTENT_SECURITY_POLICY = _policy()
+
+
 def content_security_policy() -> str:
-    """The policy above; with the bot's API configured, pages may also connect to that origin."""
-    if not settings.BOT_API_ORIGIN:
-        return CONTENT_SECURITY_POLICY
-    return CONTENT_SECURITY_POLICY.replace(
-        "connect-src 'self';", f"connect-src 'self' {settings.BOT_API_ORIGIN};"
-    )
+    """The policy above; with the bot's API configured (settings checks it is one https origin),
+    pages may also connect to that origin."""
+    return _policy(settings.BOT_API_ORIGIN)
 
 
 class SecurityHeadersMiddleware:
