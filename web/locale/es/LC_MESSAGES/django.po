@@ -1320,14 +1320,10 @@ msgstr "Inicie sesión en su bot con una llave de acceso para verlo aquí. Esta 
 msgid "Sign in with a passkey"
 msgstr "Iniciar sesión con llave de acceso"
 
-msgid "closed today"
-msgstr "cerradas hoy"
 
 msgid "No open positions."
 msgstr "No hay posiciones abiertas."
 
-msgid "equity"
-msgstr "patrimonio"
 
 msgid "Your bot does not answer right now. The page tries again in a minute."
 msgstr "Su bot no responde ahora. La página vuelve a intentarlo en un minuto."
@@ -1344,29 +1340,15 @@ msgstr "Deteniéndose"
 msgid "Stopped"
 msgstr "Detenido"
 
-msgid "At broker"
-msgstr "En el bróker"
 
-msgid "Placing"
-msgstr "Colocando"
 
-msgid "Missing"
-msgstr "Falta"
 
-msgid "Unknown"
-msgstr "Desconocido"
 
 msgid "Broker read at"
 msgstr "Lectura del bróker a las"
 
-msgid "Loss still allowed today"
-msgstr "Pérdida aún permitida hoy"
 
-msgid "Matches the bot’s records"
-msgstr "Coincide con los registros del bot"
 
-msgid "Differs from the bot’s records: new entries are blocked"
-msgstr "No coincide con los registros del bot: las nuevas entradas están bloqueadas"
 
 msgid "Sign-in was cancelled. Try again."
 msgstr "Se canceló el inicio de sesión. Inténtelo de nuevo."
@@ -1376,3 +1358,59 @@ msgstr "Esta llave de acceso no puede abrir su bot."
 
 msgid "Sign-in is not available right now. Try again later."
 msgstr "El inicio de sesión no está disponible ahora. Inténtelo más tarde."
+
+msgid "Net today"
+msgstr "Neto hoy"
+
+msgid "Loss limit used"
+msgstr "Límite de pérdida usado"
+
+msgid "Entry"
+msgstr "Entrada"
+
+msgid "Since"
+msgstr "Desde"
+
+msgid "premarket"
+msgstr "premercado"
+
+msgid "regular session"
+msgstr "sesión regular"
+
+msgid "after hours"
+msgstr "fuera de horario"
+
+msgid "Paper trading"
+msgstr "Trading simulado"
+
+msgid "Live trading"
+msgstr "Trading real"
+
+msgid "confirmed"
+msgstr "confirmado"
+
+msgid "placing"
+msgstr "colocando"
+
+msgid "missing"
+msgstr "falta"
+
+msgid "unknown"
+msgstr "desconocido"
+
+msgid "Pause, stop and close positions in the apps."
+msgstr "Pause, detenga y cierre posiciones en las apps."
+
+msgid "Trading commands live only on your signed-in Mac and iPhone. This page is read only."
+msgstr "Las órdenes de trading están solo en su Mac y su iPhone con sesión iniciada. Esta página es de solo lectura."
+
+msgid "Open the apps"
+msgstr "Abrir las apps"
+
+msgctxt "positions"
+msgid "Open"
+msgstr "Abiertas"
+
+msgctxt "positions"
+msgid "of"
+msgstr "de"
