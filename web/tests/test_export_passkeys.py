@@ -1,0 +1,85 @@
+"""export_passkeys writes the login passkeys in the form tickr-auth import-passkeys reads."""
+
+import base64
+import hashlib
+import json
+import os
+import stat
+
+import pytest
+from allauth.mfa.adapter import get_adapter
+from allauth.mfa.models import Authenticator
+from allauth.mfa.webauthn.internal.auth import WebAuthn
+from cryptography.hazmat.primitives.asymmetric import ec
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from fido2 import cbor
+from fido2.cose import ES256
+from fido2.webauthn import (
+    AttestationObject,
+    AttestedCredentialData,
+    AuthenticatorData,
+)
+
+from tickrweb.management.commands.export_passkeys import b64url
+
+
+def unb64(text):
+    return base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
+
+
+def registration(credential_id, *, resident, backed_up):
+    """A registration response as allauth stores it (attestation "none")."""
+    key = ES256.from_cryptography_key(ec.generate_private_key(ec.SECP256R1()).public_key())
+    flags = AuthenticatorData.FLAG.UP | AuthenticatorData.FLAG.UV | AuthenticatorData.FLAG.AT
+    if backed_up:
+        flags |= AuthenticatorData.FLAG.BE | AuthenticatorData.FLAG.BS
+    data = AuthenticatorData.create(
+        hashlib.sha256(b"tickr.bot").digest(), flags, 0,
+        AttestedCredentialData.create(bytes(16), credential_id, key))
+    attestation = AttestationObject.create("none", data, {})
+    client = json.dumps({"type": "webauthn.create", "challenge": "AA",
+                         "origin": "https://tickr.bot"}).encode()
+    return key, {
+        "id": b64url(credential_id), "rawId": b64url(credential_id), "type": "public-key",
+        "authenticatorAttachment": "platform",
+        "response": {"clientDataJSON": b64url(client),
+                     "attestationObject": b64url(bytes(attestation))},
+        "clientExtensionResults": {"credProps": {"rk": resident}},
+    }
+
+
+@pytest.mark.django_db
+def test_login_passkeys_are_exported_for_tickr_auth(tmp_path):
+    owner = get_user_model().objects.create_user("owner", "owner@example.com")
+    login_key, login = registration(b"login-key", resident=True, backed_up=True)
+    WebAuthn.add(owner, "iPhone", login)
+    _, second = registration(b"second-factor", resident=False, backed_up=False)
+    WebAuthn.add(owner, "YubiKey", second)
+    Authenticator.objects.create(user=owner, type=Authenticator.Type.TOTP, data={})
+    out = tmp_path / "passkeys.json"
+    call_command("export_passkeys", "--out", str(out))
+    rows = json.loads(out.read_text("ascii"))
+    assert stat.S_IMODE(os.stat(out).st_mode) == 0o600
+    assert len(rows) == 1  # the second-factor key and the TOTP stay on the site
+    row = rows[0]
+    assert set(row) == {"account_id", "credential_id", "user_handle", "public_key",
+                        "sign_count", "backup_eligible", "passwordless"}
+    assert row["account_id"] == str(owner.pk)
+    assert unb64(row["credential_id"]) == b"login-key"
+    # The user id this site gave the passkey at registration, which it returns at sign-in.
+    assert unb64(row["user_handle"]) == get_adapter().get_public_key_credential_user_entity(
+        owner)["id"]
+    assert cbor.decode(unb64(row["public_key"])) == dict(login_key)
+    assert row["sign_count"] == 0 and row["backup_eligible"] is True
+    assert row["passwordless"] is True
+
+
+@pytest.mark.django_db
+def test_an_existing_file_is_never_overwritten(tmp_path):
+    out = tmp_path / "passkeys.json"
+    out.write_text("keep")
+    with pytest.raises(CommandError, match="exists"):
+        call_command("export_passkeys", "--out", str(out))
+    assert out.read_text() == "keep"

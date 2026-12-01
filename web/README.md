@@ -48,6 +48,11 @@ The first admin, who has nobody to invite them, is made with
 address and no password and sends no email. Its owner signs in at `/login` with an emailed code,
 then adds a passkey under Security.
 
+`python manage.py export_passkeys --out <new file>` writes every account's passwordless login
+passkeys (public data only: credential id, public key, user handle, counter) to a new 0600 JSON
+file in the form tickr-bot's `python -m tickr.auth import-passkeys` reads, so moving sign-in to
+the bot API keeps the passkeys the owner already has.
+
 ## The apps' sign-in
 
 The Mac and iPhone apps sign in with their own screens through allauth's headless JSON API for the
