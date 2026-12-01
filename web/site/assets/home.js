@@ -1,6 +1,6 @@
 // tickr.bot home page (site 2.0, board Site2Main): plays the example journal line by line and puts
 // the "now" line on the trading day at the real New York time. Without this file the journal shows
-// all its lines and the day has no "now" line.
+// all its lines, the day has no "now" line and the seven checks stay still.
 (function () {
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const LINE_MS = 1600; // one journal line after another (board Site2Main)
@@ -50,5 +50,59 @@
     };
     place();
     setInterval(place, MINUTE_MS);
+  }
+  // Funnel motion (p-funnelmotion A). The stage values arrive once, when the stages come into view:
+  // a stage's ring sends one wave, then a dot in the next stage's colour runs along the rail to it,
+  // which waves when the dot arrives, down to the last stage. Nothing moves after that. Where the
+  // stages wrap (no rail), there is no dot. Reduce Motion: no dot, each wave is a short flash.
+  const WAVE_MS = 800; // one ring wave
+  const WAVE_SCALE = 1.85; // the wave grows to this size of the ring as it fades
+  const DOT_MS = 500; // the dot's run between two stages
+  const FLASH_MS = 300; // the Reduce Motion flash
+  const pipe = document.querySelector('.hm-pipe');
+  const rail = pipe && pipe.querySelector('.hm-rail');
+  if (pipe && rail && 'IntersectionObserver' in window && Element.prototype.animate) {
+    const rings = Array.from(pipe.querySelectorAll('.hm-nb'));
+    const waves = rings.map((nb) => {
+      const w = document.createElement('span');
+      w.className = 'hm-wv';
+      w.setAttribute('aria-hidden', 'true');
+      nb.append(w);
+      return w;
+    });
+    const dot = document.createElement('span');
+    dot.className = 'hm-dot';
+    dot.setAttribute('aria-hidden', 'true');
+    pipe.append(dot);
+    const wave = (i) => (reduce
+      ? waves[i].animate([{ opacity: 0 }, { opacity: 0.9 }, { opacity: 0 }], { duration: FLASH_MS })
+      : waves[i].animate([{ opacity: 0.9, transform: 'scale(1)' }, { opacity: 0, transform: `scale(${WAVE_SCALE})` }],
+        { duration: WAVE_MS, easing: 'cubic-bezier(.2,.8,.2,1)' }));
+    const centre = (el) => {
+      const a = el.getBoundingClientRect();
+      const b = pipe.getBoundingClientRect();
+      return a.left + a.width / 2 - b.left;
+    };
+    const run = async (i) => {
+      const ring = wave(i);
+      if (i + 1 >= rings.length) return;
+      const half = dot.offsetWidth / 2;
+      if (reduce || getComputedStyle(rail).display === 'none') {
+        await ring.finished.catch(() => {});
+      } else {
+        dot.style.background = getComputedStyle(rings[i + 1].parentElement).getPropertyValue('--c');
+        await dot.animate([
+          { opacity: 1, transform: `translateX(${centre(rings[i]) - half}px)` },
+          { opacity: 1, transform: `translateX(${centre(rings[i + 1]) - half}px)` }
+        ], { duration: DOT_MS, easing: 'cubic-bezier(.45,0,.25,1)' }).finished.catch(() => {});
+      }
+      run(i + 1);
+    };
+    const seen = new IntersectionObserver((entries) => {
+      if (!entries.some((e) => e.isIntersecting)) return;
+      seen.disconnect();
+      run(0);
+    }, { threshold: 0.5 });
+    seen.observe(pipe);
   }
 })();

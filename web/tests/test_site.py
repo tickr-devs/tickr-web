@@ -82,3 +82,14 @@ def test_only_the_home_page_loads_its_motion_and_it_hides_nothing_without_script
     # The journal hides lines only once home.js has marked it playing.
     assert ".hm-jr.run li{visibility:hidden}" in css and ".hm-jr li{visibility:hidden" not in css
     assert "prefers-reduced-motion:reduce" in css
+
+
+def test_the_seven_checks_move_only_when_their_values_arrive():
+    css = (SITE / "assets" / "home.css").read_text()
+    js = (SITE / "assets" / "home.js").read_text()
+    # No light runs along the rail and no ring glows on a loop: the stages are still until shown.
+    rules = [r for r in re.findall(r"[^{}]+\{[^{}]*\}", css) if ".hm-rail" in r or ".hm-nb" in r]
+    assert rules and not any("infinite" in r for r in rules)
+    assert "hm-run" not in css and "hm-lit" not in css
+    # The cascade runs once (the observer stops), and Reduce Motion gets a flash with no dot.
+    assert "seen.disconnect()" in js and "if (reduce ||" in js
