@@ -1,5 +1,6 @@
-"""The account tour on Overview (specs p-tour, p-tipctl, p-tourbar): eight tips over the example
-day, one bar of controls, the Demo data pill, and nothing of it shown without the script."""
+"""The account tour on Overview (specs p-tour, p-tipctl, p-tourbar, p-demobar): eight tips over the
+example day, one bar of controls, the Demo data pill in the page header, and nothing of it shown
+without the script."""
 
 import pathlib
 import re
@@ -31,13 +32,21 @@ def test_eight_tips_each_light_a_card_of_the_example_day_in_order():
 
 
 def test_without_the_script_the_page_is_the_users_own():
-    # The example day, the bar (with the pill), tip and scrim start hidden; tour.js shows them.
+    # The example day, the header pill, the bar, tip and scrim start hidden; tour.js shows them.
     html = _overview()
-    for hook in ("data-demo", "data-tour", "data-tour-tip", "data-tour-scrim",
+    for hook in ("data-demo", "data-demo-head", "data-tour", "data-tour-tip", "data-tour-scrim",
                  "data-tour-steps", "data-tour-toast"):
         tag = re.search(rf"<[a-z0-9]+ [^>]*\b{hook}(?![-\w])[^>]*>", html)
         assert tag and " hidden" in tag.group(0), hook
     assert "data-own" in html
+
+
+def test_the_demo_data_pill_sits_in_the_header_left_of_the_demo_badge_not_on_the_bar():
+    html = _overview()
+    head = re.search(r"<div class=\"ph\">.*?</div></div>", html, re.S).group(0)
+    assert head.index('class="dpill"') < head.index('class="badge amber"')
+    bar = re.search(r"<div class=\"tbar\".*?</div>\n<div class=\"ttoast\"", html, re.S).group(0)
+    assert "dpill" not in bar
 
 
 def test_the_example_day_has_no_controls_so_the_tour_sends_nothing():
