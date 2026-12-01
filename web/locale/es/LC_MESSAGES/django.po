@@ -1371,14 +1371,8 @@ msgstr "Entrada"
 msgid "Since"
 msgstr "Desde"
 
-msgid "premarket"
-msgstr "premercado"
 
-msgid "regular session"
-msgstr "sesión regular"
 
-msgid "after hours"
-msgstr "fuera de horario"
 
 msgid "Paper trading"
 msgstr "Trading simulado"

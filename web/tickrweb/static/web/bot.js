@@ -46,21 +46,7 @@
   };
   const time = (iso) => new Date(iso).toLocaleTimeString(locale, { hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
 
-  // The trading day's parts in New York time (the bot trades 4:00 to 20:00 ET).
-  const PRE_MIN = 4 * 60;
-  const REG_MIN = 9 * 60 + 30;
-  const AFT_MIN = 16 * 60;
-  const END_MIN = 20 * 60;
   const PERCENT = 100;
-  const part = () => {
-    const t = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' })
-      .formatToParts(new Date()).map((x) => [x.type, x.value]));
-    const m = Number(t.hour) * 60 + Number(t.minute);
-    if (m >= PRE_MIN && m < REG_MIN) return words.pre;
-    if (m >= REG_MIN && m < AFT_MIN) return words.reg;
-    if (m >= AFT_MIN && m < END_MIN) return words.aft;
-    return '';
-  };
   const limit = (s, key) => {
     const p = (s.protection_in_force || []).find((x) => x.key === key);
     return p ? Number(p.value) : null;
@@ -78,8 +64,8 @@
     const pill = f('state');
     pill.classList.toggle('on', run);
     pill.classList.toggle('off', !run);
-    const when = run ? part() : '';
-    f('state-word').textContent = when ? `${words[s.bot_state]} · ${when}` : (words[s.bot_state] || words.unknown);
+    // The state alone: /status does not report which part of the day it is, so the page says nothing of it.
+    f('state-word').textContent = words[s.bot_state] || words.unknown;
     pill.hidden = false;
     const env = f('env');
     env.textContent = words[`env-${s.environment}`] || s.environment;
