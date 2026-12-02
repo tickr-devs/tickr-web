@@ -1,0 +1,23 @@
+# Paths whose changes are always reviewed by the critical-path model (CRITICAL_MODEL in
+# .github/scripts/claude_review.py), without a triage. Read from the base branch by the
+# claude-review workflow. One pattern per line, matched case-sensitively against every changed
+# path (old and new names); "*" also matches "/", so a folder pattern covers new files in it.
+# A pull request that matches nothing is triaged by meaning, and the reviewer asks for a pattern
+# here when it finds trading-critical, sign-in or startup code that none covers.
+
+# Sign-in, accounts, roles, grants and invites, and the security settings.
+web/tickrweb/adapters.py
+web/tickrweb/grant_key.py
+web/tickrweb/grants.py
+web/tickrweb/invites.py
+web/tickrweb/passwords.py
+web/tickrweb/roles.py
+web/tickrweb/security.py
+web/tickrweb/settings.py
+web/tickrweb/templates/account/*
+# The server: image and deployment.
+web/Dockerfile
+web/deploy/*
+# The rules and the review and release machinery.
+CLAUDE.md
+.github/*
