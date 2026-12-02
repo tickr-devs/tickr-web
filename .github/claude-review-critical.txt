@@ -1,0 +1,28 @@
+# Paths whose changes are always reviewed by the critical-path model (CRITICAL_MODEL in
+# .github/scripts/claude_review.py), without a triage. Read from the base branch by the
+# claude-review workflow. One pattern per line, matched case-sensitively against every changed
+# path (old and new names); "*" also matches "/", so a folder pattern covers new files in it.
+# The list is a floor for the code where a mistake costs most, not a complete inventory: a pull
+# request that matches nothing is triaged by meaning, and the triage sends anything critical to
+# the same model. A new folder or file of such code gets a pattern in the pull request that adds it.
+
+# The web app: sign-in, accounts, roles, grants and invites, the waitlist and the personal data
+# it stores, mail, settings, templates, scripts, migrations and management commands. Folder
+# patterns, so a new module or template is covered without an edit here.
+web/tickrweb/*
+web/tests/*
+# The public site: its build runs at deploy, and it carries the privacy page and the waitlist form.
+web/site/build.py
+web/site/assets/*.js
+web/site/pages/privacy*
+web/site/pages/early-access*
+# The server: image and deployment.
+web/Dockerfile
+web/.dockerignore
+web/manage.py
+web/pyproject.toml
+web/uv.lock
+web/deploy/*
+# The rules and the review and release machinery.
+CLAUDE.md
+.github/*
