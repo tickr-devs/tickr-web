@@ -6,39 +6,19 @@
 # request that matches nothing is triaged by meaning, and the triage sends anything critical to
 # the same model. A new folder or file of such code gets a pattern in the pull request that adds it.
 
-# Sign-in, accounts, roles, grants and invites, and the security settings.
-web/tickrweb/adapters.py
-web/tickrweb/grant_key.py
-web/tickrweb/grants.py
-web/tickrweb/invites.py
-web/tickrweb/passwords.py
-web/tickrweb/roles.py
-web/tickrweb/security.py
-web/tickrweb/settings.py
-web/tickrweb/templates/account/*
-web/tickrweb/templates/allauth/*
-web/tickrweb/templates/mfa/*
-web/tickrweb/templates/usersessions/*
-web/tickrweb/templates/grants/*
-web/tickrweb/templates/invites/*
-web/tickrweb/templates/roles/*
-web/tickrweb/templates/cabinet/*
-web/tickrweb/static/web/*.js
-web/tickrweb/context_processors.py
-web/tickrweb/settings_test.py
-web/tickrweb/views.py
-web/tickrweb/urls.py
-web/tickrweb/retry_after.py
-web/tickrweb/management/commands/*
-# The waitlist: signed links, CSRF exemptions and the personal data it stores.
-web/tickrweb/waitlist.py
-web/tickrweb/templates/waitlist/*
-web/tickrweb/models.py
-web/tickrweb/migrations/*
+# The web app: sign-in, accounts, roles, grants and invites, the waitlist and the personal data
+# it stores, mail, settings, templates, scripts, migrations and management commands. Folder
+# patterns, so a new module or template is covered without an edit here.
+web/tickrweb/*
+web/tests/*
+# The public site: its build runs at deploy, and it carries the privacy page and the waitlist form.
+web/site/build.py
+web/site/assets/*.js
+web/site/pages/privacy*
+web/site/pages/early-access*
 # The server: image and deployment.
 web/Dockerfile
 web/.dockerignore
-web/tickrweb/wsgi.py
 web/manage.py
 web/pyproject.toml
 web/uv.lock
