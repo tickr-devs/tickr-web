@@ -23,8 +23,8 @@ including this app's server in `ops/aws/web`), `tickr-ios` (Apple apps).
 
 - Work on a branch, open a pull request, keep it small (one reviewable idea). The
   `claude-review` workflow reviews every head of a non-draft pull request from a branch of this
-  repository and, when it approves, approves and queues that head; threads never merge or queue
-  their own pull requests.
+  repository and, when it approves, approves and queues that head; agent sessions never merge or
+  queue their own pull requests.
 - CI must be green (`ci`: web-tests, web-image). Never weaken a test or add a retry to pass CI.
 - Deploy: `web/deploy/ship.sh` from the owner's Mac, only commits on origin/main; it reads the
   server's terraform outputs from a tickr-infra clone next to this one (or `TICKR_INFRA_DIR`).
