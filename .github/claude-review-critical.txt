@@ -2,8 +2,9 @@
 # .github/scripts/claude_review.py), without a triage. Read from the base branch by the
 # claude-review workflow. One pattern per line, matched case-sensitively against every changed
 # path (old and new names); "*" also matches "/", so a folder pattern covers new files in it.
-# A pull request that matches nothing is triaged by meaning, and the reviewer asks for a pattern
-# here when it finds trading-critical, sign-in or startup code that none covers.
+# The list is a floor for the code where a mistake costs most, not a complete inventory: a pull
+# request that matches nothing is triaged by meaning, and the triage sends anything critical to
+# the same model. A new folder or file of such code gets a pattern in the pull request that adds it.
 
 # Sign-in, accounts, roles, grants and invites, and the security settings.
 web/tickrweb/adapters.py
@@ -21,6 +22,10 @@ web/tickrweb/templates/usersessions/*
 web/tickrweb/templates/grants/*
 web/tickrweb/templates/invites/*
 web/tickrweb/templates/roles/*
+web/tickrweb/templates/cabinet/*
+web/tickrweb/static/web/*.js
+web/tickrweb/context_processors.py
+web/tickrweb/settings_test.py
 web/tickrweb/views.py
 web/tickrweb/urls.py
 web/tickrweb/retry_after.py
@@ -32,6 +37,9 @@ web/tickrweb/models.py
 web/tickrweb/migrations/*
 # The server: image and deployment.
 web/Dockerfile
+web/.dockerignore
+web/tickrweb/wsgi.py
+web/manage.py
 web/pyproject.toml
 web/uv.lock
 web/deploy/*
