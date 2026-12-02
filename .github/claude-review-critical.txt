@@ -15,8 +15,25 @@ web/tickrweb/roles.py
 web/tickrweb/security.py
 web/tickrweb/settings.py
 web/tickrweb/templates/account/*
+web/tickrweb/templates/allauth/*
+web/tickrweb/templates/mfa/*
+web/tickrweb/templates/usersessions/*
+web/tickrweb/templates/grants/*
+web/tickrweb/templates/invites/*
+web/tickrweb/templates/roles/*
+web/tickrweb/views.py
+web/tickrweb/urls.py
+web/tickrweb/retry_after.py
+web/tickrweb/management/commands/*
+# The waitlist: signed links, CSRF exemptions and the personal data it stores.
+web/tickrweb/waitlist.py
+web/tickrweb/templates/waitlist/*
+web/tickrweb/models.py
+web/tickrweb/migrations/*
 # The server: image and deployment.
 web/Dockerfile
+web/pyproject.toml
+web/uv.lock
 web/deploy/*
 # The rules and the review and release machinery.
 CLAUDE.md
