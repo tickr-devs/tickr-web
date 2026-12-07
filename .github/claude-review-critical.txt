@@ -5,9 +5,9 @@
 # list is a floor for the code where a mistake costs most, not a complete inventory: a pull request
 # that matches nothing is triaged by meaning, and the triage sends anything critical to the same
 # model. A new folder or file of such code gets a pattern in the pull request that adds it. Only
-# sign-in, accounts, permissions and the personal data the app stores belong here; the site's
-# other pages and styles, the image's build and dependencies, CI and the repository rules go to
-# the triage.
+# sign-in, accounts, permissions, the personal data the app stores and the review gate belong
+# here; the site's other pages and styles, the image's build and dependencies, CI and the
+# repository rules go to the triage.
 
 # The web app: sign-in, accounts, roles, grants and invites, the waitlist and the personal data
 # it stores, mail, settings, templates, scripts, migrations and management commands. Folder
