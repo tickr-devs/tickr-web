@@ -29,7 +29,7 @@ main>section{position:relative;z-index:1}
 @keyframes hm-rv{from{opacity:0;transform:translateY(24px)}}
 
 .hm-hf{flex:1 1 520px;min-width:0;margin:0;perspective:1600px}
-.hm-win{border:1px solid var(--line);border-radius:20px;background:linear-gradient(180deg,var(--card),var(--deep));box-shadow:var(--shadow);overflow:hidden;transform:rotateY(-7deg) rotateX(4deg);transition:transform .8s cubic-bezier(.2,.8,.2,1);animation:hm-rise 1s cubic-bezier(.2,.8,.2,1) both}
+.hm-win{border:1px solid var(--line);border-radius:18px;background:linear-gradient(180deg,var(--card),var(--deep));box-shadow:var(--shadow);overflow:hidden;transform:rotateY(-7deg) rotateX(4deg);transition:transform .8s cubic-bezier(.2,.8,.2,1);animation:hm-rise 1s cubic-bezier(.2,.8,.2,1) both}
 @keyframes hm-rise{from{opacity:0;transform:rotateY(-7deg) rotateX(4deg) translateY(40px)}}
 .hm-wt{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .hm-wt>b{font-size:14px}
@@ -91,14 +91,14 @@ main>section{position:relative;z-index:1}
 
 /* the four rules and the day */
 .hm-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:56px}
-.hm-card{display:flex;flex-direction:column;gap:14px;padding:28px;border:1px solid var(--line);border-radius:20px;background:var(--card);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .35s}
+.hm-card{display:flex;flex-direction:column;gap:14px;padding:28px;border:1px solid var(--line);border-radius:18px;background:var(--card);transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .35s}
 .hm-card h3{margin:0;font-size:20px;letter-spacing:-.02em}
 .hm-card p{margin:0;color:var(--mut);font-size:15px}
 .hm-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:color-mix(in srgb,var(--teal) 12%,transparent);color:var(--teal)}
 .hm-ic svg{width:22px;height:22px}
 .hm-jline{margin-top:auto;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--deep);color:var(--tx2)}
 .hm-jline b{font-weight:500}
-.hm-day{margin-top:56px;padding:32px;border:1px solid var(--line);border-radius:24px;background:var(--card)}
+.hm-day{margin-top:56px;padding:32px;border:1px solid var(--line);border-radius:18px;background:var(--card)}
 .hm-dayh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px}
 .hm-dayh h3{margin:0;font-size:22px;letter-spacing:-.02em}
 .hm-dayh p{margin:6px 0 0;color:var(--mut)}
@@ -162,8 +162,8 @@ main>section{position:relative;z-index:1}
 .hm-vault{display:flex;flex-wrap:wrap;margin:56px 0 0;padding:0;list-style:none}
 .hm-vault li{position:relative;display:flex;flex-direction:column;gap:10px;flex:1 1 200px;padding:24px;border:1px solid var(--line);background:var(--card)}
 .hm-vault li+li{border-left:0}
-.hm-vault li:first-child{border-radius:20px 0 0 20px}
-.hm-vault li:last-child{border-radius:0 20px 20px 0}
+.hm-vault li:first-child{border-radius:18px 0 0 18px}
+.hm-vault li:last-child{border-radius:0 18px 18px 0}
 .hm-vault li>span:last-of-type{color:var(--mut);font-size:15px}
 .hm-vault .hm-ic{background:color-mix(in srgb,var(--mut) 10%,transparent);color:var(--tx2)}
 .hm-vault .k .hm-ic{background:color-mix(in srgb,var(--teal) 14%,transparent);color:var(--teal)}
@@ -185,7 +185,7 @@ main>section{position:relative;z-index:1}
 
 /* the invite */
 .hm-end{padding-top:120px;padding-bottom:120px}
-.hm-cta{display:flex;flex-direction:column;align-items:center;gap:18px;padding:72px 40px;border:1px solid var(--line);border-radius:32px;background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--teal) 18%,transparent),transparent 60%),var(--card);text-align:center}
+.hm-cta{display:flex;flex-direction:column;align-items:center;gap:18px;padding:72px 40px;border:1px solid var(--line);border-radius:18px;background:radial-gradient(120% 140% at 50% 0%,color-mix(in srgb,var(--teal) 18%,transparent),transparent 60%),var(--card);text-align:center}
 .hm-cta .hm-h2,.hm-cta .hm-sub{margin:0 auto}
 .hm-cmark svg{display:block;height:30px;width:auto}
 .hm-cta .hm-form{width:100%;text-align:left}
@@ -202,7 +202,7 @@ main>section{position:relative;z-index:1}
   .hm-sec{padding-top:88px}
   .hm-tight{padding-top:56px}
   .hm-vault{gap:10px}
-  .hm-vault li,.hm-vault li+li,.hm-vault li:first-child,.hm-vault li:last-child{border:1px solid var(--line);border-radius:16px}
+  .hm-vault li,.hm-vault li+li,.hm-vault li:first-child,.hm-vault li:last-child{border:1px solid var(--line);border-radius:18px}
   .hm-day{padding:22px}
   .hm-track div{padding:0 8px;font-size:12px}
   .hm-cta{padding:48px 20px}

@@ -49,7 +49,7 @@ h1,h2,h3,p{margin:0}
 .dim{color:var(--dim)}
 
 /* Card: mono label with the teal tick, rows, footer row */
-.card{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden}
+.card{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
 @media (prefers-color-scheme:light){.card{border-color:#E1E6F1;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,30,80,.05),0 10px 28px -8px rgba(40,60,150,.16)}}
 .ch{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px}
 .kv{display:flex;flex-direction:column;margin:0}
@@ -101,7 +101,7 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--prim);ve
 .pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;border:1px solid color-mix(in srgb,currentColor 40%,transparent);background:color-mix(in srgb,currentColor 12%,transparent);font:700 10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
 .pill.off{color:var(--dim)}.pill.on{color:var(--green2)}
 .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
-.ghost{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--violet) 45%,var(--line2));background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--violet) 5%,transparent) 0 8px,transparent 8px 16px)}
+.ghost{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--violet) 45%,var(--line2));background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--violet) 5%,transparent) 0 8px,transparent 8px 16px)}
 .ghost>*{opacity:.55}
 .sk{display:inline-block;height:10px;border-radius:5px;background:color-mix(in srgb,var(--dim) 30%,transparent);vertical-align:middle}
 .devnote{display:flex;gap:10px;align-items:flex-start;color:var(--mut);font-size:13.5px;line-height:1.4}
@@ -114,7 +114,7 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--prim);ve
 .seg .n{font:600 11px var(--mono);color:var(--dim)}
 
 /* Banners (sign-in si-ban, Overview banner, messages) */
-.ban{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--bc,var(--green)) 40%,var(--line2));background:var(--card);--bc:var(--green);--bc2:var(--green2)}
+.ban{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--bc,var(--green)) 40%,var(--line2));background:var(--card);--bc:var(--green);--bc2:var(--green2)}
 .ban.error{--bc:var(--pink);--bc2:var(--pink2)}.ban.warning{--bc:var(--amber);--bc2:var(--amber2)}.ban.info{--bc:var(--blue);--bc2:var(--blue2)}
 .ban .gi{display:grid;place-items:center;flex-shrink:0;width:28px;height:28px;border-radius:8px;color:var(--bc2);background:color-mix(in srgb,var(--bc) 14%,transparent)}
 .ban .gi svg{width:16px;height:16px}
@@ -208,7 +208,7 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--prim);ve
   .mtop details>summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;border:1px solid var(--line2);background:var(--card);color:var(--tx);cursor:pointer}
   .mtop details>summary::-webkit-details-marker{display:none}
   .mtop details>summary svg{width:18px;height:18px}
-  .msheet{position:absolute;left:12px;right:12px;top:64px;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:16px;border:1px solid var(--line2);background:var(--card);box-shadow:var(--shadow);max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain}
+  .msheet{position:absolute;left:12px;right:12px;top:64px;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:14px;border:1px solid var(--line2);background:var(--card);box-shadow:var(--shadow);max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain}
   .msheet .me{margin-top:10px}
   .content{padding:18px 16px 40px}
   .grid2,.grid3{grid-template-columns:minmax(0,1fr)}
@@ -304,7 +304,7 @@ input.code[aria-invalid=true]{animation:shake .3s cubic-bezier(.36,.07,.19,.97);
 .shell .h1{font-size:34px;letter-spacing:-.035em}
 .shell .lbl{font:600 12px/1.2 var(--text);letter-spacing:.12em}
 .shell .tick{display:none}
-.shell .card{gap:14px;padding:20px 22px;border-radius:22px}
+.shell .card{gap:14px;padding:20px 22px}
 .shell .cfoot{min-height:48px;margin:auto -22px -20px;padding:8px 16px 8px 22px;width:calc(100% + 44px)}
 .shell .grid2,.shell .grid3{gap:16px}
 .navi[aria-current=page]{background:color-mix(in srgb,var(--teal) 12%,transparent);color:var(--teal2)}
@@ -318,7 +318,7 @@ html.ptr-swapped .shell .card{animation:none}
 @media (max-width:860px){
   .shell .content{padding:20px 16px 44px}
   .shell .h1{font-size:30px}
-  .shell .card{padding:18px 18px;border-radius:20px}
+  .shell .card{padding:18px 18px}
   .shell .cfoot{margin:auto -18px -18px;padding:8px 12px 8px 18px;width:calc(100% + 36px)}
 }
 @media (prefers-reduced-motion:reduce){.shell .card{animation:none!important}}
