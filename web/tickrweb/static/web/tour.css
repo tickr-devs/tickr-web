@@ -59,7 +59,7 @@ span.cfoot[aria-disabled=true]{cursor:default}
 
 /* Tip: title, text and an arrow to the card; no controls (they live in the bar). It sits in the
    page (absolute), so it scrolls with its card; a new tip fades in where it belongs. */
-.ttip{position:absolute;left:0;top:0;z-index:43;width:min(340px,calc(100vw - 32px));padding:14px 16px;border-radius:16px;border:1px solid var(--line2);background:var(--card);box-shadow:var(--shadow);will-change:opacity,transform;transition:opacity .2s ease}
+.ttip{position:absolute;left:0;top:0;z-index:43;width:min(340px,calc(100vw - 32px));padding:14px 16px;border-radius:14px;border:1px solid var(--line2);background:var(--card);box-shadow:var(--shadow);will-change:opacity,transform;transition:opacity .2s ease}
 .ttip.out{opacity:0;transition:none}
 .ttip b{display:block;font-size:16px;font-weight:650;margin-bottom:4px}
 .ttip p{color:var(--mut);font-size:14px;line-height:1.45}
