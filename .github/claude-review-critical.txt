@@ -4,25 +4,25 @@
 # path (old and new names); "*" also matches "/", so a folder pattern covers new files in it. The
 # list is a floor for the code where a mistake costs most, not a complete inventory: a pull request
 # that matches nothing is triaged by meaning, and the triage sends anything critical to the same
-# model. A new folder or file of such code gets a pattern in the pull request that adds it.
+# model. A new folder or file of such code gets a pattern in the pull request that adds it. Only
+# sign-in, accounts, permissions, the personal data the app stores and the review gate belong
+# here; the site's other pages and styles, the image's build and dependencies, CI and the
+# repository rules go to the triage.
 
 # The web app: sign-in, accounts, roles, grants and invites, the waitlist and the personal data
 # it stores, mail, settings, templates, scripts, migrations and management commands. Folder
 # patterns, so a new module or template is covered without an edit here.
 web/tickrweb/*
 web/tests/*
-# The public site: its build runs at deploy, and it carries the privacy page and the waitlist form.
+# The public site's waitlist: the form, the script that posts it, and the privacy promise of what
+# is stored.
 web/site/build.py
 web/site/assets/*.js
 web/site/pages/privacy*
 web/site/pages/early-access*
-# The server: image and deployment.
-web/Dockerfile
-web/.dockerignore
-web/manage.py
-web/pyproject.toml
-web/uv.lock
+# The server: the grant signing key, secrets, database backups and the proxy in front of sign-in.
 web/deploy/*
-# The rules and the review and release machinery.
-CLAUDE.md
-.github/*
+# The review gate: the model list above, the review instructions and the workflow that calls the
+# reviewer. Without it here a change that removes this floor would skip the critical-path model.
+.github/claude-review*
+.github/workflows/claude-review.yml
