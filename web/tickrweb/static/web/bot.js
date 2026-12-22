@@ -137,10 +137,13 @@
       if (!worked) fallen();
       timer = setTimeout(open, worked ? SEC_MS : RETRY_MS);
     };
-    // A dead connection tells the page nothing: no frame for as long as the API's own limit ends it.
+    const fail = () => { ended(); ws.close(); };
+    // A dead connection tells the page nothing, so silence ends it. A live one is never silent: the
+    // API sends a "beat" frame every few seconds (the hello's beat_seconds), whatever changes. The
+    // page itself may stay silent: the browser answers the API's pings, which the API counts.
     const heard = () => {
       clearTimeout(watchdog);
-      watchdog = setTimeout(() => { ended(); ws.close(); }, silence);
+      watchdog = setTimeout(fail, silence);
     };
     heard();
     ws.addEventListener('close', (e) => ended(e.code));
@@ -154,10 +157,12 @@
     });
     ws.addEventListener('message', (e) => {
       if (socket !== ws) return;
-      const frame = JSON.parse(e.data);
+      let frame = null;
+      try { frame = JSON.parse(e.data); } catch { /* not JSON: refused below */ }
+      if (frame === null || typeof frame !== 'object') { fail(); return; }
       if (frame.type === 'hello') silence = Number(frame.silent_seconds) * SEC_MS;
       heard();
-      if (frame.type === 'reply' && frame.id === 'w1' && frame.status !== OK) { ended(); ws.close(); return; }
+      if (frame.type === 'reply' && frame.id === 'w1' && frame.status !== OK) { fail(); return; }
       if (frame.type !== 'doc') return;
       docs[frame.watch] = frame.status === OK ? frame.body : null;
       if (!docs.status || !docs.status.status) { // the bot wrote no status, or not a readable one
