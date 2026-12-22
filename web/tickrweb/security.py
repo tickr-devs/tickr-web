@@ -34,8 +34,10 @@ CONTENT_SECURITY_POLICY = _policy()
 
 def content_security_policy() -> str:
     """The policy above; with the bot's API configured (settings checks it is one https origin),
-    pages may also connect to that origin."""
-    return _policy(settings.BOT_API_ORIGIN)
+    pages may also connect to that origin, and open its live socket (an https source does not cover
+    wss)."""
+    origin = settings.BOT_API_ORIGIN
+    return _policy(f"{origin} {origin.replace('https:', 'wss:', 1)}" if origin else "")
 
 
 class SecurityHeadersMiddleware:

@@ -220,20 +220,22 @@ def test_the_bot_page_reads_the_bot_only_with_its_api_configured_and_only_for_an
         response = owner.get("/app/bot")
         html = response.content.decode()
         assert 'data-bot-api="https://api.tickr.bot"' in html and "web/bot.js" in html
-        assert "connect-src 'self' https://api.tickr.bot;" in response["Content-Security-Policy"]
+        assert ("connect-src 'self' https://api.tickr.bot wss://api.tickr.bot;"
+                in response["Content-Security-Policy"])
         call_command("invite", "member@example.com")
         member = Client()
         member.force_login(get_user_model().objects.get(email="member@example.com"))
         assert b"data-bot-api" not in member.get("/app/bot").content
 
 
-def test_the_live_bot_page_sends_no_token_and_keeps_the_session_idle_on_timed_reads():
+def test_the_live_bot_page_sends_no_token_and_reads_only_over_the_socket():
     js = (BASE / "tickrweb" / "static" / "web" / "bot.js").read_text()
-    # The ceremony carries no cookie; reads and the session route carry the API's own cookie.
-    assert "credentials: 'omit'" in js and "credentials: 'include'" in js
+    # The ceremony carries no cookie; the session route sets the API's own cookie.
+    assert "credentials: 'omit'" in js and js.count("credentials: 'include'") == 1
     assert "Authorization" not in js and "localStorage" not in js and "sessionStorage" not in js
-    # Activity goes only with the read that follows the owner's own action.
-    assert "'X-Tickr-Activity': '1'" in js and js.count("X-Tickr-Activity") == 2
+    assert "new WebSocket(" in js and js.count("fetch(") == 2  # the ceremony and /web/session
+    # Activity goes only with a socket that follows the owner's own action.
+    assert js.count("path: '/web/session/active'") == 1 and "if (active) {" in js
 
 
 def test_the_policy_is_built_from_parts_and_the_api_origin_must_be_one_https_origin():
