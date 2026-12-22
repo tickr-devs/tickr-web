@@ -1,4 +1,4 @@
-// tickr.bot pages that read the bot (Bot, Apps): the browser talks to the bot's API itself; the
+// tickr.bot pages that read the bot: the browser talks to the bot's API itself; the
 // site's server never sees a token. A page loads this file, then its own script calls
 // TickrLive.start(box, options) with the element that carries data-bot-api.
 // - Sign-in: a passkey ceremony at the API's tickr-auth (/auth/v1, client "tickr-web", no cookie),

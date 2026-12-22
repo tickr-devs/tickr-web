@@ -239,7 +239,7 @@ def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
     # Activity goes only with a socket that follows the owner's own action, or with that action.
     assert js.count("path: '/web/session/active'") == 2 and "if (active) {" in js
     assert "socket.send(JSON.stringify({ type: 'request', id, method, path" in js
-    for page in ("bot.js", "devices.js"):
+    for page in ("bot.js", "devices.js", "overview.js"):
         own = (static / page).read_text()
         assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
     # The only write: sign-out, after a hold, once.
@@ -267,6 +267,23 @@ def test_the_apps_page_lists_devices_only_with_the_api_configured_and_only_for_a
         member = Client()
         member.force_login(get_user_model().objects.get(email="member@example.com"))
         assert b"data-bot-api" not in member.get("/app/apps").content
+
+
+def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an_admin():
+    owner = _owner_client("en")
+    with override_settings(BOT_API_ORIGIN=""):
+        html = owner.get("/app").content.decode()
+        assert "data-bot-api" not in html and "web/overview.js" not in html
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        html = owner.get("/app").content.decode()
+        assert 'data-bot-api="https://api.tickr.bot"' in html
+        assert html.index("web/live.js") < html.index("web/overview.js")
+        call_command("invite", "member@example.com")
+        member = Client()
+        member.force_login(get_user_model().objects.get(email="member@example.com"))
+        assert b"data-bot-api" not in member.get("/app").content
+    own = (BASE / "tickrweb" / "static" / "web" / "overview.js").read_text()
+    assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
 
 
 def test_the_policy_is_built_from_parts_and_the_api_origin_must_be_one_https_origin():
