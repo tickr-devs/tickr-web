@@ -46,9 +46,12 @@ def _passkeys(user):
 @login_required
 @require_GET
 def cabinet(request):
-    """Overview: what is real today. The bot's own card stays empty until the bot reports here."""
+    """Overview: what is real today. With the bot's API configured, an admin's browser fills the
+    bot's card there (overview.js); otherwise it stays empty until the bot reports here."""
     user = request.user
+    live = bool(settings.BOT_API_ORIGIN) and is_admin(user)
     context = {
+        "bot_api": settings.BOT_API_ORIGIN if live else "",
         "device_count": UserSession.objects.filter(user=user).count(),
         "passkey_count": _passkeys(user).count(),
         "has_totp": Authenticator.objects.filter(user=user, type=Authenticator.Type.TOTP).exists(),
