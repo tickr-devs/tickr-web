@@ -32,8 +32,9 @@
     const dialog = document.createElement('dialog');
     dialog.className = 'b-confirm';
     const text = document.createElement('p');
-    // The consequence line, else the title alone (never the card's hidden Done and Loading texts).
-    const said = el.querySelector('.cq') || el.querySelector('.t0');
+    // The line under it, else the title alone (never the button's hidden Done and Loading texts).
+    const note = el.getAttribute('aria-describedby');
+    const said = (note && document.getElementById(note)) || el.querySelector('.t0');
     text.textContent = said ? said.textContent : (el.getAttribute('aria-label') || el.textContent.trim());
     const acts = document.createElement('div');
     acts.className = 'acts';
