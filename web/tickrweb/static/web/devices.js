@@ -3,7 +3,9 @@
 // this file watches /devices (devices-v1: the account's sign-ins, the caller first) and fills the
 // list. A row opens to its details and a hold to sign that device out (DELETE /devices?id=); below
 // the list a hold signs every other device out (DELETE /devices?others=1). Each is sent once, never
-// retried; the list then shows what the bot says. Words come from the page's templates.
+// retried; the list then shows what the bot says. Rows are kept by id, so an answer that only moves
+// a time leaves an opened row, its focus and a waiting sign-out as they are. Words come from the
+// page's templates.
 (function () {
   const box = document.querySelector('[data-bot-api]');
   if (!box || !window.TickrLive) return;
@@ -51,26 +53,25 @@
     month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York',
   });
 
+  // One sign-out, sent once. Whatever the answer, the button can be held again afterwards (a
+  // refused one may be tried again; the others box may show again for a later sign-in).
   const signOut = async (button, path) => {
     failed.hidden = true;
     button.setAttribute('aria-busy', 'true');
     let status = 0;
     try { status = await live.send('DELETE', path); } catch { /* no answer: refused below */ }
     button.removeAttribute('aria-busy');
+    button.dispatchEvent(new CustomEvent('b-reset', { bubbles: true }));
     if (status === NO_CONTENT) return true;
     failed.hidden = false;
     return false;
   };
 
-  const row = (d) => {
-    const el = rowTemplate.content.firstElementChild.cloneNode(true);
+  const rows = new Map(); // row element by device id
+
+  // A row's words, written again on every answer into the same element.
+  const fill = (el, d) => {
     const k = (key) => el.querySelector(`[data-k="${key}"]`);
-    // Each row's line under its button gets an id of its own (the template's is shared).
-    const note = el.querySelector('.b-note');
-    if (note) {
-      note.id = `d-note-${d.id}`;
-      el.querySelector('.b-act').setAttribute('aria-describedby', note.id);
-    }
     k('icon').innerHTML = icon(d);
     k('name').textContent = name(d);
     if (d.this_device) {
@@ -85,12 +86,26 @@
     k('os').textContent = d.os || words.unknown;
     k('signed').textContent = d.signed_in_at ? date(d.signed_in_at) : words.unknown;
     k('active').textContent = d.last_active_at ? date(d.last_active_at) : words.never;
+  };
+
+  const row = (d) => {
+    const el = rowTemplate.content.firstElementChild.cloneNode(true);
+    const k = (key) => el.querySelector(`[data-k="${key}"]`);
+    // Each row's line under its button gets an id of its own (the template's is shared).
+    const note = el.querySelector('.b-note');
+    if (note) {
+      note.id = `d-note-${d.id}`;
+      el.querySelector('.b-act').setAttribute('aria-describedby', note.id);
+    }
     const out = k('out');
     if (d.this_device) {
       out.remove(); // this browser signs out with the site's own Sign out
     } else {
       out.querySelector('button').addEventListener('b-held', async (e) => {
-        if (await signOut(e.currentTarget, `/devices?id=${encodeURIComponent(d.id)}`)) el.remove();
+        if (await signOut(e.currentTarget, `/devices?id=${encodeURIComponent(d.id)}`)) {
+          el.remove();
+          rows.delete(d.id);
+        }
       });
     }
     return el;
@@ -99,10 +114,24 @@
   const render = (docs) => {
     const doc = docs.devices;
     if (!doc || !Array.isArray(doc.devices)) return false; // off, or not this account's list
-    const rows = doc.devices.map(row);
     const list = f('devices');
-    list.replaceChildren(...rows);
-    list.dispatchEvent(new CustomEvent('tickr:swap', { bubbles: true })); // buttons.js binds the holds
+    const seen = new Set(doc.devices.map((d) => d.id));
+    let changed = false; // a device came or went: an earlier refusal no longer describes the list
+    rows.forEach((el, id) => { if (!seen.has(id)) { el.remove(); rows.delete(id); changed = true; } });
+    const added = [];
+    const order = doc.devices.map((d) => {
+      let el = rows.get(d.id);
+      if (!el) { el = row(d); rows.set(d.id, el); added.push(el); }
+      fill(el, d);
+      return el;
+    });
+    // Moved only when the order changed, so a focused row keeps its focus.
+    if (list.children.length !== order.length || order.some((el, i) => list.children[i] !== el)) {
+      list.replaceChildren(...order);
+    }
+    // buttons.js binds the holds of new rows only (binding one twice would double its events).
+    added.forEach((el) => el.dispatchEvent(new CustomEvent('tickr:swap', { bubbles: true })));
+    if (changed || added.length) failed.hidden = true;
     f('count-word').textContent = `${words.count} · ${doc.devices.length}`;
     f('others-box').hidden = !doc.devices.some((d) => !d.this_device);
     return true;
@@ -110,10 +139,11 @@
 
   live = window.TickrLive.start(box, { watches: ['devices'], render });
   ({ words } = live);
+  box.addEventListener('tickr:signin', () => { failed.hidden = true; });
   const others = f('others-box').querySelector('button');
   others.addEventListener('b-held', async (e) => {
     if (await signOut(e.currentTarget, '/devices?others=1')) {
-      f('devices').querySelectorAll('.drow:not([data-this])').forEach((r) => r.remove());
+      rows.forEach((el, id) => { if (!el.dataset.this) { el.remove(); rows.delete(id); } });
       f('others-box').hidden = true;
     }
   });

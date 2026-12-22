@@ -23,7 +23,7 @@
   const OPEN_MS = 10 * SEC_MS; // a socket with no first frame after this long has failed
   const SIGN_IN = [4401, 4403]; // the API's close codes (its docs, "Live socket") that a sign-in answers
   const OK = 200;
-  const SITE_HEADER = { 'X-Tickr-Web': '1' }; // the API's CSRF header for every request from the site
+  const SITE_HEADER = { 'X-Tickr-Web': '1' }; // the API's CSRF header for an HTTP request from the site (POST /web/session)
   const NO_ANSWER = 0; // send()'s status when no reply came
 
   // base64url <-> bytes, for the WebAuthn ceremony.
@@ -55,7 +55,7 @@
     let timer = null; // the next try
     let socket = null; // the open or opening socket; events of an older one are ignored
     let active = true; // the next socket follows the owner's own action
-    const waiting = new Map(); // send()'s requests by frame id, each waiting for its reply
+    const waitingOn = new WeakMap(); // per socket: send()'s requests by frame id, each waiting for its reply
     let sent = 0; // send()'s frames so far, for their ids
 
     const drop = () => {
@@ -67,6 +67,7 @@
     const fallen = () => { down.hidden = false; };
     const showSignin = () => {
       drop();
+      box.dispatchEvent(new CustomEvent('tickr:signin')); // the page hides what it showed for the session
       down.hidden = true;
       live.hidden = true;
       signin.hidden = false;
@@ -79,6 +80,8 @@
       socket = ws;
       const opened = Date.now();
       const docs = {}; // the last answer of each watch
+      const waiting = new Map(); // this socket's requests from send(); its end answers only these
+      waitingOn.set(ws, waiting);
       let heardDoc = false;
       let silence = OPEN_MS;
       let watchdog = null;
@@ -196,7 +199,7 @@
       if (!socket || socket.readyState !== WebSocket.OPEN) { resolve(NO_ANSWER); return; }
       sent += 1;
       const id = `s${sent}`;
-      waiting.set(id, resolve);
+      waitingOn.get(socket).set(id, resolve);
       socket.send(JSON.stringify({ type: 'request', id: `${id}a`, method: 'POST', path: '/web/session/active', key: null, body: null }));
       socket.send(JSON.stringify({ type: 'request', id, method, path, key: null, body: null }));
     });

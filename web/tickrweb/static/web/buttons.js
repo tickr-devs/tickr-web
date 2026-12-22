@@ -6,7 +6,9 @@
 //   confirmation with the same consequence text opens instead.
 // When the hold completes, a submit button sends its form once (app.js then shows Loading);
 // any other control (type=button, the tour's end button) never gets a click: listen for its
-// "b-held" event instead. Done is shown by the next page, never guessed here.
+// "b-held" event instead. Done is shown by the next page, never guessed here. A page whose action
+// settled without leaving it (a refused sign-out) sends "b-reset" on the control to make it
+// holdable again.
 // Without this file a hold button is a plain button.
 (function () {
   const ROLLBACK_MS = 200; // the fill's roll back after an early release (ButtonLib)
@@ -15,6 +17,11 @@
   const progress = (el, p) => {
     el.style.setProperty('--p', String(p));
     el.classList.toggle('on', p > 0 && p < 1);
+  };
+
+  const reset = (el) => {
+    delete el.dataset.held;
+    progress(el, 0);
   };
 
   const complete = (el) => {
@@ -134,12 +141,10 @@
 
   bind(document);
   document.addEventListener('tickr:swap', (e) => bind(e.target));
+  document.addEventListener('b-reset', (e) => reset(e.target));
 
   // Back with the browser's Back button: the page shows as it was left, so make it holdable again.
   window.addEventListener('pageshow', () => {
-    document.querySelectorAll('[data-held]').forEach((el) => {
-      delete el.dataset.held;
-      progress(el, 0);
-    });
+    document.querySelectorAll('[data-held]').forEach(reset);
   });
 })();

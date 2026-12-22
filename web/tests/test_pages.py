@@ -245,6 +245,9 @@ def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
     # The only write: sign-out, after a hold, once.
     devices = (static / "devices.js").read_text()
     assert devices.count("live.send('DELETE'") == 1 and devices.count("b-held") == 2
+    # A settled sign-out leaves its button holdable again, and a socket's end fails only its own.
+    assert "'b-reset'" in devices and "'b-reset'" in (static / "buttons.js").read_text()
+    assert "waitingOn.get(socket)" in js and "waitingOn.set(ws, waiting)" in js
 
 
 def test_the_apps_page_lists_devices_only_with_the_api_configured_and_only_for_an_admin():
