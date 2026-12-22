@@ -127,10 +127,8 @@
       return el;
     });
     // Only a row that is new or out of place is inserted, so the others are never detached and
-    // keep their focus and a hold in progress. Anything else in the list (the first answer's
-    // placeholder) is removed after them.
+    // keep their focus and a hold in progress.
     order.forEach((el, i) => { if (list.children[i] !== el) list.insertBefore(el, list.children[i] || null); });
-    while (list.children.length > order.length) list.lastElementChild.remove();
     // buttons.js binds the holds of new rows only (binding one twice would double its events).
     added.forEach((el) => el.dispatchEvent(new CustomEvent('tickr:swap', { bubbles: true })));
     if (changed || added.length) failed.hidden = true;
