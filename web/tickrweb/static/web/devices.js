@@ -63,7 +63,8 @@
     button.removeAttribute('aria-busy');
     button.dispatchEvent(new CustomEvent('b-reset', { bubbles: true }));
     if (status === NO_CONTENT) return true;
-    failed.hidden = false;
+    // A session that ended while it waited shows the sign-in card instead: no failure line over it.
+    failed.hidden = !box.querySelector('[data-signin]').hidden;
     return false;
   };
 
@@ -125,10 +126,11 @@
       fill(el, d);
       return el;
     });
-    // Moved only when the order changed, so a focused row keeps its focus.
-    if (list.children.length !== order.length || order.some((el, i) => list.children[i] !== el)) {
-      list.replaceChildren(...order);
-    }
+    // Only a row that is new or out of place is inserted, so the others are never detached and
+    // keep their focus and a hold in progress. Anything else in the list (the first answer's
+    // placeholder) is removed after them.
+    order.forEach((el, i) => { if (list.children[i] !== el) list.insertBefore(el, list.children[i] || null); });
+    while (list.children.length > order.length) list.lastElementChild.remove();
     // buttons.js binds the holds of new rows only (binding one twice would double its events).
     added.forEach((el) => el.dispatchEvent(new CustomEvent('tickr:swap', { bubbles: true })));
     if (changed || added.length) failed.hidden = true;
