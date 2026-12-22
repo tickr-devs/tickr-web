@@ -1555,3 +1555,7 @@ msgstr "nuevas entradas bloqueadas"
 #: tickrweb/templates/cabinet/index.html
 msgid "a block on entries lifted"
 msgstr "se quitó un bloqueo de entradas"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "Today’s events are not shown here yet. The apps show them."
+msgstr "Los eventos de hoy todavía no se muestran aquí. Las apps los muestran."

@@ -36,14 +36,14 @@
     return p ? Number(p.value) : null;
   };
 
-  // One event as [tag word, tone colour, text]; null for a kind this page does not know.
-  const joined = (...parts) => parts.filter((x) => x).join(SEP);
+  const joined = (...parts) => parts.filter((x) => x).join(SEP); // the present parts of a line
   // "ABCD 100 @ $4.12" when all three are known (the apps' wording), else the known ones.
   const at = (e, shown) => (e.symbol && e.quantity && shown !== null
     ? `${e.symbol} ${e.quantity} @ ${shown}` : joined(e.symbol, e.quantity, shown !== null ? `@ ${shown}` : null));
   const say = (key, p) => words[key].replace('{price}', p);
   const refused = { entry: 'j-entry-refused', stop: 'j-stop-refused', exit: 'j-exit-refused' };
   const filled = { entry: ['j-bought', 'teal2'], stop: ['j-stop-filled', 'mut'], exit: ['j-sold', 'blue2'] };
+  // One event as [tag word, tone colour, text]; null for a kind or leg this page does not know.
   const line = (e) => {
     const p = e.price !== null ? price(e.price) : null;
     const stop = e.stop_price !== null ? price(e.stop_price) : null;
@@ -52,7 +52,8 @@
       case 'bot-stopped': return ['j-bot-off', 'mut', words['j-stopped']];
       case 'entry-sent': return ['j-enter', 'teal2', joined(at(e, p), stop !== null ? say('j-stop-at', stop) : null)];
       case 'filled': {
-        const [tag, tone] = filled[e.leg] || filled.exit;
+        if (!filled[e.leg]) return null;
+        const [tag, tone] = filled[e.leg];
         return [tag, tone, at(e, p)];
       }
       case 'order-refused': return ['j-refused', e.leg === 'stop' ? 'red2' : 'amber2', joined(e.symbol, refused[e.leg] ? words[refused[e.leg]] : null)];
@@ -85,9 +86,14 @@
       return li;
     }));
     const empty = journal.querySelector('[data-f="journal-empty"]');
-    // No answer, or a day the bot could not read (doc.cause): said, never shown as an empty day.
-    empty.textContent = words[!doc || doc.cause ? 'j-unreadable' : 'j-empty'];
-    empty.hidden = shown.length > 0;
+    // No answer, or a day the bot could not read (doc.cause): said, never shown as an empty day or
+    // as a complete one. Events all of kinds this page does not know are not an empty day either.
+    let note = null;
+    if (!doc || doc.cause) note = 'j-unreadable';
+    else if (doc.events.length === 0) note = 'j-empty';
+    else if (shown.length === 0) note = 'j-unknown';
+    empty.textContent = note ? words[note] : '';
+    empty.hidden = note === null;
     journal.hidden = false;
   };
 
