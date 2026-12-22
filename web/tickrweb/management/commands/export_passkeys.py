@@ -7,7 +7,11 @@ passwordless}: bytes as unpadded base64url, `public_key` the COSE key the authen
 registered, `user_handle` the WebAuthn user id this site gave the passkey (allauth's encoding of
 the account's primary key), `sign_count` the counter at registration (allauth keeps no later
 one). Only public data: no private key, password, TOTP secret or session leaves the site. The
-file is created owner-only (0600) and never overwritten; nothing is printed but the count.
+file is created owner-only (0600) and never overwritten; nothing is printed but counts: the keys
+written and, apart, the keys left out, so the move can be checked against the passkeys the
+Security page lists. A key is left out as a second factor when its browser said it is not
+discoverable (credProps rk false), and as undeclared when its browser said nothing (no
+credProps): tickr-auth cannot tell either from a login passkey, so neither is moved.
 """
 
 import base64
@@ -28,14 +32,19 @@ def b64url(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
 
 
-def export_rows() -> list[dict]:
-    """One row per passwordless WebAuthn authenticator, ordered by account and creation."""
-    rows = []
+def export_rows() -> tuple[list[dict], int, int]:
+    """One row per passwordless WebAuthn authenticator, ordered by account and creation, then
+    how many keys were left out as second factors and how many as undeclared."""
+    rows, second_factor, undeclared = [], 0, 0
     found = Authenticator.objects.filter(type=Authenticator.Type.WEBAUTHN).select_related("user")
     for authenticator in found.order_by("user_id", "created_at", "id"):
         wrapped = WebAuthn(authenticator)
+        if wrapped.is_passwordless is False:
+            second_factor += 1  # a second factor only; tickr-auth signs in with login passkeys
+            continue
         if wrapped.is_passwordless is not True:
-            continue  # a second factor only; tickr-auth signs in with login passkeys
+            undeclared += 1  # the browser never said whether the key is discoverable
+            continue
         data = wrapped.authenticator_data
         credential = data.credential_data
         if credential is None:
@@ -49,7 +58,7 @@ def export_rows() -> list[dict]:
             "backup_eligible": bool(data.flags & AuthenticatorData.FLAG.BE),
             "passwordless": True,
         })
-    return rows
+    return rows, second_factor, undeclared
 
 
 class Command(BaseCommand):
@@ -59,7 +68,7 @@ class Command(BaseCommand):
         parser.add_argument("--out", required=True, help="A new file; never overwritten.")
 
     def handle(self, *args, out, **options):
-        rows = export_rows()
+        rows, second_factor, undeclared = export_rows()
         try:
             fd = os.open(out, os.O_CREAT | os.O_EXCL | os.O_WRONLY, EXPORT_FILE_MODE)
         except FileExistsError as error:
@@ -68,3 +77,5 @@ class Command(BaseCommand):
             json.dump(rows, handle, indent=1)
             handle.write("\n")
         self.stdout.write(f"wrote {len(rows)} passkeys to {out} (0600)")
+        self.stdout.write(f"left out: {second_factor} second-factor keys, {undeclared} keys "
+                          "whose browser did not say they are discoverable")
