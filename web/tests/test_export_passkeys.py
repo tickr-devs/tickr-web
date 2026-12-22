@@ -30,7 +30,8 @@ def unb64(text):
 
 
 def registration(credential_id, *, resident, backed_up):
-    """A registration response as allauth stores it (attestation "none")."""
+    """A registration response as allauth stores it (attestation "none"); resident None is a
+    browser that sent no credProps."""
     key = ES256.from_cryptography_key(ec.generate_private_key(ec.SECP256R1()).public_key())
     flags = AuthenticatorData.FLAG.UP | AuthenticatorData.FLAG.UV | AuthenticatorData.FLAG.AT
     if backed_up:
@@ -46,23 +47,27 @@ def registration(credential_id, *, resident, backed_up):
         "authenticatorAttachment": "platform",
         "response": {"clientDataJSON": b64url(client),
                      "attestationObject": b64url(bytes(attestation))},
-        "clientExtensionResults": {"credProps": {"rk": resident}},
+        "clientExtensionResults": {} if resident is None else {"credProps": {"rk": resident}},
     }
 
 
 @pytest.mark.django_db
-def test_login_passkeys_are_exported_for_tickr_auth(tmp_path):
+def test_login_passkeys_are_exported_for_tickr_auth(tmp_path, capsys):
     owner = get_user_model().objects.create_user("owner", "owner@example.com")
     login_key, login = registration(b"login-key", resident=True, backed_up=True)
     WebAuthn.add(owner, "iPhone", login)
     _, second = registration(b"second-factor", resident=False, backed_up=False)
     WebAuthn.add(owner, "YubiKey", second)
+    _, undeclared = registration(b"no-cred-props", resident=None, backed_up=True)
+    WebAuthn.add(owner, "Old browser", undeclared)
     Authenticator.objects.create(user=owner, type=Authenticator.Type.TOTP, data={})
     out = tmp_path / "passkeys.json"
     call_command("export_passkeys", "--out", str(out))
     rows = json.loads(out.read_text("ascii"))
     assert stat.S_IMODE(os.stat(out).st_mode) == 0o600
-    assert len(rows) == 1  # the second-factor key and the TOTP stay on the site
+    assert len(rows) == 1  # the second-factor key, the undeclared key and the TOTP stay
+    assert capsys.readouterr().out.splitlines()[1] == (
+        "left out: 1 second-factor keys, 1 keys whose browser did not say they are discoverable")
     row = rows[0]
     assert set(row) == {"account_id", "credential_id", "user_handle", "public_key",
                         "sign_count", "backup_eligible", "passwordless"}
