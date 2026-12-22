@@ -82,10 +82,10 @@
     f('read').textContent = s.freshness.last_broker_read_at ? `${words.read} ${time(s.freshness.last_broker_read_at)}` : '';
   };
 
-  // The bot wrote no status, or not a readable one: the bot does not answer (said once its status
-  // came; an account answer before it waits).
   // The pill and badge sit in the page header, outside [data-live]: hide them when the session ends.
   box.addEventListener('tickr:signin', () => { f('state').hidden = true; f('env').hidden = true; });
+  // The bot wrote no status, or not a readable one: the bot does not answer (said once its status
+  // came; an account answer before it waits).
   ({ words } = window.TickrLive.start(box, {
     watches: ['status', 'account'],
     render: (docs, watch) => {
