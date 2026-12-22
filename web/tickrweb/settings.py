@@ -292,6 +292,10 @@ BUTTON_HOLD_MS = {
     "broker_remove": 2000,
     # End the account tour early (its ✕ and the Esc key): the apps' tour hold.
     "tour_end": 1200,
+    # Sign one other device out of the bot (Apps page): a short hold, the device can sign in again.
+    "device_sign_out": 1000,
+    # Sign every other device out at once (Apps page): longer, it ends every app's session.
+    "devices_sign_out_others": 2000,
 }
 
 LOGGING = {

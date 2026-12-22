@@ -228,14 +228,40 @@ def test_the_bot_page_reads_the_bot_only_with_its_api_configured_and_only_for_an
         assert b"data-bot-api" not in member.get("/app/bot").content
 
 
-def test_the_live_bot_page_sends_no_token_and_reads_only_over_the_socket():
-    js = (BASE / "tickrweb" / "static" / "web" / "bot.js").read_text()
-    # The ceremony carries no cookie; the session route sets the API's own cookie.
-    assert "credentials: 'omit'" in js and js.count("credentials: 'include'") == 1
+def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
+    static = BASE / "tickrweb" / "static" / "web"
+    js = (static / "live.js").read_text()
+    # The ceremony carries no cookie; the session route and the owner's sign-out send the API's own.
+    assert "credentials: 'omit'" in js and js.count("credentials: 'include'") == 2
     assert "Authorization" not in js and "localStorage" not in js and "sessionStorage" not in js
-    assert "new WebSocket(" in js and js.count("fetch(") == 2  # the ceremony and /web/session
+    # The ceremony, /web/session and one owner action (sign a device out), never a read.
+    assert "new WebSocket(" in js and js.count("fetch(") == 3
     # Activity goes only with a socket that follows the owner's own action.
     assert js.count("path: '/web/session/active'") == 1 and "if (active) {" in js
+    for page in ("bot.js", "devices.js"):
+        own = (static / page).read_text()
+        assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
+    # The only write: sign-out, after a hold, once.
+    devices = (static / "devices.js").read_text()
+    assert devices.count("live.send('DELETE'") == 1 and devices.count("b-held") == 2
+
+
+def test_the_apps_page_lists_devices_only_with_the_api_configured_and_only_for_an_admin():
+    owner = _owner_client("en")
+    with override_settings(BOT_API_ORIGIN=""):
+        html = owner.get("/app/apps").content.decode()
+        assert "data-bot-api" not in html and "web/devices.js" not in html
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        html = owner.get("/app/apps").content.decode()
+        assert 'data-bot-api="https://api.tickr.bot"' in html
+        assert html.index("web/live.js") < html.index("web/devices.js")
+        # Both holds come from the button library's settings, as buttons, never a form post.
+        assert 'data-hold="1000"' in html and 'data-hold="2000"' in html
+        assert html.count('class="b-act" type="button"') == 2 and "<form" not in html.split("data-bot-api")[1]
+        call_command("invite", "member@example.com")
+        member = Client()
+        member.force_login(get_user_model().objects.get(email="member@example.com"))
+        assert b"data-bot-api" not in member.get("/app/apps").content
 
 
 def test_the_policy_is_built_from_parts_and_the_api_origin_must_be_one_https_origin():

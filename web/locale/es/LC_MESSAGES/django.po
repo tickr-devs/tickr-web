@@ -1408,3 +1408,54 @@ msgstr "Abiertas"
 msgctxt "positions"
 msgid "of"
 msgstr "de"
+
+msgid "Signed in to your bot"
+msgstr "Con sesión en su bot"
+
+msgid "Sign in to your bot with a passkey to see the devices signed in to it."
+msgstr "Inicie sesión en su bot con una llave de acceso para ver los dispositivos conectados a él."
+
+msgid "Sign out all other devices"
+msgstr "Cerrar sesión en todos los demás dispositivos"
+
+msgid "They must sign in again. This browser stays."
+msgstr "Deberán iniciar sesión de nuevo. Este navegador sigue."
+
+msgid "A signed-out device sees nothing more at once. Your stops stay at your broker."
+msgstr "Un dispositivo sin sesión deja de ver todo al instante. Sus stops siguen en su bróker."
+
+msgid "That device was not signed out. Look at the list, then try again."
+msgstr "No se cerró la sesión de ese dispositivo. Revise la lista y vuelva a intentarlo."
+
+msgid "System"
+msgstr "Sistema"
+
+msgid "Last active"
+msgstr "Última actividad"
+
+msgid "Sign out this device"
+msgstr "Cerrar sesión en este dispositivo"
+
+msgid "It must sign in again. Alerts to it stop at once."
+msgstr "Deberá iniciar sesión de nuevo. Sus alertas se detienen al instante."
+
+msgid "This device"
+msgstr "Este dispositivo"
+
+msgid "Browser"
+msgstr "Navegador"
+
+msgid "Device"
+msgstr "Dispositivo"
+
+msgid "Not known"
+msgstr "Desconocido"
+
+msgid "Active"
+msgstr "Activo"
+
+msgid "Not active since sign-in"
+msgstr "Sin actividad desde que inició sesión"
+
+msgid "signed in"
+msgstr "inició sesión"

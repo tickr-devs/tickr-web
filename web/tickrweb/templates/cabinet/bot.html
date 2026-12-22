@@ -7,6 +7,7 @@
 <div class="ph"><h1 class="h1">{% translate "Bot" %}</h1><span class="pill off" data-f="state" hidden><span class="dot"></span><span data-f="state-word"></span></span><span class="badge" data-f="env" hidden></span></div>
 <p class="lede">{% translate "Live status from your bot, read only." %}</p>
 {# The script sits in the content, so pull to refresh reloads this page instead of swapping it. #}
+<script src="{% static 'web/live.js' %}" defer></script>
 <script src="{% static 'web/bot.js' %}" defer></script>
 <div data-bot-api="{{ bot_api }}">
 <section class="card" data-signin hidden>

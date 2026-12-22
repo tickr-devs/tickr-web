@@ -1,38 +1,16 @@
 // tickr.bot Bot page, live (views.bot sets data-bot-api only for an admin when the site knows the bot's
-// API origin). The browser talks to the bot's API itself; the site's server never sees a token:
-// - Sign-in: a passkey ceremony at the API's tickr-auth (/auth/v1, client "tickr-web", no cookie),
-//   whose grant the API trades at POST /web/session for its own HttpOnly cookie session.
-// - Reads: one WebSocket to the API (GET /live) while the tab is shown. The browser sends the cookie
-//   with it; the page watches /status and /account and gets each answer again when it changes. Close
-//   code 4401 or 4403 (no session, ended, signed out) shows the sign-in card; any other end shows
-//   that the bot does not answer and tries again later.
-// - POST /web/session/active goes on the socket only when the owner opens the page, comes back to it
-//   or signs in, never on its own, so an open tab does not keep the session alive.
-// Words come from the page's <template data-words>; this file holds none.
+// API origin). Sign-in, the socket and its rules are the shared live.js; this file watches /status
+// and /account and fills the cards. Words come from the page's <template data-words>.
 (function () {
   const box = document.querySelector('[data-bot-api]');
-  if (!box) return;
-  const api = box.dataset.botApi;
-  const CLIENT = 'tickr-web'; // tickr-auth [grant] web_clients: the site's client id
-  const RETRY_MS = 60 * 1000; // after a failed socket: the banner says "tries again in a minute"
-  const SEC_MS = 1000;
-  const OPEN_MS = 10 * SEC_MS; // a socket with no first frame after this long has failed
-  const SIGN_IN = [4401, 4403]; // the API's close codes (its docs, "Live socket") that a sign-in answers
-  const OK = 200;
+  if (!box || !window.TickrLive) return;
   const SMALL_PRICE = 1; // prices below $1 show 4 decimals, others 2 (as the apps)
 
   // US formats in both languages (English and US Spanish), as the apps.
   const base = (document.documentElement.lang || 'en').split('-')[0];
   const locale = `${base}-US`;
-  const words = {};
-  box.querySelector('template[data-words]').content.querySelectorAll('[data-k]')
-    .forEach((w) => { words[w.dataset.k] = w.textContent; });
+  let words = {};
   const f = (name) => document.querySelector(`[data-f="${name}"]`); // the state pill and badge sit in the page header
-  const signin = box.querySelector('[data-signin]');
-  const live = box.querySelector('[data-live]');
-  const down = box.querySelector('[data-down]');
-  const err = box.querySelector('[data-signin-err]');
-  const go = box.querySelector('[data-signin-go]');
 
   const money = (v) => {
     if (v === null || v === undefined) return '—';
@@ -102,150 +80,16 @@
     f('positions').replaceChildren(...rows);
     f('flat').hidden = rows.length > 0;
     f('read').textContent = s.freshness.last_broker_read_at ? `${words.read} ${time(s.freshness.last_broker_read_at)}` : '';
-    live.removeAttribute('aria-busy');
   };
 
-  let timer = null; // the next try
-  let socket = null; // the open or opening socket; events of an older one are ignored
-  let active = true; // the next socket follows the owner's own action
-
-  const drop = () => {
-    clearTimeout(timer);
-    const old = socket;
-    socket = null;
-    if (old) old.close();
-  };
-  const fallen = () => { down.hidden = false; };
-
-  function open() {
-    if (document.hidden || socket) return; // opened when the tab shows (visibilitychange)
-    clearTimeout(timer);
-    const ws = new WebSocket(`${api.replace(/^https:/, 'wss:')}/live`);
-    socket = ws;
-    const opened = Date.now();
-    const docs = {}; // the last answer of each watch
-    let silence = OPEN_MS;
-    let watchdog = null;
-    const ended = (code) => {
-      clearTimeout(watchdog);
-      if (socket !== ws) return;
-      socket = null;
-      if (SIGN_IN.includes(code)) { showSignin(); return; }
-      // A socket that worked for a while (the API restarted, the network changed) is opened again at
-      // once; one that ends early waits.
-      const worked = docs.status && Date.now() - opened > RETRY_MS;
-      if (!worked) fallen();
-      timer = setTimeout(open, worked ? SEC_MS : RETRY_MS);
-    };
-    const fail = () => { ended(); ws.close(); };
-    // A dead connection tells the page nothing, so silence ends it. A live one is never silent: the
-    // API sends a "beat" frame every few seconds (the hello's beat_seconds), whatever changes. The
-    // page itself may stay silent: the browser answers the API's pings, which the API counts.
-    const heard = () => {
-      clearTimeout(watchdog);
-      watchdog = setTimeout(fail, silence);
-    };
-    heard();
-    ws.addEventListener('close', (e) => ended(e.code));
-    ws.addEventListener('open', () => {
-      const watch = (name) => ({ watch: name, path: `/${name}`, have: null });
-      ws.send(JSON.stringify({ type: 'watch', id: 'w1', watches: [watch('status'), watch('account')] }));
-      if (active) {
-        ws.send(JSON.stringify({ type: 'request', id: 'a1', method: 'POST', path: '/web/session/active', key: null, body: null }));
-      }
-      active = false;
-    });
-    ws.addEventListener('message', (e) => {
-      if (socket !== ws) return;
-      let frame = null;
-      try { frame = JSON.parse(e.data); } catch { /* not JSON: refused below */ }
-      if (frame === null || typeof frame !== 'object') { fail(); return; }
-      if (frame.type === 'hello') silence = Number(frame.silent_seconds) * SEC_MS;
-      heard();
-      if (frame.type === 'reply' && frame.id === 'w1' && frame.status !== OK) { fail(); return; }
-      if (frame.type !== 'doc') return;
-      docs[frame.watch] = frame.status === OK ? frame.body : null;
-      if (!docs.status || !docs.status.status) { // the bot wrote no status, or not a readable one
-        if (frame.watch === 'status') fallen();
-        return;
-      }
-      down.hidden = true;
-      signin.hidden = true;
-      live.hidden = false;
+  // The bot wrote no status, or not a readable one: the bot does not answer (said once its status
+  // came; an account answer before it waits).
+  ({ words } = window.TickrLive.start(box, {
+    watches: ['status', 'account'],
+    render: (docs, watch) => {
+      if (!docs.status || !docs.status.status) return watch === 'status' ? false : null;
       render(docs.status, docs.account);
-    });
-  }
-
-  const showSignin = () => {
-    drop();
-    down.hidden = true;
-    live.hidden = true;
-    signin.hidden = false;
-  };
-
-  // base64url <-> bytes, for the WebAuthn ceremony.
-  const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
-  const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-  const json = (cred) => {
-    if (typeof cred.toJSON === 'function') return cred.toJSON();
-    const r = cred.response;
-    return {
-      id: cred.id, rawId: b64u(cred.rawId), type: cred.type,
-      response: {
-        clientDataJSON: b64u(r.clientDataJSON), authenticatorData: b64u(r.authenticatorData),
-        signature: b64u(r.signature), userHandle: r.userHandle ? b64u(r.userHandle) : null,
-      },
-    };
-  };
-  const auth = async (path, body) => {
-    const r = await fetch(`${api}/auth/v1${path}`, {
-      method: 'POST', credentials: 'omit', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    });
-    if (!r.ok) throw Object.assign(new Error(String(r.status)), { status: r.status });
-    return r.json();
-  };
-
-  const fail = (key) => {
-    err.textContent = words[key];
-    err.hidden = false;
-    go.removeAttribute('aria-busy');
-    go.disabled = false;
-  };
-  go.addEventListener('click', async () => {
-    err.hidden = true;
-    go.setAttribute('aria-busy', 'true');
-    go.disabled = true;
-    let cred;
-    try {
-      const ch = await auth('/passkey/challenge', { client: CLIENT });
-      cred = await navigator.credentials.get({
-        publicKey: { challenge: bytes(ch.challenge), rpId: ch.rp_id, timeout: ch.timeout_ms, userVerification: ch.user_verification },
-      });
-    } catch (e) {
-      fail(e && e.status ? 'err-down' : 'err-cancel');
-      return;
-    }
-    try {
-      const done = await auth('/passkey/sign-in', { credential: json(cred) });
-      const r = await fetch(`${api}/web/session`, {
-        method: 'POST', credentials: 'include',
-        headers: { 'Content-Type': 'application/json', 'X-Tickr-Web': '1' },
-        body: JSON.stringify({ grant: done.grant }),
-      });
-      if (!r.ok) throw Object.assign(new Error(String(r.status)), { status: r.status });
-    } catch (e) {
-      fail(e && (e.status === 401 || e.status === 403) ? 'err-refused' : 'err-down');
-      return;
-    }
-    go.removeAttribute('aria-busy');
-    go.disabled = false;
-    active = true;
-    open();
-  });
-
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { drop(); return; }
-    if (signin.hidden) { active = true; open(); }
-  });
-  open();
+      return true;
+    },
+  }));
 })();
