@@ -55,7 +55,7 @@ def test_hold_durations_come_from_settings_never_a_literal():
     assert "dataset.hold" in js
 
 
-def test_leaving_the_list_is_a_hold_to_confirm_card_with_its_consequence(client):
+def test_leaving_the_list_is_held_with_its_consequence_under_it(client):
     _join(client)
     _, leave = _links(mail.outbox[0])
     html = client.get(leave).content.decode()
@@ -63,7 +63,9 @@ def test_leaving_the_list_is_a_hold_to_confirm_card_with_its_consequence(client)
     card = re.search(r'<button class="b-act"[^>]*>', html).group(0)
     assert f'data-hold="{hold}"' in card and 'data-tone="red"' in card
     assert 'type="submit"' in card
-    assert "deleted from the list" in html
+    note = re.search(r'aria-describedby="([^"]+)"', card).group(1)
+    line = re.search(rf'<span class="b-note" id="{note}">([^<]*)</span>', html).group(1)
+    assert "deleted from the list" in line
     assert 'data-confirm-label="Confirm"' in card and 'data-cancel-label="Cancel"' in card
 
 

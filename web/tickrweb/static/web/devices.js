@@ -65,6 +65,12 @@
   const row = (d) => {
     const el = rowTemplate.content.firstElementChild.cloneNode(true);
     const k = (key) => el.querySelector(`[data-k="${key}"]`);
+    // Each row's line under its button gets an id of its own (the template's is shared).
+    const note = el.querySelector('.b-note');
+    if (note) {
+      note.id = `d-note-${d.id}`;
+      el.querySelector('.b-act').setAttribute('aria-describedby', note.id);
+    }
     k('icon').innerHTML = icon(d);
     k('name').textContent = name(d);
     if (d.this_device) {

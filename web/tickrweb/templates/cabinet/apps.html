@@ -23,7 +23,7 @@
 <div class="ch"><span class="lbl"><span data-f="count-word"></span></span></div>
 <div class="dlist" data-f="devices"></div>
 </section>
-<div data-f="others-box" hidden>{% translate "Sign out all other devices" as t %}{% translate "They must sign in again. This browser stays." as c %}{% include "app/action.html" with icon="icons/out.svg" title=t consequence=c tone="red" hold=hold_ms.devices_sign_out_others type="button" %}</div>
+<div data-f="others-box" hidden>{% translate "Sign out all other devices" as t %}{% translate "They must sign in again. This browser stays." as c %}{% include "app/action.html" with icon="icons/out.svg" title=t consequence=c tone="red" hold=hold_ms.devices_sign_out_others type="button" note_id="d-others-note" %}</div>
 <p class="note">{% translate "A signed-out device sees nothing more at once. Your stops stay at your broker." %}</p>
 </div>
 <p class="ban error" data-down role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "Your bot does not answer right now. The page tries again in a minute." %}</span></p>
@@ -31,7 +31,7 @@
 <template data-row>
 <details class="drow"><summary><span class="it soft" data-k="icon"></span><span class="sp"><b><span data-k="name"></span> <span class="badge teal" data-k="this" hidden></span></b><small data-k="line"></small><small data-k="when"></small></span><span class="chev">{% include "icons/chev.svg" %}</span></summary>
 <dl class="kv"><div><dt>{% translate "App" %}</dt><dd data-k="app"></dd></div><div><dt>{% translate "System" %}</dt><dd data-k="os"></dd></div><div><dt>{% translate "Signed in" %}</dt><dd data-k="signed"></dd></div><div><dt>{% translate "Last active" %}</dt><dd data-k="active"></dd></div></dl>
-<div data-k="out">{% translate "Sign out this device" as t %}{% translate "It must sign in again. Alerts to it stop at once." as c %}{% include "app/action.html" with icon="icons/out.svg" title=t consequence=c tone="red" hold=hold_ms.device_sign_out type="button" %}</div>
+<div data-k="out">{% translate "Sign out this device" as t %}{% translate "It must sign in again. Alerts to it stop at once." as c %}{% include "app/action.html" with icon="icons/out.svg" title=t consequence=c tone="red" hold=hold_ms.device_sign_out type="button" note_id="d-row-note" %}</div>
 </details>
 </template>
 <template data-icons><span data-k="phone">{% include "icons/phone.svg" %}</span><span data-k="laptop">{% include "icons/laptop.svg" %}</span><span data-k="globe">{% include "icons/globe.svg" %}</span><span data-k="devices">{% include "icons/devices.svg" %}</span></template>

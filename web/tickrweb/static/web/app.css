@@ -166,7 +166,7 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--prim);ve
 .totp input.secret{font:500 14px var(--mono);letter-spacing:.04em}
 @media (max-width:560px){.totp{grid-template-columns:minmax(0,1fr)}.totp .qr{justify-self:center}}
 .fcard>.rw:first-of-type{border-top:0}
-.fcard .b-sec.wide{margin:4px 0 8px}
+.fcard .fstack>.b-sec{margin:4px 0 8px}
 .legal{display:flex;justify-content:center;gap:16px}
 .legal a{color:var(--dim);font-size:13px}
 @media (max-width:860px){
@@ -255,7 +255,7 @@ a,.cfoot,.rw,.navi,.seg button,.seg a{transition:color .15s ease,background-colo
 .rw:active,.navi:active,.cfoot:active:not(:disabled){background:var(--sel)}
 /* A sent form (app.js): its button shows the spinner and takes no more presses. */
 [aria-busy=true]{cursor:progress;pointer-events:none}
-.b-pri[aria-busy=true]>svg:first-child{display:none}
+.b-pri[aria-busy=true]>:is(svg,.kg):first-child,.b-sec[aria-busy=true]>svg:first-child{display:none}
 [aria-busy=true]::before{content:"";flex:none;width:15px;height:15px;border-radius:99px;border:2px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
