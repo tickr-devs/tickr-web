@@ -258,7 +258,8 @@ def test_the_apps_page_lists_devices_only_with_the_api_configured_and_only_for_a
         assert html.index("web/live.js") < html.index("web/devices.js")
         # Both holds come from the button library's settings, as buttons, never a form post.
         assert 'data-hold="1000"' in html and 'data-hold="2000"' in html
-        assert html.count('class="b-act" type="button"') == 2 and "<form" not in html.split("data-bot-api")[1]
+        assert html.count('class="b-act" type="button"') == 2
+        assert "<form" not in html.split("data-bot-api")[1]
         call_command("invite", "member@example.com")
         member = Client()
         member.force_login(get_user_model().objects.get(email="member@example.com"))

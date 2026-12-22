@@ -75,11 +75,12 @@ def bot(request):
 @login_required
 @require_GET
 def apps(request):
-    """The Mac and iPhone/iPad apps (private testing) and the devices signed in to the bot. With the
-    bot's API configured, an admin's browser reads the list there and signs devices out (devices.js);
-    otherwise the list is in development."""
+    """The Mac and iPhone/iPad apps (private testing) and the devices signed in to the bot. With
+    the bot's API configured, an admin's browser reads the list there and signs devices out
+    (devices.js); otherwise the list is in development."""
     live = bool(settings.BOT_API_ORIGIN) and is_admin(request.user)
-    return render(request, "cabinet/apps.html", {"bot_api": settings.BOT_API_ORIGIN if live else ""})
+    bot_api = settings.BOT_API_ORIGIN if live else ""
+    return render(request, "cabinet/apps.html", {"bot_api": bot_api})
 
 
 def admin_only(view):
