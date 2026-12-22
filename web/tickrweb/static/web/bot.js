@@ -2,19 +2,23 @@
 // API origin). The browser talks to the bot's API itself; the site's server never sees a token:
 // - Sign-in: a passkey ceremony at the API's tickr-auth (/auth/v1, client "tickr-web", no cookie),
 //   whose grant the API trades at POST /web/session for its own HttpOnly cookie session.
-// - Reads: GET /status and /account with that cookie and X-Tickr-Web: 1 (the only routes a browser
-//   session may read). 401 shows the sign-in card and stops reading; any other failure shows that
-//   the bot does not answer and tries again later.
-// - X-Tickr-Activity: 1 goes only with the first read after the owner opens the page or signs in,
-//   never with the timed reads, so an open tab does not keep the session alive.
+// - Reads: one WebSocket to the API (GET /live) while the tab is shown. The browser sends the cookie
+//   with it; the page watches /status and /account and gets each answer again when it changes. Close
+//   code 4401 or 4403 (no session, ended, signed out) shows the sign-in card; any other end shows
+//   that the bot does not answer and tries again later.
+// - POST /web/session/active goes on the socket only when the owner opens the page, comes back to it
+//   or signs in, never on its own, so an open tab does not keep the session alive.
 // Words come from the page's <template data-words>; this file holds none.
 (function () {
   const box = document.querySelector('[data-bot-api]');
   if (!box) return;
   const api = box.dataset.botApi;
   const CLIENT = 'tickr-web'; // tickr-auth [grant] web_clients: the site's client id
-  const RETRY_MS = 60 * 1000; // after a failed read: the banner says "tries again in a minute"
+  const RETRY_MS = 60 * 1000; // after a failed socket: the banner says "tries again in a minute"
   const SEC_MS = 1000;
+  const OPEN_MS = 10 * SEC_MS; // a socket with no first frame after this long has failed
+  const SIGN_IN = [4401, 4403]; // the API's close codes (its docs, "Live socket") that a sign-in answers
+  const OK = 200;
   const SMALL_PRICE = 1; // prices below $1 show 4 decimals, others 2 (as the apps)
 
   // US formats in both languages (English and US Spanish), as the apps.
@@ -101,47 +105,74 @@
     live.removeAttribute('aria-busy');
   };
 
-  let timer = null;
-  const later = (ms) => { clearTimeout(timer); timer = setTimeout(read, ms); };
-  const get = (path, active) => fetch(api + path, {
-    credentials: 'include',
-    headers: active ? { 'X-Tickr-Web': '1', 'X-Tickr-Activity': '1' } : { 'X-Tickr-Web': '1' },
-  });
+  let timer = null; // the next try
+  let socket = null; // the open or opening socket; events of an older one are ignored
+  let active = true; // the next socket follows the owner's own action
 
-  let active = true; // the next read follows the owner's own action
-  let busy = false; // one read at a time: a tab shown mid-read does not start another
-  async function read() {
-    if (document.hidden || busy) return; // read again when the tab shows (visibilitychange)
-    busy = true;
-    try { await once(); } finally { busy = false; }
-  }
-  async function once() {
-    const was = active;
-    active = false;
-    let st;
-    let ac = null;
-    try {
-      const r = await get('/status', was);
-      if (r.status === 401) { showSignin(); return; }
-      if (!r.ok) throw new Error(String(r.status));
-      st = await r.json();
-      const a = await get('/account', false);
-      if (a.status === 401) { showSignin(); return; }
-      if (a.ok) ac = await a.json();
-    } catch (e) {
-      down.hidden = false;
-      later(RETRY_MS);
-      return;
-    }
-    down.hidden = true;
-    signin.hidden = true;
-    live.hidden = false;
-    render(st, ac);
-    later(st.poll_seconds * SEC_MS);
+  const drop = () => {
+    clearTimeout(timer);
+    const old = socket;
+    socket = null;
+    if (old) old.close();
+  };
+  const fallen = () => { down.hidden = false; };
+
+  function open() {
+    if (document.hidden || socket) return; // opened when the tab shows (visibilitychange)
+    clearTimeout(timer);
+    const ws = new WebSocket(`${api.replace(/^https:/, 'wss:')}/live`);
+    socket = ws;
+    const opened = Date.now();
+    const docs = {}; // the last answer of each watch
+    let silence = OPEN_MS;
+    let watchdog = null;
+    const ended = (code) => {
+      clearTimeout(watchdog);
+      if (socket !== ws) return;
+      socket = null;
+      if (SIGN_IN.includes(code)) { showSignin(); return; }
+      // A socket that worked for a while (the API restarted, the network changed) is opened again at
+      // once; one that ends early waits.
+      const worked = docs.status && Date.now() - opened > RETRY_MS;
+      if (!worked) fallen();
+      timer = setTimeout(open, worked ? SEC_MS : RETRY_MS);
+    };
+    // A dead connection tells the page nothing: no frame for as long as the API's own limit ends it.
+    const heard = () => {
+      clearTimeout(watchdog);
+      watchdog = setTimeout(() => { ended(); ws.close(); }, silence);
+    };
+    heard();
+    ws.addEventListener('close', (e) => ended(e.code));
+    ws.addEventListener('open', () => {
+      const watch = (name) => ({ watch: name, path: `/${name}`, have: null });
+      ws.send(JSON.stringify({ type: 'watch', id: 'w1', watches: [watch('status'), watch('account')] }));
+      if (active) {
+        ws.send(JSON.stringify({ type: 'request', id: 'a1', method: 'POST', path: '/web/session/active', key: null, body: null }));
+      }
+      active = false;
+    });
+    ws.addEventListener('message', (e) => {
+      if (socket !== ws) return;
+      const frame = JSON.parse(e.data);
+      if (frame.type === 'hello') silence = Number(frame.silent_seconds) * SEC_MS;
+      heard();
+      if (frame.type === 'reply' && frame.id === 'w1' && frame.status !== OK) { ended(); ws.close(); return; }
+      if (frame.type !== 'doc') return;
+      docs[frame.watch] = frame.status === OK ? frame.body : null;
+      if (!docs.status || !docs.status.status) { // the bot wrote no status, or not a readable one
+        if (frame.watch === 'status') fallen();
+        return;
+      }
+      down.hidden = true;
+      signin.hidden = true;
+      live.hidden = false;
+      render(docs.status, docs.account);
+    });
   }
 
   const showSignin = () => {
-    clearTimeout(timer);
+    drop();
     down.hidden = true;
     live.hidden = true;
     signin.hidden = false;
@@ -204,11 +235,12 @@
     go.removeAttribute('aria-busy');
     go.disabled = false;
     active = true;
-    read();
+    open();
   });
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && signin.hidden) { active = true; read(); }
+    if (document.hidden) { drop(); return; }
+    if (signin.hidden) { active = true; open(); }
   });
-  read();
+  open();
 })();
