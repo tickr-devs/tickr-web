@@ -1455,3 +1455,107 @@ msgstr "Sin actividad desde que inició sesión"
 
 msgid "signed in"
 msgstr "inició sesión"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "BOT ON"
+msgstr "BOT ACTIVO"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "BOT OFF"
+msgstr "BOT INACTIVO"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "ENTER"
+msgstr "ENTRAR"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "BOUGHT"
+msgstr "COMPRADO"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "SOLD"
+msgstr "VENDIDO"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "STOP FILLED"
+msgstr "STOP EJECUTADO"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "REFUSED"
+msgstr "RECHAZADA"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "STOP SET"
+msgstr "STOP COLOCADO"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "STOP MOVED"
+msgstr "STOP MOVIDO"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "EXIT"
+msgstr "SALIR"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "CLOSED"
+msgstr "CERRADO"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "FENCE"
+msgstr "BLOQUEO"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "CLEARED"
+msgstr "QUITADO"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "DONE"
+msgstr "HECHO"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "stop {price}"
+msgstr "stop {price}"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "to {price}"
+msgstr "a {price}"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "Started"
+msgstr "Iniciado"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "Command"
+msgstr "Comando"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "entry order not accepted"
+msgstr "orden de entrada no aceptada"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "stop order not accepted"
+msgstr "orden stop no aceptada"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "closing order not accepted"
+msgstr "orden de cierre no aceptada"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "Nothing in today’s journal yet."
+msgstr "Todavía no hay nada en el diario de hoy."
+
+#: tickrweb/templates/cabinet/index.html
+msgid "The bot’s journal cannot be read right now."
+msgstr "Ahora no se puede leer el diario del bot."
+
+#: tickrweb/templates/cabinet/index.html
+msgid "new entries blocked"
+msgstr "nuevas entradas bloqueadas"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "a block on entries lifted"
+msgstr "se quitó un bloqueo de entradas"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "Today’s events are not shown here yet. The apps show them."
+msgstr "Los eventos de hoy todavía no se muestran aquí. Las apps los muestran."

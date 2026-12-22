@@ -34,13 +34,6 @@
 .dring .tr{stroke:color-mix(in srgb,var(--dim) 22%,transparent)}
 .dring .fg{stroke:var(--teal);stroke-linecap:round;stroke-dasharray:22 100;transform:rotate(-90deg);transform-origin:center}
 .dring text{fill:var(--tx);font:700 22px var(--text)}
-.djr{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;font-size:13px}
-.djr li{display:flex;gap:10px;padding:6px 8px;border-radius:8px;min-width:0}
-.djr li:first-child{background:color-mix(in srgb,var(--teal) 8%,transparent)}
-.djr .t{flex:0 0 64px;color:var(--dim)}
-.djr .k{flex:0 0 84px;color:var(--k);font-weight:600}
-.djr li>span:last-child{min-width:0;color:var(--tx2);overflow-wrap:anywhere}
-@media (max-width:560px){.djr li{flex-wrap:wrap;gap:2px 10px}.djr li>span:last-child{flex-basis:100%}}
 span.cfoot[aria-disabled=true]{cursor:default}
 .grid3>.card{align-self:stretch}
 @media (max-width:860px){.span3{grid-column:auto}.dbig{font-size:44px}.deq{height:96px}}
