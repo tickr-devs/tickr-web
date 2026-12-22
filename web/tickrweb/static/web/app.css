@@ -323,3 +323,18 @@ html.ptr-swapped .shell .card{animation:none}
 }
 @media (prefers-reduced-motion:reduce){.shell .card{animation:none!important}}
 
+/* Apps page device list (mockup board PDevices): a row opens to its details and its sign-out hold */
+.dlist .drow{border-top:1px solid var(--line)}
+.dlist .drow:first-child{border-top:0}
+.drow>summary{display:flex;align-items:center;gap:12px;padding:12px 0;list-style:none;cursor:pointer}
+.drow>summary::-webkit-details-marker{display:none}
+.drow>summary .it{width:36px;height:36px;border-radius:10px}
+.drow>summary .it svg{width:18px;height:18px}
+.drow>summary .sp{flex-grow:1;min-width:0;font-size:14px;overflow-wrap:anywhere}
+.drow>summary small{display:block;color:var(--dim);font-size:12.5px}
+.drow>summary .chev{display:grid;place-items:center;color:var(--dim);transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.drow>summary .chev svg{width:12px;height:12px}
+.drow[open]>summary .chev{transform:rotate(90deg)}
+.drow>.kv,.drow>[data-k=out]{margin:0 0 12px 48px}
+.drow>summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:10px}
+@media (prefers-reduced-motion:reduce){.drow>summary .chev{transition:none}}

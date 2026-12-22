@@ -1,6 +1,6 @@
 {% extends "app/shell.html" %}
-{% load i18n %}
-{# Apps (SiteCabinet, "apps"): the apps are in private testing; the list of signed-in apps is in development. #}
+{% load i18n static %}
+{# Apps (SiteCabinet, "apps"; device list from the mockup boards Site2Apps and PDevices). The apps are in private testing. With the bot's API configured (views.apps, admins only) the devices signed in to the bot are read in the browser by web/devices.js, each with a hold to sign it out; otherwise a ghost list shows what will be here. #}
 {% block head_title %}{% translate "Apps" %}{% endblock %}
 {% block content %}
 <div class="ph"><h1 class="h1">{% translate "Apps" %}</h1></div>
@@ -8,6 +8,44 @@
 <section class="card"><div class="lrow app"><span class="it" style="--itc:var(--blue)">{% include "icons/laptop.svg" %}</span><span class="sp"><b>{% translate "tickr.bot for Mac" %}</b><small>{% translate "Requires macOS 26." %}</small></span><span class="badge amber">{% translate "Private testing" %}</span></div></section>
 <section class="card"><div class="lrow app"><span class="it" style="--itc:var(--violet)">{% include "icons/phone.svg" %}</span><span class="sp"><b>{% translate "tickr.bot for iPhone and iPad" %}</b><small>{% translate "Requires iOS 26 or iPadOS 26." %}</small></span><span class="badge amber">{% translate "Private testing" %}</span></div></section>
 </div>
+{% if bot_api %}
+<script src="{% static 'web/live.js' %}" defer></script>
+<script src="{% static 'web/devices.js' %}" defer></script>
+<div data-bot-api="{{ bot_api }}">
+<section class="card" data-signin hidden>
+<div class="ch">{% translate "Signed in to your bot" as t %}{% include "app/label.html" with text=t %}</div>
+<p class="devnote">{% include "icons/key.svg" %}<span>{% translate "Sign in to your bot with a passkey to see the devices signed in to it." %}</span></p>
+<button class="b-pri" type="button" data-signin-go><span class="kg">{% include "icons/key.svg" %}</span>{% translate "Sign in with a passkey" %}</button>
+<p class="ferr" data-signin-err role="alert" hidden></p>
+</section>
+<div data-live aria-busy="true" hidden>
+<section class="card">
+<div class="ch"><span class="lbl"><span data-f="count-word"></span></span></div>
+<div class="dlist" data-f="devices"></div>
+</section>
+<div data-f="others-box" hidden>{% translate "Sign out all other devices" as t %}{% translate "They must sign in again. This browser stays." as c %}{% include "app/action.html" with icon="icons/out.svg" title=t consequence=c tone="red" hold=hold_ms.devices_sign_out_others type="button" note_id="d-others-note" %}</div>
+<p class="note">{% translate "A signed-out device sees nothing more at once. Your stops stay at your broker." %}</p>
+</div>
+<p class="ban error" data-down role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "Your bot does not answer right now. The page tries again in a minute." %}</span></p>
+<p class="ban error" data-out-failed role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "That device was not signed out. Look at the list, then try again." %}</span></p>
+<template data-row>
+<details class="drow"><summary><span class="it soft" data-k="icon"></span><span class="sp"><b><span data-k="name"></span> <span class="badge teal" data-k="this" hidden></span></b><small data-k="line"></small><small data-k="when"></small></span><span class="chev">{% include "icons/chev.svg" %}</span></summary>
+<dl class="kv"><div><dt>{% translate "App" %}</dt><dd data-k="app"></dd></div><div><dt>{% translate "System" %}</dt><dd data-k="os"></dd></div><div><dt>{% translate "Signed in" %}</dt><dd data-k="signed"></dd></div><div><dt>{% translate "Last active" %}</dt><dd data-k="active"></dd></div></dl>
+<div data-k="out">{% translate "Sign out this device" as t %}{% translate "It must sign in again. Alerts to it stop at once." as c %}{% include "app/action.html" with icon="icons/out.svg" title=t consequence=c tone="red" hold=hold_ms.device_sign_out type="button" note_id="d-row-note" %}</div>
+</details>
+</template>
+<template data-icons><span data-k="phone">{% include "icons/phone.svg" %}</span><span data-k="laptop">{% include "icons/laptop.svg" %}</span><span data-k="globe">{% include "icons/globe.svg" %}</span><span data-k="devices">{% include "icons/devices.svg" %}</span></template>
+<template data-words>
+<span data-k="count">{% translate "Signed in" %}</span>
+<span data-k="this-web">{% translate "This browser" %}</span><span data-k="this-app">{% translate "This device" %}</span>
+<span data-k="iPhone">iPhone</span><span data-k="iPad">iPad</span><span data-k="Mac">Mac</span>
+<span data-k="browser">{% translate "Browser" %}</span><span data-k="device">{% translate "Device" %}</span>
+<span data-k="unknown">{% translate "Not known" %}</span><span data-k="app-name">tickr.bot</span>
+<span data-k="active">{% translate "Active" %}</span><span data-k="never">{% translate "Not active since sign-in" %}</span><span data-k="signed">{% translate "signed in" %}</span>
+<span data-k="err-cancel">{% translate "Sign-in was cancelled. Try again." %}</span><span data-k="err-refused">{% translate "This passkey cannot open your bot." %}</span><span data-k="err-down">{% translate "Sign-in is not available right now. Try again later." %}</span>
+</template>
+</div>
+{% else %}
 <section class="card"><div class="ch">{% translate "Signed in to the apps" as t %}{% include "app/label.html" with text=t %}{% include "app/dev.html" %}</div>
 <div class="ghost" aria-hidden="true">
 <div class="lrow"><span class="it soft">{% include "icons/laptop.svg" %}</span><span class="sp"><span class="sk" style="width:140px"></span><small><span class="sk" style="width:90px"></span></small></span><span class="sk" style="width:60px"></span></div>
@@ -15,4 +53,5 @@
 </div>
 <p class="devnote">{% include "icons/clock.svg" %}<span>{% translate "Each Mac, iPhone and iPad signed in to your bot will show here, with Sign out." %}</span></p>
 </section>
+{% endif %}
 {% endblock %}
