@@ -231,13 +231,14 @@ def test_the_bot_page_reads_the_bot_only_with_its_api_configured_and_only_for_an
 def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
     static = BASE / "tickrweb" / "static" / "web"
     js = (static / "live.js").read_text()
-    # The ceremony carries no cookie; the session route and the owner's sign-out send the API's own.
-    assert "credentials: 'omit'" in js and js.count("credentials: 'include'") == 2
+    # The ceremony carries no cookie; only the session route sends the API's own.
+    assert "credentials: 'omit'" in js and js.count("credentials: 'include'") == 1
     assert "Authorization" not in js and "localStorage" not in js and "sessionStorage" not in js
-    # The ceremony, /web/session and one owner action (sign a device out), never a read.
-    assert "new WebSocket(" in js and js.count("fetch(") == 3
-    # Activity goes only with a socket that follows the owner's own action.
-    assert js.count("path: '/web/session/active'") == 1 and "if (active) {" in js
+    # The ceremony and /web/session, never a read or an owner's action: those go on the socket.
+    assert "new WebSocket(" in js and js.count("fetch(") == 2
+    # Activity goes only with a socket that follows the owner's own action, or with that action.
+    assert js.count("path: '/web/session/active'") == 2 and "if (active) {" in js
+    assert "socket.send(JSON.stringify({ type: 'request', id, method, path" in js
     for page in ("bot.js", "devices.js"):
         own = (static / page).read_text()
         assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own

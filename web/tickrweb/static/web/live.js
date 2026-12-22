@@ -12,8 +12,9 @@
 // - A refused watch or a frame that is not JSON is a failure. A page's render(docs, watch) answers
 //   true once it showed the answer, false when the bot's answer is not readable (the page then says
 //   the bot does not answer), anything else while it still waits for another watch.
-// - send(method, path) sends an owner's action as plain HTTP with the cookie and the site's header
-//   (DELETE /devices); it resolves to the status.
+// - send(method, path) sends an owner's action (DELETE /devices) on the same socket, after
+//   POST /web/session/active, since the owner did something; it resolves to the reply's status,
+//   or 0 when there is no socket or it ends before the reply.
 // Words come from the page's <template data-words>; this file holds none.
 (function () {
   const CLIENT = 'tickr-web'; // tickr-auth [grant] web_clients: the site's client id
@@ -23,6 +24,7 @@
   const SIGN_IN = [4401, 4403]; // the API's close codes (its docs, "Live socket") that a sign-in answers
   const OK = 200;
   const SITE_HEADER = { 'X-Tickr-Web': '1' }; // the API's CSRF header for every request from the site
+  const NO_ANSWER = 0; // send()'s status when no reply came
 
   // base64url <-> bytes, for the WebAuthn ceremony.
   const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
@@ -53,6 +55,8 @@
     let timer = null; // the next try
     let socket = null; // the open or opening socket; events of an older one are ignored
     let active = true; // the next socket follows the owner's own action
+    const waiting = new Map(); // send()'s requests by frame id, each waiting for its reply
+    let sent = 0; // send()'s frames so far, for their ids
 
     const drop = () => {
       clearTimeout(timer);
@@ -80,6 +84,8 @@
       let watchdog = null;
       const ended = (code) => {
         clearTimeout(watchdog);
+        for (const resolve of waiting.values()) resolve(NO_ANSWER);
+        waiting.clear();
         if (socket !== ws) return;
         socket = null;
         if (SIGN_IN.includes(code)) { showSignin(); return; }
@@ -114,6 +120,11 @@
         if (frame === null || typeof frame !== 'object') { fail(); return; }
         if (frame.type === 'hello') silence = Number(frame.silent_seconds) * SEC_MS;
         heard();
+        if (frame.type === 'reply' && waiting.has(frame.id)) {
+          waiting.get(frame.id)(Number(frame.status));
+          waiting.delete(frame.id);
+          return;
+        }
         if (frame.type === 'reply' && frame.id === 'w1' && frame.status !== OK) { fail(); return; }
         if (frame.type !== 'doc') return;
         docs[frame.watch] = frame.status === OK ? frame.body : null;
@@ -179,14 +190,16 @@
     });
     open();
 
-    // An owner's action (a hold already done): one request, never retried. 401 shows the sign-in.
-    const send = async (method, path) => {
-      const r = await fetch(`${api}${path}`, {
-        method, credentials: 'include', headers: { ...SITE_HEADER, 'X-Tickr-Activity': '1' },
-      });
-      if (r.status === 401) showSignin();
-      return r.status;
-    };
+    // An owner's action (a hold already done): one request on the open socket, never retried.
+    // The socket's own close shows the sign-in when the session has ended.
+    const send = (method, path) => new Promise((resolve) => {
+      if (!socket || socket.readyState !== WebSocket.OPEN) { resolve(NO_ANSWER); return; }
+      sent += 1;
+      const id = `s${sent}`;
+      waiting.set(id, resolve);
+      socket.send(JSON.stringify({ type: 'request', id: `${id}a`, method: 'POST', path: '/web/session/active', key: null, body: null }));
+      socket.send(JSON.stringify({ type: 'request', id, method, path, key: null, body: null }));
+    });
     return { words, send };
   }
 
