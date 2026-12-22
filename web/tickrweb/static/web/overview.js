@@ -50,5 +50,7 @@
     return true;
   };
 
+  // The pill and badge sit in the card header, outside [data-live]: hide them when the session ends.
+  box.addEventListener('tickr:signin', () => { f('state').hidden = true; f('env').hidden = true; });
   ({ words } = window.TickrLive.start(box, { watches: ['status'], render }));
 })();
