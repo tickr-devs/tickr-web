@@ -1078,10 +1078,6 @@ msgid "Hold"
 msgstr "Mantener"
 
 #: tickrweb/templates/app/action.html:1
-msgid "Tap"
-msgstr "Tocar"
-
-#: tickrweb/templates/app/action.html:1
 msgid "Sent once · waiting"
 msgstr "Enviado una vez · esperando"
 
