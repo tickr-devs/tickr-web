@@ -48,7 +48,7 @@
 .b-lnk::after{content:"›";font-size:1.15em;line-height:1}
 
 /* Command. Its second line stands inside it, so its height is the same in every state. */
-.b-act{--sol:#12A594;--p:0;overflow:hidden;width:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.b-act{--sol:#0F9184;--p:0;overflow:hidden;width:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .b-act[data-tone=amber]{--sol:#F0A31A;--glyph:#231500}
 .b-act[data-tone=red]{--sol:#D9363E}
 .b-act[data-tone=violet]{--sol:#6D45E0}
