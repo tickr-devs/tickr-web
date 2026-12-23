@@ -24,13 +24,19 @@
   ];
   let words = {};
 
-  const usd = (n) => `$${n.toLocaleString(locale, { maximumFractionDigits: 2 })}`;
+  // Whole dollars as they are ("$500"), any other amount with cents ("$12.50").
+  const usd = (n) => `$${n.toLocaleString(locale, { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 })}`;
+  // An ISO time the page can read, else null (the line is then left out).
+  const readable = (iso) => (typeof iso === 'string' && !Number.isNaN(new Date(iso).getTime()) ? iso : null);
   const clock = (iso) => new Date(iso).toLocaleTimeString(locale, {
     hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/New_York',
   });
   const shown = (kind, raw) => {
-    const n = Number(raw);
-    if (Number.isNaN(n)) return null; // not a number: the page says nothing rather than guess
+    // Only a non-blank text or a number that reads as a finite amount of zero or more; anything
+    // else (null, blank, negative, infinite) is left out rather than shown as 0 or "Off".
+    const ok = (typeof raw === 'string' && raw.trim() !== '') || typeof raw === 'number';
+    const n = ok ? Number(raw) : NaN;
+    if (!Number.isFinite(n) || n < 0) return null;
     if (kind.endsWith('-or-off') && n === OFF) return words.off;
     return kind.startsWith('usd') ? usd(n) : n.toLocaleString(locale);
   };
@@ -44,7 +50,7 @@
     const note = document.createElement('span');
     note.textContent = words[`${key}-note`];
     sl.append(b, note);
-    if (adopted) {
+    if (readable(adopted)) {
       const when = document.createElement('span');
       when.className = 'tight';
       when.textContent = words.tightened.replace('{time}', clock(adopted));
@@ -68,10 +74,11 @@
     const on = live.get(COOLDOWN);
     const minutes = live.get(COOLDOWN_MINUTES);
     const pause = minutes ? shown('count', minutes.value) : null;
-    if (on && on.value === 'false') rows.push(row('cooldown', words.off, on.adopted_at));
+    if (on && on.value === 'false') rows.push(row('cooldown', words.off, readable(on.adopted_at)));
     else if (on && on.value === 'true' && pause !== null) {
       // The later of the two tightenings, when either was tightened in this run (ISO times sort).
-      const adopted = [on.adopted_at, minutes.adopted_at].filter((x) => x).sort().pop() || null;
+      const times = [on.adopted_at, minutes.adopted_at].map(readable).filter((x) => x);
+      const adopted = times.sort((a, b) => new Date(a) - new Date(b)).pop() || null;
       rows.push(row('cooldown', words.minutes.replace('{n}', pause), adopted));
     }
     f('rows').replaceChildren(...rows);
