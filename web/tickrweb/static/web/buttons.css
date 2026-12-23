@@ -2,15 +2,17 @@
    (base.html) and the public site (site/build.py copies this file). Built from the approved
    board ButtonLib (mockup page "common"), the same shapes, colours and states as the apps.
 
-   Every text button is one line: a symbol, the words, a flat fill, no border, tile or gradient.
-   40 px tall with radius 10; 44 px where the pointer is a finger. Long words wrap, never cut.
+   Every text button is clear glass with light on its rim; its symbol stands on a tile at the
+   leading edge, the only colour in it. A view's one main action is solid instead.
+   44 px tall with a 28 px tile, small 34 px with 22 px. Long words wrap, never cut.
 
    Types (class):
      .b-pri              Primary, the one main action of a view: solid teal
-     .b-sec              Secondary: quiet grey
-     .b-pri.sm/.b-sec.sm Compact (34 px): in tables and sheets
-     .b-act              Command, softly tinted in its tone. data-hold="<ms>" makes it
-                         hold-to-confirm (buttons.js), with a small "Hold" after the words;
+     .b-sec              Secondary: glass, a grey tile when it has a symbol
+     .b-pri.sm/.b-sec.sm Compact: in tables and sheets
+     .b-act              Command: glass with a tile in its tone. data-hold="<ms>" makes it
+                         hold-to-confirm (buttons.js); a second line inside it says how it
+                         stands: "Hold", "Keep holding", what it waits for;
                          data-tone = teal (start/resume), amber (pause), red (irreversible),
                          violet (live); .auth adds the passkey step after the hold.
      .b-note             The line under a command: what it does (aria-describedby names it)
@@ -20,14 +22,23 @@
    States: default, hover (pointer only), pressed (:active), holding (.on), done (.fin),
    disabled (:disabled / aria-disabled), loading (aria-busy, app.js and buttons.js). */
 
-.b-pri,.b-sec,.b-act{--bh:40px;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--bh);padding:6px 16px;border:0;border-radius:10px;font:600 14px/1.2 var(--text);cursor:pointer;white-space:normal;text-align:center;text-decoration:none}
+.b-pri,.b-sec,.b-act{--bh:44px;--bt:28px;--sol:#6B7280;--glyph:#fff;--glass:color-mix(in srgb,#fff 8.5%,var(--card));--shade:0%;--drop:0 8px 20px -8px rgba(0,0,0,.55);--rim:linear-gradient(115deg,rgba(255,255,255,.62),rgba(255,255,255,.16) 22%,rgba(255,255,255,.07) 55%,rgba(255,255,255,.14) 80%,rgba(255,255,255,.42));position:relative;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--bh);padding:5px 16px;border:0;border-radius:calc(var(--bh)*.3);font:600 15px/1.25 var(--text);cursor:pointer;white-space:normal;text-align:center;text-decoration:none;box-shadow:var(--drop)}
+@media (prefers-color-scheme:light){.b-pri,.b-sec,.b-act{--glass:#fff;--drop:0 1px 2px rgba(20,30,80,.10),0 8px 20px -8px rgba(20,30,80,.24);--rim:linear-gradient(180deg,rgba(20,30,80,.05),rgba(20,30,80,.16))}}
+/* The light on the rim: a 1 px ring of the gradient. */
+:is(.b-pri,.b-sec,.b-act)::after{content:"";position:absolute;inset:0;padding:1px;border-radius:inherit;background:var(--rim);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);pointer-events:none}
 .b-pri{background:var(--prim);color:var(--onprim)}
-.b-sec{background:color-mix(in srgb,var(--tx) 9%,transparent);color:var(--tx)}
-.b-pri>svg,.b-sec>svg,.b-act svg{width:16px;height:16px;flex:none}
+.b-sec,.b-act{background:color-mix(in srgb,var(--tx) var(--shade),var(--glass));color:var(--tx)}
+.b-pri>svg{width:16px;height:16px;flex:none}
 .b-pri .kg{display:grid;place-items:center;flex:none;width:auto;height:auto;padding:0;border-radius:0;background:none;color:inherit}
 .b-pri .kg svg{width:16px;height:16px}
-.b-pri.sm,.b-sec.sm{--bh:34px;padding:4px 12px;border-radius:9px;font-size:13px}
+.b-pri.sm,.b-sec.sm{--bh:34px;--bt:22px;padding:4px 12px;font-size:13px}
 .b-pri.full,.b-sec.full{width:100%}
+
+/* The tile: as far from the edge on the left as above and below. */
+.b-sec>svg:first-child,.b-act>:is(.ic,.ok){box-sizing:border-box;flex:none;width:var(--bt);height:var(--bt);border-radius:calc(var(--bt)*.29);background:linear-gradient(180deg,color-mix(in srgb,var(--sol) 84%,#fff),var(--sol));box-shadow:inset 0 .5px 0 rgba(255,255,255,.45);color:var(--glyph)}
+.b-sec>svg:first-child{padding:calc(var(--bt)*.2)}
+.b-sec:has(>svg:first-child),.b-act{justify-content:flex-start;gap:11px;padding-left:calc((var(--bh) - var(--bt))/2);text-align:left}
+.b-sec.sm:has(>svg:first-child){gap:7px}
 
 .b-ico{display:inline-grid;place-items:center;flex:none;width:40px;height:40px;padding:0;border:0;border-radius:99px;background:color-mix(in srgb,var(--tx) 9%,transparent);color:var(--tx2);cursor:pointer}
 .b-ico>svg{width:20px;height:20px}
@@ -36,25 +47,33 @@
 .b-lnk{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;border:0;border-radius:99px;background:color-mix(in srgb,var(--blue) 12%,transparent);color:var(--blue2);font:600 14px/1 var(--text);cursor:pointer;white-space:nowrap;text-decoration:none}
 .b-lnk::after{content:"›";font-size:1.15em;line-height:1}
 
-/* Command. Its words darken towards the text colour while the tint under them is deeper. */
-.b-act{--c:var(--teal);--fg:var(--teal2);--p:0;position:relative;overflow:hidden;width:100%;background:color-mix(in srgb,var(--c) 14%,transparent);color:var(--fg);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.b-act[data-tone=amber]{--c:var(--amber);--fg:var(--amber2)}
-.b-act[data-tone=red]{--c:var(--red);--fg:var(--red2)}
-.b-act[data-tone=violet]{--c:var(--violet);--fg:var(--violet2)}
+/* Command. Its second line stands inside it, so its height is the same in every state. */
+.b-act{--sol:#12A594;--p:0;overflow:hidden;width:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.b-act[data-tone=amber]{--sol:#F0A31A;--glyph:#231500}
+.b-act[data-tone=red]{--sol:#D9363E}
+.b-act[data-tone=violet]{--sol:#6D45E0}
+@media (prefers-color-scheme:light){.b-act[data-tone=amber]{--sol:#E08C00}}
 .b-act[data-hold]{touch-action:none}
 .b-act>span{position:relative}
-.b-act .ic,.b-act svg{display:block}
+.b-act>:is(.ic,.ok){display:grid;place-items:center}
+.b-act>:is(.ic,.ok)>svg{display:block;width:calc(var(--bt)*.6);height:calc(var(--bt)*.6)}
+.b-act>.ok{--sol:#128A58;--glyph:#fff}
 .b-act .tt{overflow-wrap:anywhere}
-.b-act .hl{flex:none;font-weight:500;font-size:12px}
-.b-act .wash{position:absolute;inset:0;transform:scaleX(var(--p));transform-origin:0 50%;background:color-mix(in srgb,var(--c) 20%,transparent);pointer-events:none}
-.b-act>.ok,.b-act .tt .ok,.b-act .tt .ld,.b-act.fin>.ic,.b-act.fin .tt .t0,.b-act.fin .hl,.b-act[aria-busy=true]>.ic,.b-act[aria-busy=true] .tt .t0,.b-act[aria-busy=true] .hl{display:none}
-.b-act.fin>.ok{display:block}
-.b-act.fin .tt .ok,.b-act[aria-busy=true] .tt .ld{display:inline}
-.b-act.on{transform:scale(.98)}
-.b-act.on,.b-act:active:not(:disabled){color:color-mix(in srgb,var(--fg) 60%,var(--tx))}
+.b-act .hl,.b-act .kh,.b-act .ld{display:block;font-weight:500;font-size:12px;line-height:1.25;color:var(--mut)}
+.b-act>.wash{position:absolute;inset:0;transform:scaleX(var(--p));transform-origin:0 50%;background:color-mix(in srgb,var(--sol) 40%,transparent);pointer-events:none}
+.b-act>.ok,.b-act .tt .ok,.b-act .ld,.b-act .kh,.b-act.fin>.ic,.b-act.fin :is(.t0,.hl),.b-act[aria-busy=true] .hl,.b-act[aria-busy=true]>.ic>svg,.b-act.on .hl{display:none}
+.b-act.fin>.ok{display:grid}
+.b-act.fin .tt .ok{display:inline}
+.b-act[aria-busy=true] .ld,.b-act.on .kh{display:block}
+.b-act.on .kh{color:var(--tx)}
+.b-act.on{--shade:10%;transform:scale(.98)}
+/* The spinner stands on the tile, in the symbol's place. */
+.b-act[aria-busy=true]::before{display:none}
+.b-act[aria-busy=true]>.ic::before{content:"";width:16px;height:16px;border-radius:99px;border:2px solid color-mix(in srgb,currentColor 30%,transparent);border-top-color:currentColor;animation:spin .8s linear infinite}
+.b-sec:has(>svg:first-child)[aria-busy=true]::before{margin:calc((var(--bt) - 19px)/2)}
 .b-note{display:block;margin-top:7px;color:var(--mut);font-size:13px;line-height:1.35;text-align:center}
 
-@media (pointer:coarse){.b-pri,.b-sec,.b-act{--bh:44px}.b-pri.sm,.b-sec.sm{--bh:40px}}
+@media (pointer:coarse){.b-pri.sm,.b-sec.sm{--bh:40px;--bt:26px}}
 
 /* Icon · hold: a ring around the button fills while held */
 .b-ico[data-hold]{position:relative;overflow:visible;touch-action:none;-webkit-user-select:none;user-select:none}
@@ -63,26 +82,27 @@
 .b-ico .ring .fg{stroke:var(--pink);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:calc(100 - var(--p,0) * 100)}
 .b-ico.on>svg:not(.ring){transform:scale(.92)}
 
-/* Disabled */
-.b-pri:disabled,.b-sec:disabled,.b-ico:disabled,.b-lnk:disabled,.b-act:disabled,[aria-disabled=true]:is(.b-pri,.b-sec,.b-ico,.b-lnk,.b-act):not([aria-busy=true]){opacity:.38;cursor:default}
+/* Off: glass keeps its words readable, its tile is grey; a solid fill fades. */
+.b-pri:disabled,.b-ico:disabled,.b-lnk:disabled,[aria-disabled=true]:is(.b-pri,.b-ico,.b-lnk):not([aria-busy=true]){opacity:.38;cursor:default}
+:is(.b-sec,.b-act):disabled,[aria-disabled=true]:is(.b-sec,.b-act):not([aria-busy=true]){--sol:color-mix(in srgb,var(--mut) 55%,var(--card));--glyph:var(--card);--drop:none;color:var(--mut);cursor:default}
+:is(.b-sec,.b-act):disabled::after{opacity:.35}
 
 /* Hover only for a pointer that hovers: on a phone a tap would leave it stuck on. */
 @media (hover:hover) and (pointer:fine){
   .b-pri:hover:not(:disabled){color:var(--onprim);background:color-mix(in srgb,var(--prim) 88%,white)}
-  .b-sec:hover:not(:disabled){background:color-mix(in srgb,var(--tx) 14%,transparent);color:var(--tx)}
+  :is(.b-sec,.b-act):hover:not(:disabled,.on){--shade:5%;color:var(--tx)}
   .b-ico:hover:not(:disabled){background:color-mix(in srgb,var(--tx) 15%,transparent)}
   .b-ico.fill:hover:not(:disabled){background:color-mix(in srgb,var(--prim) 88%,white)}
   .b-lnk:hover{color:var(--blue2);background:color-mix(in srgb,var(--blue) 24%,transparent)}
-  .b-act:hover:not(:disabled){background:color-mix(in srgb,var(--c) 21%,transparent);color:color-mix(in srgb,var(--fg) 60%,var(--tx))}
 }
 
 /* Pressed: the control answers at once (160 ms strong ease-out); colours fade in 150 ms. */
 .b-pri,.b-sec,.b-ico,.b-lnk,.b-act{transition:color .15s ease,background-color .15s ease,border-color .15s ease,transform .16s cubic-bezier(.23,1,.32,1)}
 .b-pri:active:not(:disabled),.b-sec:active:not(:disabled),.b-lnk:active{transform:scale(.97)}
 .b-pri:active:not(:disabled){background:color-mix(in srgb,var(--prim) 80%,black)}
-.b-sec:active:not(:disabled){background:color-mix(in srgb,var(--tx) 20%,transparent)}
+:is(.b-sec,.b-act):active:not(:disabled){--shade:10%}
 .b-ico:active:not(:disabled):not([data-hold]){transform:scale(.9)}
-.b-act:not([data-hold]):active:not(:disabled){transform:scale(.98);background:color-mix(in srgb,var(--c) 28%,transparent)}
+.b-act:not([data-hold]):active:not(:disabled){transform:scale(.97)}
 
 /* The short confirmation a screen reader or switch user gets instead of a hold (buttons.js) */
 .b-confirm{max-width:min(420px,calc(100vw - 32px));padding:18px;border:1px solid var(--line2);border-radius:18px;background:var(--card);color:var(--tx);box-shadow:var(--shadow)}
@@ -94,5 +114,6 @@
 
 /* Reduce Motion: the fill still shows, without the scale effect. */
 @media (prefers-reduced-motion:reduce){
+  .b-act[aria-busy=true]>.ic::before{animation-duration:2.4s}
   .b-pri:active,.b-sec:active,.b-lnk:active,.b-ico:active,.b-act:active,.b-act.on,.b-ico.on>svg{transform:none}
 }
