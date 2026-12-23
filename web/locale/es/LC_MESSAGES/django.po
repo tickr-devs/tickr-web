@@ -1708,3 +1708,6 @@ msgstr "Una configuración más laxa requiere su llave de acceso en su Mac o iPh
 msgctxt "setting"
 msgid "Off"
 msgstr "Desactivado"
+
+msgid "{usd} or {pct} of account"
+msgstr "{usd} o el {pct} de la cuenta"

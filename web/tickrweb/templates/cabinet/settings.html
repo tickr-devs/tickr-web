@@ -7,6 +7,7 @@
 <p class="lede">{% translate "The protection your bot has in force. Tightening applies at once; loosening needs your passkey in the apps and starts with the next session." %}</p>
 {% if bot_api %}
 <script src="{% static 'web/live.js' %}" defer></script>
+<script src="{% static 'web/limits.js' %}" defer></script>
 <script src="{% static 'web/settings.js' %}" defer></script>
 <div data-bot-api="{{ bot_api }}">
 <section class="card" data-signin hidden>
@@ -30,7 +31,7 @@
 <span data-k="risk.max_working_entries">{% translate "Entries working" %}</span><span data-k="risk.max_working_entries-note">{% translate "At most this many buy orders waiting at once." %}</span>
 <span data-k="risk.stop_out_streak_limit">{% translate "Stops in a row" %}</span><span data-k="risk.stop_out_streak_limit-note">{% translate "After this many trades in a row closed at a loss by their stop, no new entries today." %}</span>
 <span data-k="cooldown">{% translate "Pause after a loss" %}</span><span data-k="cooldown-note">{% translate "No new entry in a stock for this long after a trade in it closed at a loss." %}</span>
-<span data-k="off">{% translate "Off" context "setting" %}</span><span data-k="minutes">{% translate "{n} min" %}</span><span data-k="tightened">{% translate "Tightened at {time} ET" %}</span>
+<span data-k="off">{% translate "Off" context "setting" %}</span><span data-k="minutes">{% translate "{n} min" %}</span><span data-k="tightened">{% translate "Tightened at {time} ET" %}</span><span data-k="or-share">{% translate "{usd} or {pct} of account" %}</span>
 <span data-k="err-cancel">{% translate "Sign-in was cancelled. Try again." %}</span><span data-k="err-refused">{% translate "This passkey cannot open your bot." %}</span><span data-k="err-down">{% translate "Sign-in is not available right now. Try again later." %}</span>
 </template>
 </div>
