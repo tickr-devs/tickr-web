@@ -1,5 +1,7 @@
 """Pages of the web app that are not allauth's: the cabinet and its admin sections."""
 
+import base64
+import binascii
 import logging
 from functools import wraps
 
@@ -84,6 +86,31 @@ def protection(request):
     live = bool(settings.BOT_API_ORIGIN) and is_admin(request.user)
     bot_api = settings.BOT_API_ORIGIN if live else ""
     return render(request, "cabinet/settings.html", {"bot_api": bot_api})
+
+
+def _worker_key():
+    """The pinned worker key (base64 SPKI DER, one line), or "" when the release has none or it is
+    not base64: the page then offers no form rather than seal to something unreadable."""
+    try:
+        text = settings.BROKER_WORKER_KEY_FILE.read_text(encoding="ascii").strip()
+        base64.b64decode(text, validate=True)
+    except (OSError, UnicodeDecodeError, binascii.Error, ValueError):
+        return ""
+    return text if text and "\n" not in text else ""
+
+
+@login_required
+@require_GET
+def broker(request):
+    """Broker: the bot's broker keys per environment (GET /broker on the page's live socket). An
+    admin's browser adds, replaces and removes a key there (broker.js): it seals the key to the
+    pinned worker key, confirms each step with a fresh passkey and sends it once as POST
+    /broker/key. Neither this server nor the page's later reads ever hold the key."""
+    live = bool(settings.BOT_API_ORIGIN) and is_admin(request.user)
+    return render(request, "cabinet/broker.html", {
+        "bot_api": settings.BOT_API_ORIGIN if live else "",
+        "worker_key": _worker_key() if live else "",
+    })
 
 
 @login_required

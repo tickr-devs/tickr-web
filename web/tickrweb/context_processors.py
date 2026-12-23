@@ -9,6 +9,7 @@ _MEMBER = [
     ("/app", "overview"),
     ("/app/bot", "bot"),
     ("/app/settings", "settings"),
+    ("/app/broker", "broker"),
     ("/app/apps", "apps"),
     ("/account/2fa/", "security"),
     ("/account/sessions/", "devices"),

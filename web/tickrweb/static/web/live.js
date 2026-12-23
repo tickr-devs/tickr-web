@@ -87,7 +87,7 @@
       let watchdog = null;
       const ended = (code) => {
         clearTimeout(watchdog);
-        for (const resolve of waiting.values()) resolve(NO_ANSWER);
+        for (const resolve of waiting.values()) resolve(null);
         waiting.clear();
         if (socket !== ws) return;
         socket = null;
@@ -126,7 +126,7 @@
         if (frame.type === 'hello') silence = Number(frame.silent_seconds) * SEC_MS;
         heard();
         if (frame.type === 'reply' && waiting.has(frame.id)) {
-          waiting.get(frame.id)(Number(frame.status));
+          waiting.get(frame.id)(frame);
           waiting.delete(frame.id);
           return;
         }
@@ -196,16 +196,36 @@
     open();
 
     // An owner's action (a hold already done): one request on the open socket, never retried.
-    // The socket's own close shows the sign-in when the session has ended.
-    const send = (method, path, body = null) => new Promise((resolve) => {
-      if (!socket || socket.readyState !== WebSocket.OPEN) { resolve(NO_ANSWER); return; }
+    // The socket's own close shows the sign-in when the session has ended. ask() resolves to the
+    // reply ({status, body}; status 0 and body null when none came), send() to its status alone.
+    const ask = (method, path, body = null) => new Promise((resolve) => {
+      if (!socket || socket.readyState !== WebSocket.OPEN) { resolve({ status: NO_ANSWER, body: null }); return; }
       sent += 1;
       const id = `s${sent}`;
-      waitingOn.get(socket).set(id, resolve);
+      waitingOn.get(socket).set(id, (frame) => resolve(frame
+        ? { status: Number(frame.status), body: frame.body === undefined ? null : frame.body }
+        : { status: NO_ANSWER, body: null }));
       socket.send(JSON.stringify({ type: 'request', id: `${id}a`, method: 'POST', path: '/web/session/active', key: null, body: null }));
       socket.send(JSON.stringify({ type: 'request', id, method, path, key: null, body }));
     });
-    return { words, send };
+    const send = (method, path, body = null) => ask(method, path, body).then((r) => r.status);
+
+    // A fresh passkey check for one broker-key step at tickr-auth: the challenge carries the
+    // request it covers, and the grant names exactly that. Resolves to {grant, read_grant, ...};
+    // rejects with .cancelled when the owner dismissed the passkey, else with .status.
+    const brokerGrant = async (request) => {
+      let cred;
+      try {
+        const ch = await auth('/passkey/challenge', { purpose: 'broker-key', client: CLIENT, request });
+        cred = await navigator.credentials.get({
+          publicKey: { challenge: bytes(ch.challenge), rpId: ch.rp_id, timeout: ch.timeout_ms, userVerification: ch.user_verification },
+        });
+      } catch (e) {
+        throw Object.assign(new Error('passkey'), e && e.status ? { status: e.status } : { cancelled: true });
+      }
+      return auth('/broker/grant', { credential: json(cred) });
+    };
+    return { words, send, ask, brokerGrant };
   }
 
   window.TickrLive = { start };
