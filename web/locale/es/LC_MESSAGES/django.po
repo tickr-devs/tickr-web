@@ -1304,8 +1304,8 @@ msgstr "Neto tras comisiones, operaciones y si el bot funciona. Esta etiqueta in
 msgid "During the tour it reads Demo:"
 msgstr "Durante la guía dice Demo:"
 
-msgid "an example day, nothing is sent to your bot, and your own data comes back when the tour ends."
-msgstr "un día de ejemplo, no se envía nada a su bot y sus datos vuelven al terminar."
+msgid "an example day with no controls, so no command reaches your bot, and your own data comes back when the tour ends."
+msgstr "un día de ejemplo sin controles, así que ningún comando llega a su bot, y sus datos vuelven al terminar."
 
 msgid "Your bot"
 msgstr "Su bot"

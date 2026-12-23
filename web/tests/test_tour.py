@@ -52,7 +52,7 @@ def test_one_demo_badge_in_the_header_and_nothing_on_the_bar():
     assert "Demo</span>" not in demo
 
 
-def test_the_example_day_has_no_controls_so_the_tour_sends_nothing():
+def test_the_example_day_has_no_controls_so_the_tour_sends_no_command():
     html = _overview()
     demo = html[html.index("data-demo hidden"):html.index("data-tour-steps")]
     assert "<a " not in demo and "<button" not in demo and "<form" not in demo
@@ -115,3 +115,21 @@ def test_the_apps_carry_the_tickr_bot_name(language, mac, phone):
     for name in ("cabinet", "apps"):
         html = client.get(reverse(name), HTTP_ACCEPT_LANGUAGE=language).content.decode()
         assert mac in html and phone in html and "Tickr " not in html, name
+
+
+def test_where_the_page_reads_the_bot_the_tour_is_once_per_account():
+    js = (pathlib.Path(settings.BASE_DIR) / "tickrweb/static/web/tour.js").read_text()
+    # It waits for the account's mark; the browser flag only carries an old "seen" over, once.
+    assert "document.addEventListener('tickr:tour-mark', (e) => {" in js
+    listener = js[js.index("addEventListener('tickr:tour-mark'"):js.index("{ once: true }")]
+    # The flag is read and cleared on the first readable mark, before a set mark returns.
+    assert listener.index("forget();") < listener.index("if (e.detail.seen) return;")
+    assert "const carried = flag() === true;" in listener and "if (carried) markSeen();" in listener
+    # Unreadable storage is not "seen": the account's mark decides.
+    assert "catch (e) { return null; }" in js
+    # On such a page the flag is cleared, never written, and the account's mark is set instead.
+    begin = js.index("if (perAccount) {")
+    per_account = js[begin:js.index("return;", begin)]
+    assert "forget();" in per_account and "setItem" not in per_account
+    assert "localStorage.removeItem(SEEN_KEY)" in js
+    assert "new Event('tickr:tour-seen')" in per_account

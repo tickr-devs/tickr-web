@@ -155,7 +155,23 @@
     lim.hidden = false;
   };
 
+  // The first-run tour's mark is the account's (GET /account/onboarding): tell tour.js whether the
+  // account has seen it, and when tour.js ends a tour, set the mark once on this socket.
+  let marked = null; // the account's mark as last read: true seen, false not yet, null unknown
+  const tellTour = (doc) => {
+    if (!doc || typeof doc !== 'object' || doc.cause || !('tour_seen_at' in doc)) return; // unreadable: tour.js keeps waiting
+    marked = doc.tour_seen_at !== null;
+    document.dispatchEvent(new CustomEvent('tickr:tour-mark', { detail: { seen: marked } }));
+  };
+  document.addEventListener('tickr:tour-seen', () => {
+    if (marked === false) live.send('POST', '/account/onboarding/tour-seen', {});
+  });
+
   const render = (docs, watch) => {
+    if (watch === 'onboarding') {
+      tellTour(docs.onboarding);
+      return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
+    }
     if (watch === 'events') {
       fillJournal(docs.events);
       return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
@@ -190,5 +206,8 @@
   // The pill and badge sit in the card header, outside [data-live], and the Journal, Open positions
   // and Daily loss limit are cards of their own: hide them all when the session ends.
   box.addEventListener('tickr:signin', () => { f('state').hidden = true; f('env').hidden = true; journal.hidden = true; positions.hidden = true; lim.hidden = true; });
-  ({ words } = window.TickrLive.start(box, { watches: ['status', 'account', 'events'], render }));
+  const live = window.TickrLive.start(box, {
+    watches: ['status', 'account', 'events', { watch: 'onboarding', path: '/account/onboarding' }], render,
+  });
+  ({ words } = live);
 })();

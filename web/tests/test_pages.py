@@ -243,7 +243,12 @@ def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
     for page in ("bot.js", "devices.js", "overview.js", "settings.js"):
         own = (static / page).read_text()
         assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
-    assert "watches: ['status', 'account', 'events']" in (static / "overview.js").read_text()
+    overview = (static / "overview.js").read_text()
+    mark = "{ watch: 'onboarding', path: '/account/onboarding' }"
+    assert f"watches: ['status', 'account', 'events', {mark}]" in overview
+    # The tour's only write: the account's mark, once, when the account has none.
+    sent = "if (marked === false) live.send('POST', '/account/onboarding/tour-seen', {})"
+    assert overview.count("live.send(") == 1 and sent in overview
     assert "watches: ['status']" in (static / "settings.js").read_text()
     # The only write: sign-out, after a hold, once.
     devices = (static / "devices.js").read_text()
