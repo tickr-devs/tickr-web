@@ -117,7 +117,7 @@
     positions.querySelector('[data-f="pos-rows"]').replaceChildren(...s.positions.map((p) => {
       const row = el('div', 'dpos');
       const chip = el('span', `badge ${p.stop.state === 'verified' ? 'green' : 'amber'}`,
-        words[p.stop.state] || words['stop-unknown']); // a state from a newer bot reads as unknown
+        words[`stop-${p.stop.state}`] || words['stop-unknown']); // a state from a newer bot reads as unknown
       const line = p.stop.price !== null
         ? fill(words['pos-line'], { qty: p.quantity, entry: price(p.entry_price), stop: price(p.stop.price) })
         : fill(words['pos-line-nostop'], { qty: p.quantity, entry: price(p.entry_price) });
@@ -133,22 +133,25 @@
     positions.querySelector('[data-f="flat"]').hidden = s.positions.length > 0;
     positions.hidden = false;
   };
-  // The day's realized loss against the daily loss limit in force; no ring without a limit.
+  // The day's realized loss against the daily loss limit in force. The arc is hidden when nothing
+  // is used or nothing can be measured (a round cap paints a dot even for an empty dash); "no limit"
+  // is said only when the bot reports no daily loss limit at all.
   const fillLimit = (s) => {
     const loss = limit(s, 'risk.max_daily_loss_usd');
     const ring = lim.querySelector('[data-f="ring"]');
     const text = lim.querySelector('[data-f="ring-text"]');
     const note = lim.querySelector('[data-f="used-note"]');
-    if (!loss) {
-      ring.style.strokeDasharray = `0 ${PERCENT}`;
-      text.textContent = '—';
-      note.textContent = words['no-limit'];
-    } else {
-      const share = Math.min(PERCENT, Math.max(0, Number(s.realized_loss_today_usd) / loss * PERCENT));
-      ring.style.strokeDasharray = `${share} ${PERCENT}`;
-      text.textContent = `${Math.round(Number(s.realized_loss_today_usd) / loss * PERCENT)}%`;
-      note.textContent = fill(words['used-line'], { used: money(s.realized_loss_today_usd), limit: money(loss) });
-    }
+    const raw = s.realized_loss_today_usd;
+    const used = raw === null || raw === undefined ? NaN : Number(raw);
+    const share = Number.isFinite(loss) && loss > 0 && Number.isFinite(used)
+      ? Math.min(PERCENT, Math.max(0, used / loss * PERCENT)) : null;
+    ring.style.strokeDasharray = `${share ?? 0} ${PERCENT}`;
+    ring.style.visibility = share ? '' : 'hidden';
+    text.textContent = share === null ? '—' : `${Math.round(used / loss * PERCENT)}%`;
+    if (loss === null) note.textContent = words['no-limit'];
+    else if (Number.isFinite(loss) && loss > 0) {
+      note.textContent = fill(words['used-line'], { used: Number.isFinite(used) ? money(raw) : '—', limit: money(loss) });
+    } else note.textContent = ''; // a limit is in force but not one this page can read: say nothing of it
     lim.hidden = false;
   };
 
@@ -184,8 +187,8 @@
     return true;
   };
 
-  // The pill and badge sit in the card header, outside [data-live], and the Journal is its own card:
-  // hide them when the session ends.
+  // The pill and badge sit in the card header, outside [data-live], and the Journal, Open positions
+  // and Daily loss limit are cards of their own: hide them all when the session ends.
   box.addEventListener('tickr:signin', () => { f('state').hidden = true; f('env').hidden = true; journal.hidden = true; positions.hidden = true; lim.hidden = true; });
   ({ words } = window.TickrLive.start(box, { watches: ['status', 'account', 'events'], render }));
 })();
