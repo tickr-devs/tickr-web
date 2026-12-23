@@ -5,9 +5,7 @@
 /* Example day */
 .span3{grid-column:1/-1}
 .dhero{display:flex;flex-wrap:wrap;gap:28px;align-items:stretch}
-.dl{flex:1 1 260px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .dr{flex:2 1 380px;min-width:0;display:flex;flex-direction:column;gap:6px}
-.dbig{font-size:52px;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--green2)}
 .dlive{align-self:flex-start}
 .dday{margin-top:auto;display:flex;flex-direction:column;gap:8px}
 .dtrk{position:relative;display:flex;gap:2px;height:12px;border-radius:12px;overflow:hidden}
@@ -23,17 +21,7 @@
 .deq .area{fill:url(#deqg)}
 .deq .ln{fill:none;stroke:var(--green);stroke-width:2.4;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:0}
 .deq .hd{fill:var(--green)}
-.dpos{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
-.dpos .sym{width:56px;font-size:16px;letter-spacing:-.02em}
-.dpos .pnl{margin-left:auto;font-size:16px;font-weight:700}
 .up{color:var(--green2)}.down{color:var(--pink2)}
-.dlim{align-items:center;text-align:center}
-.dlim>.sh{align-self:flex-start}
-.dring{display:block;width:120px;height:120px}
-.dring circle{fill:none;stroke-width:10}
-.dring .tr{stroke:color-mix(in srgb,var(--dim) 22%,transparent)}
-.dring .fg{stroke:var(--teal);stroke-linecap:round;stroke-dasharray:22 100;transform:rotate(-90deg);transform-origin:center}
-.dring text{fill:var(--tx);font:700 22px var(--text)}
 span.cfoot[aria-disabled=true]{cursor:default}
 .grid3>.card{align-self:stretch}
 @media (max-width:860px){.span3{grid-column:auto}.dbig{font-size:44px}.deq{height:96px}}

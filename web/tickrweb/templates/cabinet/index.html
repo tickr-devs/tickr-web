@@ -12,7 +12,7 @@
 {% endif %}
 <div class="grid2">
 {% if bot_api %}
-<section class="card span2" data-bot-api="{{ bot_api }}"><div class="ch">{% translate "Bot" as t %}{% include "app/label.html" with text=t %}<span class="chx"><span class="pill off" data-f="state" hidden><span class="dot"></span><span data-f="state-word"></span></span><span class="badge" data-f="env" hidden></span></span></div>
+<section class="card span2" data-bot-api="{{ bot_api }}"><div class="ch">{% translate "Today" as t %}{% include "app/label.html" with text=t %}<span class="chx"><span class="pill off" data-f="state" hidden><span class="dot"></span><span data-f="state-word"></span></span><span class="badge" data-f="env" hidden></span></span></div>
 <script src="{% static 'web/live.js' %}" defer></script>
 <script src="{% static 'web/overview.js' %}" defer></script>
 <div data-signin hidden>
@@ -20,17 +20,18 @@
 <button class="b-pri" type="button" data-signin-go><span class="kg">{% include "icons/key.svg" %}</span>{% translate "Sign in with a passkey" %}</button>
 <p class="ferr" data-signin-err role="alert" hidden></p>
 </div>
-<div data-live aria-busy="true" hidden><dl class="kv">
-<div><dt>{% translate "Net today" %}</dt><dd class="num" data-f="net">—</dd></div>
-<div><dt>{% translate "Trades" %}</dt><dd class="num" data-f="trades">—</dd></div>
-<div><dt>{% translate "Positions" %}</dt><dd class="num"><span data-f="open">—</span> <span class="dim" data-f="open-of"></span></dd></div>
-<div><dt>{% translate "Loss limit used" %}</dt><dd class="num" data-f="used">—</dd></div>
-</dl></div>
+<div data-live aria-busy="true" hidden><div class="dl">
+<span class="dbig num" data-f="net">—</span>
+<span class="note"><span data-f="net-note"></span></span>
+</div></div>
 <p class="ban error" data-down role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "Your bot does not answer right now. The page tries again in a minute." %}</span></p>
 <template data-words>
 <span data-k="starting">{% translate "Starting" %}</span><span data-k="running">{% translate "Running" %}</span><span data-k="stopping">{% translate "Stopping" %}</span><span data-k="stopped">{% translate "Stopped" %}</span><span data-k="unknown">{% translate "unknown" %}</span>
 <span data-k="env-sandbox">{% translate "Paper trading" %}</span><span data-k="env-production">{% translate "Live trading" %}</span><span data-k="env-demo">{% translate "Demo" %}</span>
 <span data-k="of">{% translate "of" context "positions" %}</span>
+<span data-k="net-line-one">{% translate "Net after fees · 1 trade · {open} open" %}</span><span data-k="net-line">{% translate "Net after fees · {trades} trades · {open} open" %}</span><span data-k="used-line">{% translate "{used} of {limit} used" %}</span><span data-k="no-limit">{% translate "No daily loss limit is in force." %}</span>
+<span data-k="verified">{% translate "Stop at broker" %}</span><span data-k="watched">{% translate "Watched by the bot" %}</span><span data-k="pending">{% translate "Stop being placed" %}</span><span data-k="missing">{% translate "No stop" %}</span><span data-k="stop-unknown">{% translate "Stop unknown" %}</span>
+<span data-k="pos-title">{% translate "Open positions · {open}" %}</span><span data-k="pos-title-of">{% translate "Open positions · {open} of {most}" %}</span><span data-k="pos-line">{% translate "{qty} sh · {entry} → stop {stop}" %}</span><span data-k="pos-line-nostop">{% translate "{qty} sh · {entry}" %}</span>
 <span data-k="j-bot-on">{% translate "BOT ON" %}</span><span data-k="j-bot-off">{% translate "BOT OFF" %}</span><span data-k="j-enter">{% translate "ENTER" %}</span><span data-k="j-bought">{% translate "BOUGHT" %}</span><span data-k="j-sold">{% translate "SOLD" %}</span><span data-k="j-stop-filled">{% translate "STOP FILLED" %}</span><span data-k="j-refused">{% translate "REFUSED" %}</span><span data-k="j-stop-set">{% translate "STOP SET" %}</span><span data-k="j-stop-moved">{% translate "STOP MOVED" %}</span><span data-k="j-exit">{% translate "EXIT" %}</span><span data-k="j-closed">{% translate "CLOSED" %}</span><span data-k="j-fence">{% translate "FENCE" %}</span><span data-k="j-cleared">{% translate "CLEARED" %}</span><span data-k="j-done">{% translate "DONE" %}</span>
 <span data-k="j-stop-at">{% translate "stop {price}" %}</span><span data-k="j-to">{% translate "to {price}" %}</span><span data-k="j-started">{% translate "Started" %}</span><span data-k="j-stopped">{% translate "Stopped" %}</span><span data-k="j-command">{% translate "Command" %}</span><span data-k="j-blocked">{% translate "new entries blocked" %}</span><span data-k="j-unblocked">{% translate "a block on entries lifted" %}</span>
 <span data-k="j-empty">{% translate "Nothing in today’s journal yet." %}</span><span data-k="j-unknown">{% translate "Today’s events are not shown here yet. The apps show them." %}</span><span data-k="j-unreadable">{% translate "The bot’s journal cannot be read right now." %}</span>
@@ -38,6 +39,15 @@
 <span data-k="err-cancel">{% translate "Sign-in was cancelled. Try again." %}</span><span data-k="err-refused">{% translate "This passkey cannot open your bot." %}</span><span data-k="err-down">{% translate "Sign-in is not available right now. Try again later." %}</span>
 </template>
 {% url 'bot' as href %}{% translate "Bot" as label %}{% include "app/foot.html" with href=href label=label count=None %}
+</section>
+<section class="card" data-positions hidden><div class="sh"><span class="tick"></span><h2 class="lbl" data-f="pos-title"></h2></div>
+<div data-f="pos-rows"></div>
+<p class="dim" data-f="flat" hidden>{% translate "No open positions." %}</p>
+{% url 'bot' as href %}{% translate "Bot" as label %}{% include "app/foot.html" with href=href label=label count=None %}
+</section>
+<section class="card dlim" data-limit hidden>{% translate "Daily loss limit" as t %}{% include "app/label.html" with text=t %}
+<svg class="dring" viewBox="0 0 120 120" aria-hidden="true" focusable="false"><circle class="tr" cx="60" cy="60" r="50"/><circle class="fg" cx="60" cy="60" r="50" pathLength="100" data-f="ring"/><text x="60" y="67" text-anchor="middle" data-f="ring-text">—</text></svg>
+<span class="note" data-f="used-note"></span>
 </section>
 <section class="card span2" data-journal hidden><div class="ch">{% translate "Journal" as t %}{% include "app/label.html" with text=t %}<span class="pill on"><span class="dot"></span>{% translate "Live" %}</span></div>
 <ol class="djr num" data-f="journal" aria-live="polite"></ol>

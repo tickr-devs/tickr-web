@@ -1,10 +1,10 @@
-// tickr.bot Overview, the bot's card (views.cabinet sets data-bot-api only for an admin when the site
-// knows the bot's API origin). Sign-in and the socket are the shared live.js; this file watches
-// /status and fills the card: state, environment, net today, trades, open positions of the most
-// allowed, and how much of the daily loss limit is used. The Bot page shows the rest. It also
-// watches /events (the day's readable journal) and fills the Journal card with the newest lines,
-// worded as the apps' journal; an event of a kind this page does not know is left out, never shown
-// as its code. Words come from the card's <template data-words>.
+// tickr.bot Overview, live (views.cabinet sets data-bot-api only for an admin when the site knows the
+// bot's API origin; board Site2Overview). Sign-in and the socket are the shared live.js. This file
+// watches /status for the Today card (state, environment, net after fees, trades, open positions),
+// the Open positions card (with the broker's unrealized result from /account) and the daily loss
+// ring, and /events for the Journal card: the newest lines, worded as the apps' journal; an event of
+// a kind this page does not know is left out, never shown as its code. Words come from the card's
+// <template data-words>.
 (function () {
   const box = document.querySelector('[data-bot-api]');
   if (!box || !window.TickrLive) return;
@@ -13,6 +13,8 @@
   const LINES = 6; // journal lines shown, newest first (board Site2Overview)
   const SEP = ' · '; // between the parts of a journal line (as the apps)
   const journal = document.querySelector('[data-journal]');
+  const positions = document.querySelector('[data-positions]');
+  const lim = document.querySelector('[data-limit]');
   const base = (document.documentElement.lang || 'en').split('-')[0];
   const locale = `${base}-US`; // US formats in both languages, as the apps
   const f = (name) => box.querySelector(`[data-f="${name}"]`);
@@ -97,10 +99,67 @@
     journal.hidden = false;
   };
 
+  const fill = (text, values) => text.replace(/\{(\w+)\}/g, (m, k) => (k in values ? String(values[k]) : m));
+  const el = (tag, cls, text) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  };
+  // Open positions: symbol, its stop's state, size and prices, and the broker's unrealized result
+  // (GET /account) when the broker reported the symbol; — otherwise.
+  const fillPositions = (s, account) => {
+    const most = limit(s, 'risk.max_open_positions');
+    positions.querySelector('[data-f="pos-title"]').textContent = most !== null
+      ? fill(words['pos-title-of'], { open: s.positions.length, most })
+      : fill(words['pos-title'], { open: s.positions.length });
+    const held = account ? new Map(account.positions.map((p) => [p.symbol, p])) : new Map();
+    positions.querySelector('[data-f="pos-rows"]').replaceChildren(...s.positions.map((p) => {
+      const row = el('div', 'dpos');
+      const chip = el('span', `badge ${p.stop.state === 'verified' ? 'green' : 'amber'}`,
+        words[p.stop.state] || words['stop-unknown']); // a state from a newer bot reads as unknown
+      const line = p.stop.price !== null
+        ? fill(words['pos-line'], { qty: p.quantity, entry: price(p.entry_price), stop: price(p.stop.price) })
+        : fill(words['pos-line-nostop'], { qty: p.quantity, entry: price(p.entry_price) });
+      const b = held.get(p.symbol);
+      const pnl = el('span', 'pnl num', b ? money(b.unrealized_pl_usd) : '—');
+      if (b) {
+        pnl.classList.toggle('neg', Number(b.unrealized_pl_usd) < 0);
+        pnl.classList.toggle('pos', Number(b.unrealized_pl_usd) > 0);
+      }
+      row.append(el('b', 'sym', p.symbol), chip, el('span', 'num dim', line), pnl);
+      return row;
+    }));
+    positions.querySelector('[data-f="flat"]').hidden = s.positions.length > 0;
+    positions.hidden = false;
+  };
+  // The day's realized loss against the daily loss limit in force; no ring without a limit.
+  const fillLimit = (s) => {
+    const loss = limit(s, 'risk.max_daily_loss_usd');
+    const ring = lim.querySelector('[data-f="ring"]');
+    const text = lim.querySelector('[data-f="ring-text"]');
+    const note = lim.querySelector('[data-f="used-note"]');
+    if (!loss) {
+      ring.style.strokeDasharray = `0 ${PERCENT}`;
+      text.textContent = '—';
+      note.textContent = words['no-limit'];
+    } else {
+      const share = Math.min(PERCENT, Math.max(0, Number(s.realized_loss_today_usd) / loss * PERCENT));
+      ring.style.strokeDasharray = `${share} ${PERCENT}`;
+      text.textContent = `${Math.round(Number(s.realized_loss_today_usd) / loss * PERCENT)}%`;
+      note.textContent = fill(words['used-line'], { used: money(s.realized_loss_today_usd), limit: money(loss) });
+    }
+    lim.hidden = false;
+  };
+
   const render = (docs, watch) => {
     if (watch === 'events') {
       fillJournal(docs.events);
       return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
+    }
+    if (watch === 'account') {
+      if (docs.status && docs.status.status) fillPositions(docs.status.status, docs.account ? docs.account.account : null);
+      return docs.status && docs.status.status ? true : null;
     }
     if (!docs.status || !docs.status.status) return false; // no readable status: the bot does not answer
     const s = docs.status.status;
@@ -114,22 +173,19 @@
     env.textContent = words[`env-${s.environment}`] || s.environment;
     env.className = `badge ${s.environment === 'production' ? 'amber' : 'blue'}`;
     env.hidden = false;
-    const net = s.result_today_net_usd ?? s.result_today_gross_usd;
+    const net = s.result_today_net_usd; // null when the fees are not known: shown as —, never the gross
     const netEl = f('net');
     netEl.textContent = money(net);
-    netEl.classList.toggle('neg', Number(net) < 0);
-    netEl.classList.toggle('pos', Number(net) > 0);
-    f('trades').textContent = String(s.trades_today.length);
-    f('open').textContent = String(s.positions.length);
-    const most = limit(s, 'risk.max_open_positions');
-    f('open-of').textContent = most !== null ? `${words.of} ${most}` : '';
-    const loss = limit(s, 'risk.max_daily_loss_usd');
-    f('used').textContent = loss ? `${Math.round(Number(s.realized_loss_today_usd) / loss * PERCENT)}%` : '—';
+    netEl.classList.toggle('neg', net !== null && Number(net) < 0);
+    netEl.classList.toggle('flat', net === null || Number(net) === 0);
+    f('net-note').textContent = fill(words[s.trades_today.length === 1 ? 'net-line-one' : 'net-line'], { trades: s.trades_today.length, open: s.positions.length });
+    fillPositions(s, docs.account ? docs.account.account : null);
+    fillLimit(s);
     return true;
   };
 
   // The pill and badge sit in the card header, outside [data-live], and the Journal is its own card:
   // hide them when the session ends.
-  box.addEventListener('tickr:signin', () => { f('state').hidden = true; f('env').hidden = true; journal.hidden = true; });
-  ({ words } = window.TickrLive.start(box, { watches: ['status', 'events'], render }));
+  box.addEventListener('tickr:signin', () => { f('state').hidden = true; f('env').hidden = true; journal.hidden = true; positions.hidden = true; lim.hidden = true; });
+  ({ words } = window.TickrLive.start(box, { watches: ['status', 'account', 'events'], render }));
 })();
