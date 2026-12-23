@@ -1559,3 +1559,51 @@ msgstr "se quitó un bloqueo de entradas"
 #: tickrweb/templates/cabinet/index.html
 msgid "Today’s events are not shown here yet. The apps show them."
 msgstr "Los eventos de hoy todavía no se muestran aquí. Las apps los muestran."
+
+#: tickrweb/templates/cabinet/index.html
+msgid "Net after fees · {trades} trades · {open} open"
+msgstr "Neto tras comisiones · {trades} operaciones · abiertas: {open}"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "{used} of {limit} used"
+msgstr "{used} de {limit} usados"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "No daily loss limit is in force."
+msgstr "No hay límite de pérdida diaria en vigor."
+
+#: tickrweb/templates/cabinet/index.html
+msgid "Watched by the bot"
+msgstr "Vigilado por el bot"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "Stop being placed"
+msgstr "Stop colocándose"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "No stop"
+msgstr "Sin stop"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "Stop unknown"
+msgstr "Stop desconocido"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "Open positions · {open}"
+msgstr "Posiciones abiertas · {open}"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "Open positions · {open} of {most}"
+msgstr "Posiciones abiertas · {open} de {most}"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "{qty} sh · {entry} → stop {stop}"
+msgstr "{qty} acc. · {entry} → stop {stop}"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "{qty} sh · {entry}"
+msgstr "{qty} acc. · {entry}"
+
+#: tickrweb/templates/cabinet/index.html
+msgid "Net after fees · 1 trade · {open} open"
+msgstr "Neto tras comisiones · 1 operación · abiertas: {open}"

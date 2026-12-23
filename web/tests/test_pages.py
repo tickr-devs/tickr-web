@@ -242,7 +242,7 @@ def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
     for page in ("bot.js", "devices.js", "overview.js"):
         own = (static / page).read_text()
         assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
-    assert "watches: ['status', 'events']" in own
+    assert "watches: ['status', 'account', 'events']" in own
     # The only write: sign-out, after a hold, once.
     devices = (static / "devices.js").read_text()
     assert devices.count("live.send('DELETE'") == 1 and devices.count("b-held") == 2
@@ -281,6 +281,7 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
         assert 'data-bot-api="https://api.tickr.bot"' in html
         assert html.index("web/live.js") < html.index("web/overview.js")
         assert "data-journal hidden" in html  # shown by overview.js once the day's events came
+        assert "data-positions hidden" in html and "data-limit hidden" in html
         call_command("invite", "member@example.com")
         member = Client()
         member.force_login(get_user_model().objects.get(email="member@example.com"))
