@@ -133,11 +133,13 @@
     positions.querySelector('[data-f="flat"]').hidden = s.positions.length > 0;
     positions.hidden = false;
   };
-  // The day's realized loss against the daily loss limit in force. The arc is hidden when nothing
+  // The day's realized loss against the daily loss limit in force (limits.js: the account's amount
+  // when the limit follows the account, unknown until it is read). The arc is hidden when nothing
   // is used or nothing can be measured (a round cap paints a dot even for an empty dash); "no limit"
   // is said only when the bot reports no daily loss limit at all.
-  const fillLimit = (s) => {
-    const loss = limit(s, 'risk.max_daily_loss_usd');
+  const fillLimit = (s, answer) => {
+    const daily = window.TickrLimits.inForce(s, answer, 'risk.max_daily_loss_usd');
+    const loss = daily.setting === null ? null : (daily.inForce ?? NaN);
     const ring = lim.querySelector('[data-f="ring"]');
     const text = lim.querySelector('[data-f="ring-text"]');
     const note = lim.querySelector('[data-f="used-note"]');
@@ -155,13 +157,32 @@
     lim.hidden = false;
   };
 
+  // The first-run tour's mark is the account's (GET /account/onboarding): tell tour.js whether the
+  // account has seen it, and when tour.js ends a tour, set the mark once on this socket.
+  let marked = null; // the account's mark as last read: true seen, false not yet, null unknown
+  const tellTour = (doc) => {
+    if (!doc || typeof doc !== 'object' || doc.cause || !('tour_seen_at' in doc)) return; // unreadable: tour.js keeps waiting
+    marked = doc.tour_seen_at !== null;
+    document.dispatchEvent(new CustomEvent('tickr:tour-mark', { detail: { seen: marked } }));
+  };
+  document.addEventListener('tickr:tour-seen', () => {
+    if (marked === false) live.send('POST', '/account/onboarding/tour-seen', {});
+  });
+
   const render = (docs, watch) => {
+    if (watch === 'onboarding') {
+      tellTour(docs.onboarding);
+      return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
+    }
     if (watch === 'events') {
       fillJournal(docs.events);
       return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
     }
     if (watch === 'account') {
-      if (docs.status && docs.status.status) fillPositions(docs.status.status, docs.account ? docs.account.account : null);
+      if (docs.status && docs.status.status) {
+        fillPositions(docs.status.status, docs.account ? docs.account.account : null);
+        fillLimit(docs.status.status, docs.account || null);
+      }
       return docs.status && docs.status.status ? true : null;
     }
     if (!docs.status || !docs.status.status) return false; // no readable status: the bot does not answer
@@ -183,12 +204,15 @@
     netEl.classList.toggle('flat', net === null || Number(net) === 0);
     f('net-note').textContent = fill(words[s.trades_today.length === 1 ? 'net-line-one' : 'net-line'], { trades: s.trades_today.length, open: s.positions.length });
     fillPositions(s, docs.account ? docs.account.account : null);
-    fillLimit(s);
+    fillLimit(s, docs.account || null);
     return true;
   };
 
   // The pill and badge sit in the card header, outside [data-live], and the Journal, Open positions
   // and Daily loss limit are cards of their own: hide them all when the session ends.
   box.addEventListener('tickr:signin', () => { f('state').hidden = true; f('env').hidden = true; journal.hidden = true; positions.hidden = true; lim.hidden = true; });
-  ({ words } = window.TickrLive.start(box, { watches: ['status', 'account', 'events'], render }));
+  const live = window.TickrLive.start(box, {
+    watches: ['status', 'account', 'events', { watch: 'onboarding', path: '/account/onboarding' }], render,
+  });
+  ({ words } = live);
 })();

@@ -38,6 +38,7 @@ SIGNED_IN = [
     "/app",
     "/app/bot",
     "/app/settings",
+    "/app/broker",
     "/app/apps",
     "/account/2fa/",
     "/account/sessions/",
@@ -243,8 +244,13 @@ def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
     for page in ("bot.js", "devices.js", "overview.js", "settings.js"):
         own = (static / page).read_text()
         assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
-    assert "watches: ['status', 'account', 'events']" in (static / "overview.js").read_text()
-    assert "watches: ['status']" in (static / "settings.js").read_text()
+    overview = (static / "overview.js").read_text()
+    mark = "{ watch: 'onboarding', path: '/account/onboarding' }"
+    assert f"watches: ['status', 'account', 'events', {mark}]" in overview
+    # The tour's only write: the account's mark, once, when the account has none.
+    sent = "if (marked === false) live.send('POST', '/account/onboarding/tour-seen', {})"
+    assert overview.count("live.send(") == 1 and sent in overview
+    assert "watches: ['status', 'account']" in (static / "settings.js").read_text()
     # The only write: sign-out, after a hold, once.
     devices = (static / "devices.js").read_text()
     assert devices.count("live.send('DELETE'") == 1 and devices.count("b-held") == 2
@@ -328,3 +334,29 @@ def test_the_policy_is_built_from_parts_and_the_api_origin_must_be_one_https_ori
            "https://a.b *", "https://a.b#x", "https://a.b?x", "https://A.b", "https://'a.b'"]
     assert all(_re.fullmatch(site_settings._ORIGIN, o) for o in ok)
     assert not any(_re.fullmatch(site_settings._ORIGIN, o) for o in bad)
+
+
+def test_the_daily_loss_limit_in_force_is_one_rule_for_every_page():
+    static = BASE / "tickrweb" / "static" / "web"
+    limits = (static / "limits.js").read_text()
+    # The three dollar limits that may follow the account, by their percent setting and amount.
+    for key, pct, field in (
+        ("risk.max_daily_loss_usd", "risk.max_daily_loss_percent", "max_daily_loss_usd"),
+        ("risk.position_notional_cap_usd", "risk.position_notional_cap_percent",
+         "position_notional_cap_usd"),
+        ("risk.planned_loss_usd", "risk.planned_loss_percent", "planned_loss_usd"),
+    ):
+        assert f"'{key}': ['{pct}', '{field}']" in limits
+    # Following the account, the amount is the account's or unknown, never the dollar setting.
+    assert "pctSetting: null, pct: null, inForce: usd };" in limits
+    assert "return { setting: s, usd, follows, pctSetting: p, pct, inForce: now };" in limits
+    assert "&& !answer.cause" in limits.split("const accountOf = ")[1].split(";")[0]
+    for page, script in (("index", "overview.js"), ("bot", "bot.js"), ("settings", "settings.js")):
+        html = (BASE / "tickrweb" / "templates" / "cabinet" / f"{page}.html").read_text()
+        assert html.index("'web/limits.js'") < html.index(f"'web/{script}'")
+        js = (static / script).read_text()
+        assert "window.TickrLimits.inForce(" in js and "'risk.max_daily_loss_usd'" in js
+        # Each page hands over the /account answer as it came: only limits.js decides unreadable.
+        assert "limits_in_force" not in js.split("(function")[1]
+    # Settings: while the amount is unknown a dash, never the dollar setting as the limit.
+    assert "value: now === null ? '—' : now" in (static / "settings.js").read_text()

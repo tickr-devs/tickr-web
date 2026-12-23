@@ -1,11 +1,16 @@
 """Pages of the web app that are not allauth's: the cabinet and its admin sections."""
 
+import base64
+import binascii
 import logging
 from functools import wraps
 
 from allauth.account.models import EmailAddress
 from allauth.mfa.models import Authenticator
 from allauth.usersessions.models import UserSession
+from cryptography.exceptions import UnsupportedAlgorithm
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import get_user_model
@@ -84,6 +89,58 @@ def protection(request):
     live = bool(settings.BOT_API_ORIGIN) and is_admin(request.user)
     bot_api = settings.BOT_API_ORIGIN if live else ""
     return render(request, "cabinet/settings.html", {"bot_api": bot_api})
+
+
+# The worker seals with RSA-OAEP SHA-256 and takes keys of at least this many bits
+# (docs/broker-keys.md in tickr-bot).
+WORKER_KEY_MIN_BITS = 3072
+
+
+class WorkerKeyBroken(Exception):
+    """The pinned worker key file is there but holds no usable key; its one cause is the text."""
+
+
+def _worker_key():
+    """The pinned worker key (base64 SPKI DER of an RSA key, one line), or "" when the release has
+    no file: the page then offers no form. A file that is there but unreadable or not such a key
+    raises WorkerKeyBroken: the page says so instead of acting as if the key were off."""
+    try:
+        text = settings.BROKER_WORKER_KEY_FILE.read_text(encoding="ascii").strip()
+    except FileNotFoundError:
+        return ""
+    except (OSError, UnicodeDecodeError) as e:
+        raise WorkerKeyBroken(f"unreadable: {type(e).__name__}") from e
+    if not text or "\n" in text:
+        raise WorkerKeyBroken("not one line")
+    try:
+        key = serialization.load_der_public_key(base64.b64decode(text, validate=True))
+    except (binascii.Error, ValueError, UnsupportedAlgorithm) as e:
+        raise WorkerKeyBroken("not base64 of an SPKI DER public key") from e
+    if not isinstance(key, rsa.RSAPublicKey) or key.key_size < WORKER_KEY_MIN_BITS:
+        raise WorkerKeyBroken(f"not an RSA key of at least {WORKER_KEY_MIN_BITS} bits")
+    return text
+
+
+@login_required
+@require_GET
+def broker(request):
+    """Broker: the bot's broker keys per environment (GET /broker on the page's live socket). An
+    admin's browser adds, replaces and removes a key there (broker.js): it seals the key to the
+    pinned worker key, confirms each step with a fresh passkey and sends it once as POST
+    /broker/key. Neither this server nor the page's later reads ever hold the key."""
+    live = bool(settings.BOT_API_ORIGIN) and is_admin(request.user)
+    worker_key, broken = "", False
+    if live:
+        try:
+            worker_key = _worker_key()
+        except WorkerKeyBroken as e:
+            log.error("broker worker key file refused: %s", e)  # the cause only, never the content
+            broken = True
+    return render(request, "cabinet/broker.html", {
+        "bot_api": settings.BOT_API_ORIGIN if live else "",
+        "worker_key": worker_key,
+        "worker_key_broken": broken,
+    })
 
 
 @login_required
