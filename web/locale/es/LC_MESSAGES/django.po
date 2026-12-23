@@ -1911,8 +1911,8 @@ msgstr "{usd} o el {pct} de la cuenta"
 msgid "Not known to this page"
 msgstr "Desconocido para esta página"
 
-msgid "Your bot answered in a way this page does not know."
-msgstr "Su bot respondió de una forma que esta página no conoce."
+msgid "Your bot refused this step for a cause this page does not know."
+msgstr "Su bot rechazó este paso por una causa que esta página no conoce."
 
 msgid "Your bot reports a state of this check that this page does not know. The page keeps reading what it says."
 msgstr "Su bot informa un estado de esta comprobación que esta página no conoce. La página sigue leyendo lo que dice."

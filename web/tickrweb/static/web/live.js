@@ -226,11 +226,15 @@
       } catch (x) {
         throw failed(x);
       }
+      let publicKey;
+      try {
+        publicKey = { challenge: bytes(ch.challenge), rpId: ch.rp_id, timeout: ch.timeout_ms, userVerification: ch.user_verification };
+      } catch (x) {
+        throw failed(null); // a challenge answer this page cannot use: no readable answer
+      }
       let cred;
       try {
-        cred = await navigator.credentials.get({
-          publicKey: { challenge: bytes(ch.challenge), rpId: ch.rp_id, timeout: ch.timeout_ms, userVerification: ch.user_verification },
-        });
+        cred = await navigator.credentials.get({ publicKey });
       } catch (x) {
         throw Object.assign(new Error('passkey'), { cancelled: true });
       }

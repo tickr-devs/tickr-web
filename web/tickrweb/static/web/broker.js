@@ -116,10 +116,10 @@
     });
     fill(card);
   };
-  // A refusal or a cause names a code the page has words for; any other code is still a refusal
-  // ("other"), and only that is said of it.
+  // A refusal or a cause names a code the page has words for; any other code (or none) says only
+  // that the bot refused for a cause this page does not know, nothing about what changed.
   const refusedBy = (r) => (r && typeof r === 'object' && typeof r.code === 'string' && words[`err-${r.code}`]
-    ? `err-${r.code}` : 'err-other');
+    ? `err-${r.code}` : 'err-unknown');
   const answered = (r) => r.status === OK && r.body && typeof r.body === 'object';
 
   const showAttempt = (card, att) => {

@@ -8,6 +8,7 @@ from functools import wraps
 from allauth.account.models import EmailAddress
 from allauth.mfa.models import Authenticator
 from allauth.usersessions.models import UserSession
+from cryptography.exceptions import UnsupportedAlgorithm
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from django.conf import settings
@@ -113,7 +114,7 @@ def _worker_key():
         raise WorkerKeyBroken("not one line")
     try:
         key = serialization.load_der_public_key(base64.b64decode(text, validate=True))
-    except (binascii.Error, ValueError) as e:
+    except (binascii.Error, ValueError, UnsupportedAlgorithm) as e:
         raise WorkerKeyBroken("not base64 of an SPKI DER public key") from e
     if not isinstance(key, rsa.RSAPublicKey) or key.key_size < WORKER_KEY_MIN_BITS:
         raise WorkerKeyBroken(f"not an RSA key of at least {WORKER_KEY_MIN_BITS} bits")

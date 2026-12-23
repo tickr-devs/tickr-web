@@ -68,6 +68,8 @@ def test_without_the_file_adding_a_key_is_off(tmp_path):
     "", "not base64!", "YWJj\nZGVm", base64.b64encode(b"spki der bytes").decode(),
     _spki(rsa.generate_private_key(public_exponent=65537, key_size=2048)),
     _spki(ec.generate_private_key(ec.SECP256R1())),
+    # A well-formed SPKI whose algorithm (OID 1.2.3.4) the library does not know.
+    base64.b64encode(bytes.fromhex("300b300506032a030403020001")).decode(),
 ])
 def test_a_pinned_key_file_that_holds_no_usable_key_is_said_and_logged(tmp_path, content, caplog):
     path = tmp_path / "worker.txt"
@@ -151,4 +153,8 @@ def test_what_the_page_has_no_word_for_claims_nothing(worker_key):
         assert f'data-k="{key}"' in words
     assert "words['state-unknown']" in _body("fill")
     assert "say(card, 'att-unknown', 'msg'); return true;" in _body("showAttempt")
-    assert "words[key] || words['err-unknown']" in _body("say")
+    # A refusal or an attempt's cause whose code has no words says only that the bot refused.
+    assert "? `err-${r.code}` : 'err-unknown');" in JS
+    assert "refused this step for a cause this page does not know" in words
+    assert "say(card, refusedBy(att.cause));" in _body("showAttempt")
+    assert "say(card, refusedBy(r.body.refused));" in _body("settle")
