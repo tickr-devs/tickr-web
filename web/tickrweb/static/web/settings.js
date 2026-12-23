@@ -74,8 +74,8 @@
   // A dollar limit that follows the account (limits.js): the amount in force, or — while it is
   // unknown, and "$5,000 or 5% of account" under it whenever both settings read.
   const FOLLOWING = new Set(['risk.max_daily_loss_usd', 'risk.position_notional_cap_usd', 'risk.planned_loss_usd']);
-  const followed = (s, account, key, value) => {
-    const l = window.TickrLimits.inForce(s, account, key);
+  const followed = (s, answer, key, value) => {
+    const l = window.TickrLimits.inForce(s, answer, key);
     if (!l.follows) return { value, rule: null, adopted: null };
     const now = l.inForce === null ? null : shown('usd', l.inForce);
     const rule = l.pct === null ? null
@@ -83,14 +83,14 @@
     return { value: now === null ? '—' : now, rule, adopted: readable(l.pctSetting.adopted_at) };
   };
 
-  const render = (s, account) => {
+  const render = (s, answer) => {
     const live = new Map((s.protection_in_force || []).map((p) => [p.key, p]));
     const rows = [];
     for (const [key, kind] of ROWS) {
       const p = live.get(key);
       const value = p ? shown(kind, p.value) : null;
       if (value === null) continue;
-      const both = FOLLOWING.has(key) ? followed(s, account, key, value) : { value, rule: null, adopted: null };
+      const both = FOLLOWING.has(key) ? followed(s, answer, key, value) : { value, rule: null, adopted: null };
       // The later tightening of the two settings, when either was tightened in this run.
       const times = [p.adopted_at, both.adopted].map(readable).filter((x) => x);
       const adopted = times.sort((a, b) => new Date(a) - new Date(b)).pop() || null;
@@ -112,12 +112,13 @@
   };
 
   // The bot wrote no status, or not a readable one: the bot does not answer.
-  // /account only adds the amounts in force: unreadable, the rows fall back to the dollar settings.
+  // /account only adds the amounts in force: unreadable, a limit that follows the account shows a
+  // dash; the other rows do not depend on it.
   ({ words } = window.TickrLive.start(box, {
     watches: ['status', 'account'],
     render: (docs, watch) => {
       const s = docs.status && docs.status.status;
-      const account = docs.account && !docs.account.cause ? docs.account.account : null;
+      const account = docs.account || null; // the /account answer as it came; limits.js reads it
       if (watch === 'account') {
         if (s) render(s, account);
         return s ? true : null;

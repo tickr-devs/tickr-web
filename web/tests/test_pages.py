@@ -349,10 +349,13 @@ def test_the_daily_loss_limit_in_force_is_one_rule_for_every_page():
     # Following the account, the amount is the account's or unknown, never the dollar setting.
     assert "pctSetting: null, pct: null, inForce: usd };" in limits
     assert "return { setting: s, usd, follows, pctSetting: p, pct, inForce: now };" in limits
+    assert "&& !answer.cause" in limits.split("const accountOf = ")[1].split(";")[0]
     for page, script in (("index", "overview.js"), ("bot", "bot.js"), ("settings", "settings.js")):
         html = (BASE / "tickrweb" / "templates" / "cabinet" / f"{page}.html").read_text()
         assert html.index("'web/limits.js'") < html.index(f"'web/{script}'")
         js = (static / script).read_text()
         assert "window.TickrLimits.inForce(" in js and "'risk.max_daily_loss_usd'" in js
+        # Each page hands over the /account answer as it came: only limits.js decides unreadable.
+        assert "limits_in_force" not in js.split("(function")[1]
     # Settings: while the amount is unknown a dash, never the dollar setting as the limit.
     assert "value: now === null ? '—' : now" in (static / "settings.js").read_text()

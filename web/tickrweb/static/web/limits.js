@@ -18,12 +18,16 @@
     const n = ok ? Number(raw) : NaN;
     return Number.isFinite(n) && n >= 0 ? n : null;
   };
-  // key: a dollar setting. Answers { setting, usd, follows, pctSetting, pct, inForce }:
+  // The account object of a GET /account answer (account-response-v1), or null when there is no
+  // answer, it carries a cause, or it has no account: the one place that decides "unreadable".
+  const accountOf = (answer) => (answer && typeof answer === 'object' && !answer.cause
+    && answer.account && typeof answer.account === 'object' ? answer.account : null);
+  // key: a dollar setting; answer: the page's latest GET /account answer, as it came. Answers { setting, usd, follows, pctSetting, pct, inForce }:
   // - setting/usd: the dollar setting and its amount (null when not reported or unreadable);
   // - follows: its percent setting is present and not read as 0 (an unreadable one counts as on);
   // - pct: the percent when readable, else null;
   // - inForce: the amount in force: usd when it does not follow, else the account's amount or null.
-  const inForce = (status, account, key) => {
+  const inForce = (status, answer, key) => {
     const s = setting(status, key);
     const usd = s ? amount(s.value) : null;
     const [pctKey, field] = FOLLOWS[key] || [];
@@ -31,8 +35,9 @@
     const pct = p ? amount(p.value) : null;
     const follows = p !== null && pct !== OFF;
     if (!follows) return { setting: s, usd, follows, pctSetting: null, pct: null, inForce: usd };
-    const limits = account && typeof account === 'object' && account.limits_in_force
-      && typeof account.limits_in_force === 'object' ? account.limits_in_force : null;
+    const account = accountOf(answer);
+    const limits = account && account.limits_in_force && typeof account.limits_in_force === 'object'
+      ? account.limits_in_force : null;
     const now = limits && Object.hasOwn(limits, field) ? amount(limits[field]) : null;
     return { setting: s, usd, follows, pctSetting: p, pct, inForce: now };
   };

@@ -137,8 +137,8 @@
   // when the limit follows the account, unknown until it is read). The arc is hidden when nothing
   // is used or nothing can be measured (a round cap paints a dot even for an empty dash); "no limit"
   // is said only when the bot reports no daily loss limit at all.
-  const fillLimit = (s, account) => {
-    const daily = window.TickrLimits.inForce(s, account, 'risk.max_daily_loss_usd');
+  const fillLimit = (s, answer) => {
+    const daily = window.TickrLimits.inForce(s, answer, 'risk.max_daily_loss_usd');
     const loss = daily.setting === null ? null : (daily.inForce ?? NaN);
     const ring = lim.querySelector('[data-f="ring"]');
     const text = lim.querySelector('[data-f="ring-text"]');
@@ -181,7 +181,7 @@
     if (watch === 'account') {
       if (docs.status && docs.status.status) {
         fillPositions(docs.status.status, docs.account ? docs.account.account : null);
-        fillLimit(docs.status.status, docs.account ? docs.account.account : null);
+        fillLimit(docs.status.status, docs.account || null);
       }
       return docs.status && docs.status.status ? true : null;
     }
@@ -204,7 +204,7 @@
     netEl.classList.toggle('flat', net === null || Number(net) === 0);
     f('net-note').textContent = fill(words[s.trades_today.length === 1 ? 'net-line-one' : 'net-line'], { trades: s.trades_today.length, open: s.positions.length });
     fillPositions(s, docs.account ? docs.account.account : null);
-    fillLimit(s, docs.account ? docs.account.account : null);
+    fillLimit(s, docs.account || null);
     return true;
   };
 
