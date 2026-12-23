@@ -1904,3 +1904,6 @@ msgstr "Su clave del bróker se gestionará aquí cuando su bot informe a tickr.
 msgctxt "live trading"
 msgid "On"
 msgstr "Activado"
+
+msgid "{usd} or {pct} of account"
+msgstr "{usd} o el {pct} de la cuenta"
