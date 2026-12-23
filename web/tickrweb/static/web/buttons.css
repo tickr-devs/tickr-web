@@ -85,24 +85,24 @@
 /* Off: glass keeps its words readable, its tile is grey; a solid fill fades. */
 .b-pri:disabled,.b-ico:disabled,.b-lnk:disabled,[aria-disabled=true]:is(.b-pri,.b-ico,.b-lnk):not([aria-busy=true]){opacity:.38;cursor:default}
 :is(.b-sec,.b-act):disabled,[aria-disabled=true]:is(.b-sec,.b-act):not([aria-busy=true]){--sol:color-mix(in srgb,var(--mut) 55%,var(--card));--glyph:var(--card);--drop:none;color:var(--mut);cursor:default}
-:is(.b-sec,.b-act):disabled::after{opacity:.35}
+:is(.b-sec,.b-act):is(:disabled,[aria-disabled=true]:not([aria-busy=true]))::after{opacity:.35}
 
 /* Hover only for a pointer that hovers: on a phone a tap would leave it stuck on. */
 @media (hover:hover) and (pointer:fine){
-  .b-pri:hover:not(:disabled){color:var(--onprim);background:color-mix(in srgb,var(--prim) 88%,white)}
-  :is(.b-sec,.b-act):hover:not(:disabled,.on){--shade:5%;color:var(--tx)}
-  .b-ico:hover:not(:disabled){background:color-mix(in srgb,var(--tx) 15%,transparent)}
-  .b-ico.fill:hover:not(:disabled){background:color-mix(in srgb,var(--prim) 88%,white)}
-  .b-lnk:hover{color:var(--blue2);background:color-mix(in srgb,var(--blue) 24%,transparent)}
+  .b-pri:hover:not(:disabled,[aria-disabled=true]){color:var(--onprim);background:color-mix(in srgb,var(--prim) 88%,white)}
+  :is(.b-sec,.b-act):hover:not(:disabled,[aria-disabled=true],.on){--shade:5%;color:var(--tx)}
+  .b-ico:hover:not(:disabled,[aria-disabled=true]){background:color-mix(in srgb,var(--tx) 15%,transparent)}
+  .b-ico.fill:hover:not(:disabled,[aria-disabled=true]){background:color-mix(in srgb,var(--prim) 88%,white)}
+  .b-lnk:hover:not(:disabled,[aria-disabled=true]){color:var(--blue2);background:color-mix(in srgb,var(--blue) 24%,transparent)}
 }
 
 /* Pressed: the control answers at once (160 ms strong ease-out); colours fade in 150 ms. */
 .b-pri,.b-sec,.b-ico,.b-lnk,.b-act{transition:color .15s ease,background-color .15s ease,border-color .15s ease,transform .16s cubic-bezier(.23,1,.32,1)}
-.b-pri:active:not(:disabled),.b-sec:active:not(:disabled),.b-lnk:active{transform:scale(.97)}
-.b-pri:active:not(:disabled){background:color-mix(in srgb,var(--prim) 80%,black)}
-:is(.b-sec,.b-act):active:not(:disabled){--shade:10%}
-.b-ico:active:not(:disabled):not([data-hold]){transform:scale(.9)}
-.b-act:not([data-hold]):active:not(:disabled){transform:scale(.97)}
+.b-pri:active:not(:disabled,[aria-disabled=true]),.b-sec:active:not(:disabled,[aria-disabled=true]),.b-lnk:active:not(:disabled,[aria-disabled=true]){transform:scale(.97)}
+.b-pri:active:not(:disabled,[aria-disabled=true]){background:color-mix(in srgb,var(--prim) 80%,black)}
+:is(.b-sec,.b-act):active:not(:disabled,[aria-disabled=true]){--shade:10%}
+.b-ico:active:not(:disabled,[aria-disabled=true]):not([data-hold]){transform:scale(.9)}
+.b-act:not([data-hold]):active:not(:disabled,[aria-disabled=true]){transform:scale(.97)}
 
 /* The short confirmation a screen reader or switch user gets instead of a hold (buttons.js) */
 .b-confirm{max-width:min(420px,calc(100vw - 32px));padding:18px;border:1px solid var(--line2);border-radius:18px;background:var(--card);color:var(--tx);box-shadow:var(--shadow)}
