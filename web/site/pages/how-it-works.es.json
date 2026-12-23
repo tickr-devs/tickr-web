@@ -20,7 +20,7 @@
  "s5": "Orden",
  "s5p": "La orden se anota primero y luego se envía una sola vez. Si la respuesta no es clara, el bot pregunta al bróker en lugar de volver a enviar.",
  "s6": "Stop",
- "s6p": "En la sesión regular se coloca un stop en su bróker y se confirma. Antes de las 9:30 y después de las 16:00 su bróker no acepta stops, así que el bot vigila el stop por sí mismo y opera un tamaño menor. Solo cuando el stop está en su lugar el bot da la posición por abierta. Sin stop, no hay posición.",
+ "s6p": "En la sesión regular se coloca un stop en su bróker y se confirma. Antes de las 9:30 y después de las 16:00 su bróker no acepta stops, así que el bot vigila el stop por sí mismo. Solo cuando el stop está en su lugar el bot da la posición por abierta. Sin stop, no hay posición.",
  "s7": "Conciliación",
  "s7p": "Todo el día, el bot compara sus registros con los de su bróker. Si no coinciden, se detienen las nuevas entradas hasta que coincidan, y usted recibe un aviso.",
  "k2": "Usted y el bot",

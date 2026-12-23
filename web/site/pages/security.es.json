@@ -43,7 +43,7 @@
  "n1h": "Mover dinero.",
  "n1p": "Coloca y cancela órdenes de acciones. Depósitos, retiros y transferencias no son algo que pueda pedirle a su bróker.",
  "n2h": "Mantener una posición sin stop.",
- "n2p": "En la sesión regular el stop está en su bróker: si el bot, nuestros servidores o su teléfono se quedan en silencio, sigue ahí. Antes de las 9:30 y después de las 16:00 su bróker no acepta stops, así que el stop es del propio bot y esas operaciones son más pequeñas.",
+ "n2p": "En la sesión regular el stop está en su bróker: si el bot, nuestros servidores o su teléfono se quedan en silencio, sigue ahí. Antes de las 9:30 y después de las 16:00 su bróker no acepta stops, así que el stop es del propio bot: si el bot se queda en silencio ahí, nada limita la pérdida.",
  "n3h": "Enviar una orden dos veces.",
  "n3p": "Cada orden se anota antes de salir. Una respuesta poco clara significa preguntar al bróker, no volver a enviar.",
  "n4h": "Seguir operando con registros distintos.",
