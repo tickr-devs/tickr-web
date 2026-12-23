@@ -72,7 +72,8 @@ def test_leaving_the_list_is_held_with_its_consequence_under_it(client):
 def test_a_commands_state_stands_inside_its_button():
     """Hold, Keep holding and the wait are lines of the words, so the button keeps its height."""
     for path in ("app/action.html", "allauth/elements/button.html"):
-        words = (TEMPLATES / path).read_text().split('<span class="tt">', 1)[1].split("</button>")[0]
+        inside = (TEMPLATES / path).read_text().split('<span class="tt">', 1)[1]
+        words = inside.split("</button>")[0]
         assert all(f'<span class="{part}"' in words for part in ("t0", "hl", "kh", "ld")), path
 
 
