@@ -12,7 +12,7 @@
 // - A refused watch or a frame that is not JSON is a failure. A page's render(docs, watch) answers
 //   true once it showed the answer, false when the bot's answer is not readable (the page then says
 //   the bot does not answer), anything else while it still waits for another watch.
-// - send(method, path) sends an owner's action (DELETE /devices) on the same socket, after
+// - send(method, path, body) sends an owner's action (DELETE /devices, the tour's mark) on the same socket, after
 //   POST /web/session/active, since the owner did something; it resolves to the reply's status,
 //   or 0 when there is no socket or it ends before the reply.
 // Words come from the page's <template data-words>; this file holds none.
@@ -109,7 +109,9 @@
       heard();
       ws.addEventListener('close', (e) => ended(e.code));
       ws.addEventListener('open', () => {
-        const watches = options.watches.map((name) => ({ watch: name, path: `/${name}`, have: null }));
+        // A watch is a name read at /<name>, or { watch, path } for a path a name cannot spell.
+        const watches = options.watches.map((w) => (typeof w === 'string'
+          ? { watch: w, path: `/${w}`, have: null } : { watch: w.watch, path: w.path, have: null }));
         ws.send(JSON.stringify({ type: 'watch', id: 'w1', watches }));
         if (active) {
           ws.send(JSON.stringify({ type: 'request', id: 'a1', method: 'POST', path: '/web/session/active', key: null, body: null }));
@@ -195,13 +197,13 @@
 
     // An owner's action (a hold already done): one request on the open socket, never retried.
     // The socket's own close shows the sign-in when the session has ended.
-    const send = (method, path) => new Promise((resolve) => {
+    const send = (method, path, body = null) => new Promise((resolve) => {
       if (!socket || socket.readyState !== WebSocket.OPEN) { resolve(NO_ANSWER); return; }
       sent += 1;
       const id = `s${sent}`;
       waitingOn.get(socket).set(id, resolve);
       socket.send(JSON.stringify({ type: 'request', id: `${id}a`, method: 'POST', path: '/web/session/active', key: null, body: null }));
-      socket.send(JSON.stringify({ type: 'request', id, method, path, key: null, body: null }));
+      socket.send(JSON.stringify({ type: 'request', id, method, path, key: null, body }));
     });
     return { words, send };
   }
