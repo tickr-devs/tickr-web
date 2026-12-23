@@ -14,7 +14,11 @@
 //   the bot does not answer), anything else while it still waits for another watch.
 // - send(method, path, body) sends an owner's action (DELETE /devices, the tour's mark) on the same socket, after
 //   POST /web/session/active, since the owner did something; it resolves to the reply's status,
-//   or 0 when there is no socket or it ends before the reply.
+//   or 0 when there is no socket or it ends before the reply. ask() is the same and resolves to
+//   {status, body} (body null without a reply), for a page that reads the answer (the Broker page).
+// - brokerGrant(request) runs the fresh passkey check for one broker-key step at tickr-auth
+//   (POST /passkey/challenge with purpose broker-key, then POST /broker/grant) and resolves to the
+//   grant; nothing of it is kept.
 // Words come from the page's <template data-words>; this file holds none.
 (function () {
   const CLIENT = 'tickr-web'; // tickr-auth [grant] web_clients: the site's client id
@@ -87,7 +91,7 @@
       let watchdog = null;
       const ended = (code) => {
         clearTimeout(watchdog);
-        for (const resolve of waiting.values()) resolve(NO_ANSWER);
+        for (const resolve of waiting.values()) resolve(null);
         waiting.clear();
         if (socket !== ws) return;
         socket = null;
@@ -126,7 +130,7 @@
         if (frame.type === 'hello') silence = Number(frame.silent_seconds) * SEC_MS;
         heard();
         if (frame.type === 'reply' && waiting.has(frame.id)) {
-          waiting.get(frame.id)(Number(frame.status));
+          waiting.get(frame.id)(frame);
           waiting.delete(frame.id);
           return;
         }
@@ -196,16 +200,52 @@
     open();
 
     // An owner's action (a hold already done): one request on the open socket, never retried.
-    // The socket's own close shows the sign-in when the session has ended.
-    const send = (method, path, body = null) => new Promise((resolve) => {
-      if (!socket || socket.readyState !== WebSocket.OPEN) { resolve(NO_ANSWER); return; }
+    // The socket's own close shows the sign-in when the session has ended. ask() resolves to the
+    // reply ({status, body}; status 0 and body null when none came), send() to its status alone.
+    const ask = (method, path, body = null) => new Promise((resolve) => {
+      if (!socket || socket.readyState !== WebSocket.OPEN) { resolve({ status: NO_ANSWER, body: null }); return; }
       sent += 1;
       const id = `s${sent}`;
-      waitingOn.get(socket).set(id, resolve);
+      waitingOn.get(socket).set(id, (frame) => resolve(frame
+        ? { status: Number(frame.status), body: frame.body === undefined ? null : frame.body }
+        : { status: NO_ANSWER, body: null }));
       socket.send(JSON.stringify({ type: 'request', id: `${id}a`, method: 'POST', path: '/web/session/active', key: null, body: null }));
       socket.send(JSON.stringify({ type: 'request', id, method, path, key: null, body }));
     });
-    return { words, send };
+    const send = (method, path, body = null) => ask(method, path, body).then((r) => r.status);
+
+    // A fresh passkey check for one broker-key step at tickr-auth: the challenge carries the
+    // request it covers, and the grant names exactly that. Resolves to {grant, read_grant, ...};
+    // rejects with .cancelled only when the passkey prompt itself ended without a passkey, and
+    // otherwise with .status (tickr-auth's answer, or 0 when no readable answer came).
+    const brokerGrant = async (request) => {
+      const failed = (x) => Object.assign(new Error('broker-grant'), { status: x && x.status ? x.status : NO_ANSWER });
+      let ch;
+      try {
+        ch = await auth('/passkey/challenge', { purpose: 'broker-key', client: CLIENT, request });
+      } catch (x) {
+        throw failed(x);
+      }
+      let publicKey;
+      try {
+        publicKey = { challenge: bytes(ch.challenge), rpId: ch.rp_id, timeout: ch.timeout_ms, userVerification: ch.user_verification };
+      } catch (x) {
+        throw failed(null); // a challenge answer this page cannot use: no readable answer
+      }
+      let cred;
+      try {
+        cred = await navigator.credentials.get({ publicKey });
+      } catch (x) {
+        throw Object.assign(new Error('passkey'), { cancelled: true });
+      }
+      if (!cred) throw Object.assign(new Error('passkey'), { cancelled: true });
+      try {
+        return await auth('/broker/grant', { credential: json(cred) });
+      } catch (x) {
+        throw failed(x);
+      }
+    };
+    return { words, send, ask, brokerGrant };
   }
 
   window.TickrLive = { start };

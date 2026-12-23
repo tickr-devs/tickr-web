@@ -14,6 +14,7 @@ urlpatterns = [
     path("app", views.cabinet, name="cabinet"),
     path("app/bot", views.bot, name="bot"),
     path("app/settings", views.protection, name="settings"),
+    path("app/broker", views.broker, name="broker"),
     path("app/apps", views.apps, name="apps"),
     path("app/early-access", views.early_access, name="early_access"),
     path("app/people", views.people, name="people"),

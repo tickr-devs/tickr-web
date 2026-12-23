@@ -1709,5 +1709,213 @@ msgctxt "setting"
 msgid "Off"
 msgstr "Desactivado"
 
+msgid "Your own Webull account, connected with its key. Paper and live keys are separate, kept encrypted, and only your bot can read them. This page never shows a key again."
+msgstr "Su propia cuenta de Webull, conectada con su clave. Las claves de simulación y de dinero real van por separado, se guardan cifradas y solo su bot puede leerlas. Esta página nunca vuelve a mostrar una clave."
+
+msgid "Sign in to your bot with a passkey to see its broker keys here."
+msgstr "Inicie sesión en su bot con una llave de acceso para ver aquí sus claves del bróker."
+
+msgid "Your bot reports no broker environments yet."
+msgstr "Su bot aún no informa de ningún entorno del bróker."
+
+msgid "Adding or changing a key on this site is not switched on yet. Your bot keeps the key it has."
+msgstr "Añadir o cambiar una clave en este sitio aún no está activado. Su bot conserva la clave que tiene."
+
+msgid "Key"
+msgstr "Clave"
+
+msgid "Last check"
+msgstr "Última comprobación"
+
+msgid "Change"
+msgstr "Cambio"
+
+msgid "Real money. A separate key from your live account. This site can only prepare it: live trading starts only when you turn it on in the tickr.bot app."
+msgstr "Dinero real. Una clave aparte de su cuenta real. Este sitio solo puede prepararla: el trading real empieza solo cuando lo activa en la app tickr.bot."
+
+msgid "Replace key"
+msgstr "Reemplazar clave"
+
+msgid "New entries stop at once. Open positions stay at Webull with their stops; nothing is sold or cancelled. Removing here does not cancel the key at Webull: use Reset Key on the Webull developer page too."
+msgstr "Las nuevas entradas se detienen de inmediato. Las posiciones abiertas siguen en Webull con sus stops; no se vende ni se cancela nada. Quitarla aquí no anula la clave en Webull: use también Reset Key en la página de desarrolladores de Webull."
+
+msgid "Remove when flat"
+msgstr "Quitar sin posiciones"
+
+msgid "Waits until no position and no order is open, then removes the key. A passkey check follows."
+msgstr "Espera a que no quede ninguna posición ni orden abierta y luego quita la clave. Después se pide la llave de acceso."
+
+msgid "Remove now"
+msgstr "Quitar ahora"
+
+msgid "Removes the key at once. Open positions keep only their stops at Webull. A passkey check follows."
+msgstr "Quita la clave de inmediato. Las posiciones abiertas conservan solo sus stops en Webull. Después se pide la llave de acceso."
+
+msgid "Keep"
+msgstr "Conservar"
+
+msgid "Remove now instead"
+msgstr "Quitar ahora en su lugar"
+
+msgid "Stops waiting for flat and removes the key at once. A passkey check follows."
+msgstr "Deja de esperar a no tener posiciones y quita la clave de inmediato. Después se pide la llave de acceso."
+
+msgid "App Key"
+msgstr "App Key"
+
+msgid "App Secret"
+msgstr "App Secret"
+
+msgid "I understand live trading uses real money and that losses up to my daily limit can happen on any day."
+msgstr "Entiendo que el trading real usa dinero real y que cualquier día puede haber pérdidas hasta mi límite diario."
+
+msgid "Sealed in this browser for your bot's key vault before it is sent. This page cannot read it back."
+msgstr "Se sella en este navegador para la bóveda de claves de su bot antes de enviarse. Esta página no puede volver a leerla."
+
+msgid "Connect and check"
+msgstr "Conectar y comprobar"
+
+msgid "Approve in the Webull app"
+msgstr "Apruebe en la app de Webull"
+
+msgid "Account the bot trades"
+msgstr "Cuenta con la que opera el bot"
+
+msgid "Your key reaches these accounts. The bot uses only the one you pick."
+msgstr "Su clave llega a estas cuentas. El bot usa solo la que usted elija."
+
+msgid "Use this account"
+msgstr "Usar esta cuenta"
+
+msgid "Connect a key"
+msgstr "Conectar una clave"
+
+msgid "A key change is under way"
+msgstr "Hay un cambio de clave en curso"
+
+msgid "Checking"
+msgstr "Comprobando"
+
+msgid "Refused"
+msgstr "Rechazada"
+
+msgid "Not connected"
+msgstr "Sin conectar"
+
+msgid "New key being connected"
+msgstr "Conectando una clave nueva"
+
+msgid "Removal when flat"
+msgstr "Retirada sin posiciones"
+
+msgid "Removal under way"
+msgstr "Retirada en curso"
+
+msgid "waits for no open position"
+msgstr "espera a que no haya posiciones abiertas"
+
+msgid "waits for the bot to restart"
+msgstr "espera a que el bot se reinicie"
+
+msgid "being applied"
+msgstr "aplicándose"
+
+msgid "refused"
+msgstr "rechazado"
+
+msgid "Off until you switch it on in the app"
+msgstr "Desactivado hasta que lo active en la app"
+
+msgid "Not ready"
+msgstr "No está listo"
+
+msgid "Remove the paper key?"
+msgstr "¿Quitar la clave de simulación?"
+
+msgid "Remove the live key?"
+msgstr "¿Quitar la clave real?"
+
+msgid "Webull sent a request to your phone. Approve it before {time} ET; this page updates by itself."
+msgstr "Webull envió una solicitud a su teléfono. Apruébela antes de las {time} ET; esta página se actualiza sola."
+
+msgid "Checking the key with Webull…"
+msgstr "Comprobando la clave con Webull…"
+
+msgid "Key connected. The bot starts using it after its next restart."
+msgstr "Clave conectada. El bot empieza a usarla tras su próximo reinicio."
+
+msgid "Removal requested. New entries have stopped."
+msgstr "Retirada solicitada. Las nuevas entradas se han detenido."
+
+msgid "Enter both the App Key and the App Secret."
+msgstr "Introduzca la App Key y el App Secret."
+
+msgid "Confirm that live trading uses real money."
+msgstr "Confirme que el trading real usa dinero real."
+
+msgid "The passkey check was cancelled. Nothing was sent."
+msgstr "Se canceló la comprobación con la llave de acceso. No se envió nada."
+
+msgid "The passkey check did not go through. Nothing was sent."
+msgstr "La comprobación con la llave de acceso no se completó. No se envió nada."
+
+msgid "No clear answer came. The page shows what your bot says now; nothing is sent again."
+msgstr "No llegó una respuesta clara. La página muestra lo que dice su bot ahora; no se vuelve a enviar nada."
+
+msgid "Your bot could not take this step. Nothing was changed."
+msgstr "Su bot no pudo dar este paso. No se cambió nada."
+
+msgid "Webull refused this key. Check it on the Webull developer page."
+msgstr "Webull rechazó esta clave. Revísela en la página de desarrolladores de Webull."
+
+msgid "This does not look like a Webull key. Check both fields."
+msgstr "Esto no parece una clave de Webull. Revise ambos campos."
+
+msgid "This key reaches no account the bot can trade."
+msgstr "Esta clave no llega a ninguna cuenta con la que el bot pueda operar."
+
+msgid "The request was not approved in the Webull app in time. Try again."
+msgstr "La solicitud no se aprobó a tiempo en la app de Webull. Inténtelo de nuevo."
+
+msgid "No account was picked in time. Try again."
+msgstr "No se eligió ninguna cuenta a tiempo. Inténtelo de nuevo."
+
+msgid "A newer key was entered since. This one was dropped."
+msgstr "Desde entonces se introdujo una clave más reciente. Esta se descartó."
+
+msgid "Webull did not answer in time. Try again later."
+msgstr "Webull no respondió a tiempo. Inténtelo más tarde."
+
+msgid "The key changed since this page read it. Look again and retry."
+msgstr "La clave cambió desde que esta página la leyó. Revise y vuelva a intentarlo."
+
+msgid "Another key change is under way. Wait until it ends."
+msgstr "Hay otro cambio de clave en curso. Espere a que termine."
+
+msgid "Confirm again with your passkey."
+msgstr "Confirme de nuevo con su llave de acceso."
+
+msgid "The check ran out of time. Try again."
+msgstr "La comprobación se quedó sin tiempo. Inténtelo de nuevo."
+
+msgid "Your broker key will be managed here once your bot reports to tickr.bot. Until then it stays on the bot's server."
+msgstr "Su clave del bróker se gestionará aquí cuando su bot informe a tickr.bot. Hasta entonces sigue en el servidor del bot."
+
+msgctxt "live trading"
+msgid "On"
+msgstr "Activado"
+
 msgid "{usd} or {pct} of account"
 msgstr "{usd} o el {pct} de la cuenta"
+
+msgid "Not known to this page"
+msgstr "Desconocido para esta página"
+
+msgid "Your bot refused this step for a cause this page does not know."
+msgstr "Su bot rechazó este paso por una causa que esta página no conoce."
+
+msgid "Your bot reports a state of this check that this page does not know. The page keeps reading what it says."
+msgstr "Su bot informa un estado de esta comprobación que esta página no conoce. La página sigue leyendo lo que dice."
+
+msgid "The site's pinned key for sealing broker keys cannot be read, so adding or changing a key is off. Your bot keeps the key it has."
+msgstr "La clave fija del sitio para sellar las claves del bróker no se puede leer, así que añadir o cambiar una clave está desactivado. Su bot conserva la clave que tiene."

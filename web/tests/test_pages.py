@@ -38,6 +38,7 @@ SIGNED_IN = [
     "/app",
     "/app/bot",
     "/app/settings",
+    "/app/broker",
     "/app/apps",
     "/account/2fa/",
     "/account/sessions/",
