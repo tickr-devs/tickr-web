@@ -121,12 +121,15 @@ def test_where_the_page_reads_the_bot_the_tour_is_once_per_account():
     js = (pathlib.Path(settings.BASE_DIR) / "tickrweb/static/web/tour.js").read_text()
     # It waits for the account's mark; the browser flag only carries an old "seen" over, once.
     assert "document.addEventListener('tickr:tour-mark', (e) => {" in js
-    assert "if (e.detail.seen) return;" in js
-    assert "if (flag() === true) markSeen();" in js
+    listener = js[js.index("addEventListener('tickr:tour-mark'"):js.index("{ once: true }")]
+    # The flag is read and cleared on the first readable mark, before a set mark returns.
+    assert listener.index("forget();") < listener.index("if (e.detail.seen) return;")
+    assert "const carried = flag() === true;" in listener and "if (carried) markSeen();" in listener
     # Unreadable storage is not "seen": the account's mark decides.
     assert "catch (e) { return null; }" in js
     # On such a page the flag is cleared, never written, and the account's mark is set instead.
     begin = js.index("if (perAccount) {")
     per_account = js[begin:js.index("return;", begin)]
-    assert "localStorage.removeItem(SEEN_KEY)" in per_account and "setItem" not in per_account
+    assert "forget();" in per_account and "setItem" not in per_account
+    assert "localStorage.removeItem(SEEN_KEY)" in js
     assert "new Event('tickr:tour-seen')" in per_account

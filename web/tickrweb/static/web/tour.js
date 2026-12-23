@@ -46,10 +46,11 @@
   const perAccount = document.querySelector('[data-bot-api]') !== null;
   // The browser flag: true set, false not set, null when site storage cannot be read.
   const flag = () => { try { return localStorage.getItem(SEEN_KEY) !== null; } catch (e) { return null; } };
+  // The account's mark is the record; the old browser flag must not speak for another account.
+  const forget = () => { try { localStorage.removeItem(SEEN_KEY); } catch (e) { /* blocked: nothing to clear */ } };
   const markSeen = () => {
     if (perAccount) {
-      // The account's mark is the record; the old browser flag must not speak for another account.
-      try { localStorage.removeItem(SEEN_KEY); } catch (e) { /* storage blocked: nothing to clear */ }
+      forget();
       document.dispatchEvent(new Event('tickr:tour-seen'));
       return;
     }
@@ -210,8 +211,10 @@
   } else if (perAccount) {
     // Once per account: wait for the account's mark (the first readable answer decides).
     document.addEventListener('tickr:tour-mark', (e) => {
+      const carried = flag() === true; // seen here before the mark existed
+      forget(); // read once, on the first readable mark, whatever it says
       if (e.detail.seen) return;
-      if (flag() === true) markSeen(); // seen here before the mark existed: record it, do not show again
+      if (carried) markSeen(); // record it, do not show again
       else start(); // not set, or storage unreadable: the account's mark decides
     }, { once: true });
   } else if (flag() === false) { // storage unreadable: do not start a tour that would show every time
