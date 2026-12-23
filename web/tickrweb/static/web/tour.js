@@ -3,8 +3,11 @@
 // in the page header; nothing here sends anything. The bar at the bottom holds the controls: hold ✕ (or Esc) to
 // end, ‹ and › (or ← and →) to move, ✓ Done on the last tip. Ending in any way brings the user's own
 // page back at once with a 3 s toast.
-// It starts by itself once, on the first Overview after sign-in in this browser, and again from the
-// account menu (Overview?tour=1). Without this file the Overview is the user's own and nothing else.
+// It starts by itself once, and again from the account menu (Overview?tour=1). Where the Overview
+// reads the bot (data-bot-api), "once" is per account: overview.js reads the account's mark and
+// sends tickr:tour-mark, and this file sends tickr:tour-seen when a tour ends (a browser that saw
+// the tour before the mark existed sets it without showing the tour again). Elsewhere it is once
+// per browser. Without this file the Overview is the user's own and nothing else.
 (function () {
   const bar = document.querySelector('[data-tour]');
   const demo = document.querySelector('[data-demo]');
@@ -40,7 +43,11 @@
   let target = null;
 
   const seen = () => { try { return localStorage.getItem(SEEN_KEY) !== null; } catch (e) { return true; } };
-  const markSeen = () => { try { localStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* private window: shows again */ } };
+  const markSeen = () => {
+    try { localStorage.setItem(SEEN_KEY, '1'); } catch (e) { /* private window: shows again */ }
+    document.dispatchEvent(new Event('tickr:tour-seen')); // the account's mark, where the page reads the bot
+  };
+  const perAccount = document.querySelector('[data-bot-api]') !== null;
 
   // The free band for the tip and the lit card: below the phone's top bar, above ✕'s hold label
   // (it rises over the bar; a tip never covers it).
@@ -193,6 +200,13 @@
     const rest = params.toString();
     history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
     start();
+  } else if (perAccount) {
+    // Once per account: wait for the account's mark (the first readable answer decides).
+    document.addEventListener('tickr:tour-mark', (e) => {
+      if (e.detail.seen) return;
+      if (seen()) markSeen(); // seen here before the mark existed: record it, do not show again
+      else start();
+    }, { once: true });
   } else if (!seen()) {
     start();
   }
