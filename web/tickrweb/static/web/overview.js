@@ -159,7 +159,7 @@
   // account has seen it, and when tour.js ends a tour, set the mark once on this socket.
   let marked = null; // the account's mark as last read: true seen, false not yet, null unknown
   const tellTour = (doc) => {
-    if (!doc || doc.cause || !('tour_seen_at' in doc)) return; // unreadable: tour.js keeps waiting
+    if (!doc || typeof doc !== 'object' || doc.cause || !('tour_seen_at' in doc)) return; // unreadable: tour.js keeps waiting
     marked = doc.tour_seen_at !== null;
     document.dispatchEvent(new CustomEvent('tickr:tour-mark', { detail: { seen: marked } }));
   };
