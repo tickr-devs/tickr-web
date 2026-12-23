@@ -335,8 +335,9 @@ def test_the_policy_is_built_from_parts_and_the_api_origin_must_be_one_https_ori
     assert not any(_re.fullmatch(site_settings._ORIGIN, o) for o in bad)
 
 
-def test_settings_shows_the_limit_in_force_when_it_follows_the_account():
-    js = (BASE / "tickrweb" / "static" / "web" / "settings.js").read_text()
+def test_the_daily_loss_limit_in_force_is_one_rule_for_every_page():
+    static = BASE / "tickrweb" / "static" / "web"
+    limits = (static / "limits.js").read_text()
     # The three dollar limits that may follow the account, by their percent setting and amount.
     for key, pct, field in (
         ("risk.max_daily_loss_usd", "risk.max_daily_loss_percent", "max_daily_loss_usd"),
@@ -344,7 +345,14 @@ def test_settings_shows_the_limit_in_force_when_it_follows_the_account():
          "position_notional_cap_usd"),
         ("risk.planned_loss_usd", "risk.planned_loss_percent", "planned_loss_usd"),
     ):
-        assert f"'{key}': ['{pct}', '{field}']" in js
-    # Percent off, or the amount unknown (null or an older bot): the dollar setting alone.
-    assert "if (pct === OFF) return { value: setting, rule: null, adopted: null };" in js
-    assert "if (now === null) return { value: setting, rule: null, adopted: null };" in js
+        assert f"'{key}': ['{pct}', '{field}']" in limits
+    # Following the account, the amount is the account's or unknown, never the dollar setting.
+    assert "pctSetting: null, pct: null, inForce: usd };" in limits
+    assert "return { setting: s, usd, follows, pctSetting: p, pct, inForce: now };" in limits
+    for page, script in (("index", "overview.js"), ("bot", "bot.js"), ("settings", "settings.js")):
+        html = (BASE / "tickrweb" / "templates" / "cabinet" / f"{page}.html").read_text()
+        assert html.index("'web/limits.js'") < html.index(f"'web/{script}'")
+        js = (static / script).read_text()
+        assert "window.TickrLimits.inForce(" in js and "'risk.max_daily_loss_usd'" in js
+    # Settings: while the amount is unknown a dash, never the dollar setting as the limit.
+    assert "value: now === null ? '—' : now" in (static / "settings.js").read_text()

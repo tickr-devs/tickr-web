@@ -133,11 +133,13 @@
     positions.querySelector('[data-f="flat"]').hidden = s.positions.length > 0;
     positions.hidden = false;
   };
-  // The day's realized loss against the daily loss limit in force. The arc is hidden when nothing
+  // The day's realized loss against the daily loss limit in force (limits.js: the account's amount
+  // when the limit follows the account, unknown until it is read). The arc is hidden when nothing
   // is used or nothing can be measured (a round cap paints a dot even for an empty dash); "no limit"
   // is said only when the bot reports no daily loss limit at all.
-  const fillLimit = (s) => {
-    const loss = limit(s, 'risk.max_daily_loss_usd');
+  const fillLimit = (s, account) => {
+    const daily = window.TickrLimits.inForce(s, account, 'risk.max_daily_loss_usd');
+    const loss = daily.setting === null ? null : (daily.inForce ?? NaN);
     const ring = lim.querySelector('[data-f="ring"]');
     const text = lim.querySelector('[data-f="ring-text"]');
     const note = lim.querySelector('[data-f="used-note"]');
@@ -177,7 +179,10 @@
       return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
     }
     if (watch === 'account') {
-      if (docs.status && docs.status.status) fillPositions(docs.status.status, docs.account ? docs.account.account : null);
+      if (docs.status && docs.status.status) {
+        fillPositions(docs.status.status, docs.account ? docs.account.account : null);
+        fillLimit(docs.status.status, docs.account ? docs.account.account : null);
+      }
       return docs.status && docs.status.status ? true : null;
     }
     if (!docs.status || !docs.status.status) return false; // no readable status: the bot does not answer
@@ -199,7 +204,7 @@
     netEl.classList.toggle('flat', net === null || Number(net) === 0);
     f('net-note').textContent = fill(words[s.trades_today.length === 1 ? 'net-line-one' : 'net-line'], { trades: s.trades_today.length, open: s.positions.length });
     fillPositions(s, docs.account ? docs.account.account : null);
-    fillLimit(s);
+    fillLimit(s, docs.account ? docs.account.account : null);
     return true;
   };
 

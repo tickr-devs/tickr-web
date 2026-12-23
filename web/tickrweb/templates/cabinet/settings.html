@@ -7,6 +7,7 @@
 <p class="lede">{% translate "The protection your bot has in force. Tightening applies at once; loosening needs your passkey in the apps and starts with the next session." %}</p>
 {% if bot_api %}
 <script src="{% static 'web/live.js' %}" defer></script>
+<script src="{% static 'web/limits.js' %}" defer></script>
 <script src="{% static 'web/settings.js' %}" defer></script>
 <div data-bot-api="{{ bot_api }}">
 <section class="card" data-signin hidden>

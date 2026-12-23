@@ -2,8 +2,8 @@
 // the bot's API origin; board Site2Settings). Sign-in and the socket are the shared live.js. This
 // file watches /status and lists the protection in force (status.protection_in_force), one row per
 // setting this page has words for; the three dollar limits that may also follow the account (a
-// percent above 0) show the amount that counts now (account.limits_in_force from /account) with the
-// dollar setting and the percent under it, or the dollar setting alone while that amount is unknown; a setting it does not know is left out, never shown as its key.
+// percent above 0, limits.js) show the amount that counts now (account.limits_in_force from
+// /account), or a dash while it is unknown, with the dollar setting and the percent under it; a setting it does not know is left out, never shown as its key.
 // Read only: changing a setting stays in the apps. Words come from the page's <template data-words>.
 (function () {
   const box = document.querySelector('[data-bot-api]');
@@ -24,12 +24,6 @@
     ['risk.max_working_entries', 'count'],
     ['risk.stop_out_streak_limit', 'count-or-off'],
   ];
-  // The dollar limits that may follow the account: the percent setting and the amount in force.
-  const SHARE = {
-    'risk.max_daily_loss_usd': ['risk.max_daily_loss_percent', 'max_daily_loss_usd'],
-    'risk.position_notional_cap_usd': ['risk.position_notional_cap_percent', 'position_notional_cap_usd'],
-    'risk.planned_loss_usd': ['risk.planned_loss_percent', 'planned_loss_usd'],
-  };
   let words = {};
 
   // Whole dollars as they are ("$500"), any other amount with cents ("$12.50").
@@ -77,30 +71,26 @@
     return r;
   };
 
-  // A dollar limit that follows the account: the amount in force with "$5,000 or 5% of account"
-  // under it. While the amount is unknown (null, or an older bot without it) the dollar setting alone.
-  const shared = (key, setting, live, limits) => {
-    const [pctKey, field] = SHARE[key] || [];
-    const pctSetting = pctKey ? live.get(pctKey) : null;
-    // A readable percent (as shown() reads amounts); 0, missing or unreadable is "does not follow".
-    const pct = pctSetting && shown('count', pctSetting.value) !== null ? Number(pctSetting.value) : OFF;
-    if (pct === OFF) return { value: setting, rule: null, adopted: null };
-    const now = limits && Object.hasOwn(limits, field) ? shown('usd', limits[field]) : null;
-    if (now === null) return { value: setting, rule: null, adopted: null };
-    const rule = words['or-share'].replace('{usd}', setting).replace('{pct}', `${pct.toLocaleString(locale)}%`);
-    return { value: now, rule, adopted: readable(pctSetting.adopted_at) };
+  // A dollar limit that follows the account (limits.js): the amount in force, or — while it is
+  // unknown, and "$5,000 or 5% of account" under it whenever both settings read.
+  const FOLLOWING = new Set(['risk.max_daily_loss_usd', 'risk.position_notional_cap_usd', 'risk.planned_loss_usd']);
+  const followed = (s, account, key, value) => {
+    const l = window.TickrLimits.inForce(s, account, key);
+    if (!l.follows) return { value, rule: null, adopted: null };
+    const now = l.inForce === null ? null : shown('usd', l.inForce);
+    const rule = l.pct === null ? null
+      : words['or-share'].replace('{usd}', value).replace('{pct}', `${l.pct.toLocaleString(locale)}%`);
+    return { value: now === null ? '—' : now, rule, adopted: readable(l.pctSetting.adopted_at) };
   };
 
   const render = (s, account) => {
     const live = new Map((s.protection_in_force || []).map((p) => [p.key, p]));
-    const raw = account && typeof account === 'object' ? account.limits_in_force : null;
-    const limits = raw && typeof raw === 'object' ? raw : null;
     const rows = [];
     for (const [key, kind] of ROWS) {
       const p = live.get(key);
       const value = p ? shown(kind, p.value) : null;
       if (value === null) continue;
-      const both = shared(key, value, live, limits);
+      const both = FOLLOWING.has(key) ? followed(s, account, key, value) : { value, rule: null, adopted: null };
       // The later tightening of the two settings, when either was tightened in this run.
       const times = [p.adopted_at, both.adopted].map(readable).filter((x) => x);
       const adopted = times.sort((a, b) => new Date(a) - new Date(b)).pop() || null;

@@ -60,7 +60,8 @@
     f('open').textContent = String(s.positions.length);
     const most = limit(s, 'risk.max_open_positions');
     f('open-of').textContent = most !== null ? `${words.of} ${most}` : '';
-    const loss = limit(s, 'risk.max_daily_loss_usd');
+    // The daily loss limit in force (limits.js): the account's amount when it follows the account.
+    const loss = window.TickrLimits.inForce(s, ac ? ac.account : null, 'risk.max_daily_loss_usd').inForce;
     f('used').textContent = loss ? `${Math.round(Number(s.realized_loss_today_usd) / loss * PERCENT)}%` : '—';
     const held = ac ? new Map(ac.account.positions.map((p) => [p.symbol, p])) : new Map();
     const rows = s.positions.map((p) => {
