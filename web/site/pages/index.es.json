@@ -52,7 +52,7 @@
  "rL": "Fijo por diseño",
  "rH": "Cuatro reglas que ningún ajuste puede aflojar.",
  "r1": "Ninguna posición sin stop.",
- "r1p": "En la sesión regular el stop está en su bróker y se confirma antes de que la posición cuente. Antes de las 9:30 y después de las 16:00 su bróker no acepta stops, así que el bot vigila el precio por sí mismo y opera un tamaño menor.",
+ "r1p": "En la sesión regular el stop está en su bróker y se confirma antes de que la posición cuente. Antes de las 9:30 y después de las 16:00 su bróker no acepta stops, así que el bot vigila el precio por sí mismo.",
  "r1t": "SIN ENTRADA",
  "r1j": "WXYZ: stop no confirmado",
  "r2": "Un envío por decisión.",
@@ -113,7 +113,7 @@
  "q2": "¿Puede tickr.bot retirar mi dinero?",
  "a2": "No. Coloca y cancela órdenes de acciones. Depósitos, retiros y transferencias no son algo que pueda pedir a su bróker.",
  "q3": "¿Y si sus servidores dejan de funcionar?",
- "a3": "En la sesión regular cada posición tiene un stop en su bróker, así que sigue protegida. Antes y después, el stop es del propio bot: si el bot se queda en silencio ahí, nada limita la pérdida de esa posición, y por eso esas operaciones son más pequeñas.",
+ "a3": "En la sesión regular cada posición tiene un stop en su bróker, así que sigue protegida. Antes y después, el stop es del propio bot: si el bot se queda en silencio ahí, nada limita la pérdida de esa posición.",
  "q4": "¿Puedo operar a mano en la misma cuenta?",
  "a4": "Sí. El bot pregunta “¿fue usted?” solo cuando algo toca sus propias posiciones o stops.",
  "q5": "¿Es esto asesoría de inversión?",
@@ -122,5 +122,5 @@
  "eaH": "La beta es por invitación.",
  "eaP": "Deje su correo. Le escribimos una vez, cuando su lugar esté listo, y empieza en trading simulado.",
  "lg2": "Regular: stop en su bróker",
- "lg1": "Pre-market y after-hours: el bot vigila el stop, tamaño menor"
+ "lg1": "Pre-market y after-hours: el bot vigila el stop"
 }
