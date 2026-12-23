@@ -249,7 +249,7 @@ def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
     # The tour's only write: the account's mark, once, when the account has none.
     sent = "if (marked === false) live.send('POST', '/account/onboarding/tour-seen', {})"
     assert overview.count("live.send(") == 1 and sent in overview
-    assert "watches: ['status']" in (static / "settings.js").read_text()
+    assert "watches: ['status', 'account']" in (static / "settings.js").read_text()
     # The only write: sign-out, after a hold, once.
     devices = (static / "devices.js").read_text()
     assert devices.count("live.send('DELETE'") == 1 and devices.count("b-held") == 2
@@ -333,3 +333,18 @@ def test_the_policy_is_built_from_parts_and_the_api_origin_must_be_one_https_ori
            "https://a.b *", "https://a.b#x", "https://a.b?x", "https://A.b", "https://'a.b'"]
     assert all(_re.fullmatch(site_settings._ORIGIN, o) for o in ok)
     assert not any(_re.fullmatch(site_settings._ORIGIN, o) for o in bad)
+
+
+def test_settings_shows_the_limit_in_force_when_it_follows_the_account():
+    js = (BASE / "tickrweb" / "static" / "web" / "settings.js").read_text()
+    # The three dollar limits that may follow the account, by their percent setting and amount.
+    for key, pct, field in (
+        ("risk.max_daily_loss_usd", "risk.max_daily_loss_percent", "max_daily_loss_usd"),
+        ("risk.position_notional_cap_usd", "risk.position_notional_cap_percent",
+         "position_notional_cap_usd"),
+        ("risk.planned_loss_usd", "risk.planned_loss_percent", "planned_loss_usd"),
+    ):
+        assert f"'{key}': ['{pct}', '{field}']" in js
+    # Percent off, or the amount unknown (null or an older bot): the dollar setting alone.
+    assert "if (pct === OFF) return { value: setting, rule: null, adopted: null };" in js
+    assert "if (now === null) return { value: setting, rule: null, adopted: null };" in js
