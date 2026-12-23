@@ -8,6 +8,7 @@ from .roles import admin_session, is_admin
 _MEMBER = [
     ("/app", "overview"),
     ("/app/bot", "bot"),
+    ("/app/settings", "settings"),
     ("/app/apps", "apps"),
     ("/account/2fa/", "security"),
     ("/account/sessions/", "devices"),

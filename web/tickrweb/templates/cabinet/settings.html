@@ -1,0 +1,45 @@
+{% extends "app/shell.html" %}
+{% load i18n static %}
+{# Settings (board Site2Settings), read only. With the bot's API configured (views.protection, admins only) the Risk card is filled from the bot's protection in force by web/settings.js; the Always on rules are the platform's and never change. Changing a setting stays in the apps. #}
+{% block head_title %}{% translate "Settings" %}{% endblock %}
+{% block content %}
+<div class="ph"><h1 class="h1">{% translate "Settings" %}</h1>{% if not bot_api %}{% include "app/dev.html" %}{% endif %}</div>
+<p class="lede">{% translate "The protection your bot has in force. Tightening applies at once; loosening needs your passkey in the apps and starts with the next session." %}</p>
+{% if bot_api %}
+<script src="{% static 'web/live.js' %}" defer></script>
+<script src="{% static 'web/settings.js' %}" defer></script>
+<div data-bot-api="{{ bot_api }}">
+<section class="card" data-signin hidden>
+<div class="ch">{% translate "Your bot" as t %}{% include "app/label.html" with text=t %}</div>
+<p class="devnote">{% include "icons/key.svg" %}<span>{% translate "Sign in to your bot with a passkey to see its settings here. This page only reads: changes stay in the apps." %}</span></p>
+<button class="b-pri" type="button" data-signin-go><span class="kg">{% include "icons/key.svg" %}</span>{% translate "Sign in with a passkey" %}</button>
+<p class="ferr" data-signin-err role="alert" hidden></p>
+</section>
+<div data-live aria-busy="true" hidden>
+{% translate "Risk" as t %}{% include "app/label.html" with text=t %}
+<section class="card srs" data-f="rows"></section>
+<p class="note" data-f="none" hidden>{% translate "Your bot reports no protection settings yet." %}</p>
+</div>
+<p class="ban error" data-down role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "Your bot does not answer right now. The page tries again in a minute." %}</span></p>
+<template data-words>
+<span data-k="risk.max_daily_loss_usd">{% translate "Daily loss limit" %}</span><span data-k="risk.max_daily_loss_usd-note">{% translate "Fees included. Reached = no new entries today." %}</span>
+<span data-k="risk.max_weekly_loss_usd">{% translate "Weekly loss limit" %}</span><span data-k="risk.max_weekly_loss_usd-note">{% translate "Fees included, Monday to today. Reached = no new entries this week." %}</span>
+<span data-k="risk.position_notional_cap_usd">{% translate "Position size" %}</span><span data-k="risk.position_notional_cap_usd-note">{% translate "The most one position may cost." %}</span>
+<span data-k="risk.planned_loss_usd">{% translate "Planned loss per trade" %}</span><span data-k="risk.planned_loss_usd-note">{% translate "What one trade may lose at its stop." %}</span>
+<span data-k="risk.max_open_positions">{% translate "Open positions" %}</span><span data-k="risk.max_open_positions-note">{% translate "At most this many at once." %}</span>
+<span data-k="risk.max_working_entries">{% translate "Entries working" %}</span><span data-k="risk.max_working_entries-note">{% translate "At most this many buy orders waiting at once." %}</span>
+<span data-k="risk.stop_out_streak_limit">{% translate "Stops in a row" %}</span><span data-k="risk.stop_out_streak_limit-note">{% translate "After this many trades in a row closed at a loss by their stop, no new entries today." %}</span>
+<span data-k="cooldown">{% translate "Pause after a loss" %}</span><span data-k="cooldown-note">{% translate "No new entry in a stock for this long after a trade in it closed at a loss." %}</span>
+<span data-k="off">{% translate "Off" context "setting" %}</span><span data-k="minutes">{% translate "{n} min" %}</span><span data-k="tightened">{% translate "Tightened at {time} ET" %}</span>
+<span data-k="err-cancel">{% translate "Sign-in was cancelled. Try again." %}</span><span data-k="err-refused">{% translate "This passkey cannot open your bot." %}</span><span data-k="err-down">{% translate "Sign-in is not available right now. Try again later." %}</span>
+</template>
+</div>
+{% endif %}
+{% translate "Always on" as t %}{% include "app/label.html" with text=t %}
+<section class="card srs">
+<div class="srow"><div class="sl"><b>{% translate "A stop on every position" %}</b><span>{% translate "At your broker 9:30–16:00 ET; the bot watches it before and after." %}</span></div><span class="lock">{% include "icons/lock.svg" %}{% translate "Fixed" %}</span></div>
+<div class="srow"><div class="sl"><b>{% translate "One send per decision" %}</b><span>{% translate "Every order is recorded before it is sent, and never sent twice." %}</span></div><span class="lock">{% include "icons/lock.svg" %}{% translate "Fixed" %}</span></div>
+<div class="srow"><div class="sl"><b>{% translate "Flat by the end of after-hours" %}</b><span>{% translate "No position is held overnight." %}</span></div><span class="lock">{% include "icons/lock.svg" %}{% translate "Fixed" %}</span></div>
+</section>
+<div class="card bctl">{% include "icons/apps.svg" %}<span class="sp"><b>{% translate "Change settings in the apps." %}</b><span class="note">{% translate "A looser setting needs your passkey on your signed-in Mac or iPhone. This page is read only." %}</span></span><a class="b-sec sm" href="{% url 'apps' %}">{% translate "Open the apps" %}</a></div>
+{% endblock %}
