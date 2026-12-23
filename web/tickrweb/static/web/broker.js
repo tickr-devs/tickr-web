@@ -18,12 +18,12 @@
   const box = document.querySelector('[data-bot-api]');
   if (!box || !window.TickrLive) return;
   const OK = 200;
-  const UNAVAILABLE = 503;
-  const NO_ANSWER = 0;
   const SEC_MS = 1000;
   const READ_EVERY_MS = 3 * SEC_MS; // "asks with read every few seconds" (POST /broker/key)
   const LABEL = 'tickr-broker-key/v1'; // the envelope's OAEP label, first line (docs/broker-keys.md)
   const NO_KEY = 'none'; // the label's generation when no key is connected
+  // The attempt states that end an attempt (broker-key-answer-v1); pending and valid go on.
+  const SETTLED = new Set(['selected', 'expired', 'superseded', 'refused']);
   const workerKey = box.dataset.workerKey || '';
   const envTemplate = box.querySelector('template[data-env]');
   const f = (name) => box.querySelector(`[data-f="${name}"]`);
@@ -52,11 +52,11 @@
     const msg = e(card, 'msg');
     err.hidden = kind !== 'err';
     msg.hidden = kind !== 'msg';
-    (kind === 'err' ? err : msg).textContent = words[key] || words['err-other'];
+    (kind === 'err' ? err : msg).textContent = words[key] || words['err-unknown'];
   };
   const quiet = (card) => { e(card, 'err').hidden = true; e(card, 'msg').hidden = true; };
   const busy = (card, on) => {
-    card.el.toggleAttribute('aria-busy', on);
+    if (on) card.el.setAttribute('aria-busy', 'true'); else card.el.removeAttribute('aria-busy');
     card.el.querySelectorAll('button, input').forEach((c) => { c.disabled = on; });
   };
   // The generation the page shows: a grant names it as an integer, or null with no key connected.
@@ -71,7 +71,7 @@
     e(card, 'title').textContent = env.real_money ? words.real : words.paper;
     const state = a ? a.state : (c && c.kind === 'replace' ? 'checking' : 'none');
     const pill = e(card, 'state');
-    pill.textContent = words[`state-${state}`] || words['state-checking'];
+    pill.textContent = words[`state-${state}`] || words['state-unknown']; // a state this page has no word for claims nothing
     pill.classList.toggle('on', state === 'working');
     pill.classList.toggle('off', state !== 'working');
     const last4 = a ? a.key_last4 : (c && c.key_last4);
@@ -109,11 +109,17 @@
     if (card.flow && card.flow.timer) clearTimeout(card.flow.timer);
     card.flow = null;
     busy(card, false);
-    card.el.querySelectorAll('[data-hold]').forEach((b) => b.dispatchEvent(new Event('b-reset')));
+    // buttons.js resets a hold through its listener on document, so the event bubbles.
+    card.el.querySelectorAll('[data-hold]').forEach((b) => {
+      b.removeAttribute('aria-busy');
+      b.dispatchEvent(new CustomEvent('b-reset', { bubbles: true }));
+    });
     fill(card);
   };
-  // A refusal or a cause names a code the page has words for; any other reads as "other".
-  const refusedBy = (r) => (r && typeof r === 'object' && typeof r.code === 'string' ? `err-${r.code}` : 'err-other');
+  // A refusal or a cause names a code the page has words for; any other code is still a refusal
+  // ("other"), and only that is said of it.
+  const refusedBy = (r) => (r && typeof r === 'object' && typeof r.code === 'string' && words[`err-${r.code}`]
+    ? `err-${r.code}` : 'err-other');
   const answered = (r) => r.status === OK && r.body && typeof r.body === 'object';
 
   const showAttempt = (card, att) => {
@@ -143,6 +149,7 @@
     e(card, 'choices').hidden = choices.length === 0;
     if (waiting) quiet(card);
     if (att.state === 'pending' || att.state === 'valid') { flow.attempt = att.attempt_id; return true; }
+    if (!SETTLED.has(att.state)) { say(card, 'att-unknown', 'msg'); return true; } // follow on until the read grant ends
     e(card, 'attempt').hidden = true;
     if (att.state === 'selected') say(card, 'done-key', 'msg');
     else if (att.state === 'expired') say(card, 'err-expired');
@@ -155,11 +162,12 @@
   // the grant runs out; then GET /broker alone tells the rest.
   const follow = (card) => {
     const flow = card.flow;
+    if (flow && flow.choosing) return; // a select step is under way: it settles the flow itself
     if (!flow || !flow.read || Date.now() >= flow.readUntil) { end(card); return; }
     flow.timer = setTimeout(async () => {
-      if (card.flow !== flow) return;
+      if (card.flow !== flow || flow.choosing) return;
       const r = await live.ask('POST', '/broker/key', { action: 'read', environment: card.env.environment, grant: flow.read });
-      if (card.flow !== flow) return;
+      if (card.flow !== flow || flow.choosing) return; // a read already on its way when the select began
       if (answered(r) && r.body.refused) { say(card, refusedBy(r.body.refused)); end(card); return; }
       if (answered(r) && r.body.attempt && typeof r.body.attempt === 'object') {
         if (!showAttempt(card, r.body.attempt)) { end(card); return; }
@@ -172,24 +180,29 @@
   const settle = (card, r, done) => {
     if (answered(r) && r.body.refused) { say(card, refusedBy(r.body.refused)); end(card); return; }
     if (answered(r)) { done(r.body); return; }
-    if (r.status === NO_ANSWER || r.status === UNAVAILABLE) say(card, 'err-lost');
-    else say(card, 'err-other');
+    // No answer, a 503 or any status the contract does not give for this step: the step may or may
+    // not have been carried out, so the page only reads what came of it.
+    say(card, 'err-lost');
     if (card.flow && card.flow.read) { busy(card, false); follow(card); } else end(card);
   };
 
+  // The passkey check for one step; null when it did not give a grant (the words are said, the
+  // caller decides what goes on). Nothing was sent to the bot in that case.
   const grantFor = async (card, request) => {
     try {
       return await live.brokerGrant(request);
     } catch (x) {
       say(card, x && x.cancelled ? 'err-passkey' : 'err-grant');
-      end(card);
       return null;
     }
   };
-  const keepReading = (card, g) => {
-    if (g && typeof g.read_grant === 'string') {
-      card.flow.read = g.read_grant;
-      card.flow.readUntil = Date.now() + Number(g.read_expires_in) * SEC_MS;
+  // The read grant counts only with a lifetime in seconds above 0; without one the step ends on
+  // what GET /broker says.
+  const keepReading = (flow, g) => {
+    const life = Number(g.read_expires_in);
+    if (typeof g.read_grant === 'string' && Number.isFinite(life) && life > 0) {
+      flow.read = g.read_grant;
+      flow.readUntil = Date.now() + life * SEC_MS;
     }
   };
 
@@ -225,10 +238,13 @@
     } finally {
       keyField.value = '';
       secretField.value = ''; // the page keeps nothing it was given
+      e(card, 'risk').checked = false; // a later live key is confirmed again
     }
+    const flow = card.flow;
     const g = await grantFor(card, { action: 'create', environment: env.environment, generation: sealed.generation, envelope: sealed.digest });
-    if (!g) return;
-    keepReading(card, g);
+    if (card.flow !== flow) return;
+    if (!g) { end(card); return; }
+    keepReading(flow, g);
     e(card, 'form').hidden = true;
     say(card, 'pending', 'msg');
     const r = await live.ask('POST', '/broker/key', { action: 'create', environment: env.environment, envelope: sealed.envelope, grant: g.grant });
@@ -241,14 +257,18 @@
   const choose = async (card) => {
     const flow = card.flow;
     const picked = card.el.querySelector(`input[name="bk-${card.env.environment}"]:checked`);
-    if (!flow || !flow.attempt || !picked) return;
+    if (!flow || !flow.attempt || !picked || flow.choosing) return;
+    flow.choosing = true; // follow() neither reads on nor ends the flow while this step runs
     clearTimeout(flow.timer);
     busy(card, true);
     quiet(card);
     const g = await grantFor(card, { action: 'select', environment: card.env.environment, generation: flow.generation, attempt: flow.attempt });
-    if (!g) return;
-    keepReading(card, g);
+    if (card.flow !== flow) return;
+    if (!g) { flow.choosing = false; busy(card, false); follow(card); return; } // pick again while the attempt lasts
+    keepReading(flow, g);
     const r = await live.ask('POST', '/broker/key', { action: 'select', environment: card.env.environment, handle: picked.value, grant: g.grant });
+    if (card.flow !== flow) return;
+    flow.choosing = false; // from here a lost select answer reads what came of it (settle)
     settle(card, r, () => {
       e(card, 'attempt').hidden = true;
       say(card, 'done-key', 'msg');
@@ -263,9 +283,12 @@
     quiet(card);
     card.flow = { timer: null, read: null, readUntil: 0, attempt: null, shown: false, generation: env.active.generation };
     busy(card, true);
-    button.disabled = false; // its own hold animation keeps showing "Sent once · waiting"
+    button.disabled = false;
+    button.setAttribute('aria-busy', 'true'); // buttons.css: "Sent once · waiting" until end()
+    const flow = card.flow;
     const g = await grantFor(card, { action: 'remove', environment: env.environment, generation: env.active.generation, mode });
-    if (!g) return;
+    if (card.flow !== flow) return;
+    if (!g) { end(card); return; }
     const r = await live.ask('POST', '/broker/key', { action: 'remove', environment: env.environment, grant: g.grant });
     settle(card, r, () => {
       e(card, 'remove-box').hidden = true;
@@ -295,7 +318,12 @@
     });
     const close = (name) => { e(card, name).hidden = true; quiet(card); fill(card); };
     e(card, 'keep').addEventListener('click', () => close('remove-box'));
-    e(card, 'cancel').addEventListener('click', () => { e(card, 'app-key').value = ''; e(card, 'app-secret').value = ''; close('form'); });
+    e(card, 'cancel').addEventListener('click', () => {
+      e(card, 'app-key').value = '';
+      e(card, 'app-secret').value = '';
+      e(card, 'risk').checked = false;
+      close('form');
+    });
     e(card, 'form').addEventListener('submit', (ev) => { ev.preventDefault(); if (!card.flow) connect(card); });
     e(card, 'choose').addEventListener('click', () => choose(card));
     const holds = card.el.querySelectorAll('[data-e="remove-box"] [data-hold]');
@@ -325,7 +353,11 @@
       fill(card);
       shown.push(card.el);
     }
-    f('envs').replaceChildren(...shown);
+    // Only a card that is new or out of place moves, and only a card that is gone leaves: moving a
+    // card would take the focus out of a key field or end a hold under way.
+    const list = f('envs');
+    shown.forEach((el, i) => { if (list.children[i] !== el) list.insertBefore(el, list.children[i] || null); });
+    [...list.children].slice(shown.length).forEach((el) => el.remove());
     // buttons.js binds the holds of new cards only (binding one twice would double its events).
     added.forEach((el) => el.dispatchEvent(new CustomEvent('tickr:swap', { bubbles: true })));
     f('none').hidden = shown.length > 0;

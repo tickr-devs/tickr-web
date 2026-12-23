@@ -18,7 +18,7 @@
 <div data-live aria-busy="true" hidden>
 <div data-f="envs"></div>
 <p class="note" data-f="none" hidden>{% translate "Your bot reports no broker environments yet." %}</p>
-{% if not worker_key %}<p class="devnote">{% include "icons/clock.svg" %}<span>{% translate "Adding or changing a key on this site is not switched on yet. Your bot keeps the key it has." %}</span></p>{% endif %}
+{% if worker_key_broken %}<p class="devnote">{% include "icons/clock.svg" %}<span>{% translate "The site's pinned key for sealing broker keys cannot be read, so adding or changing a key is off. Your bot keeps the key it has." %}</span></p>{% elif not worker_key %}<p class="devnote">{% include "icons/clock.svg" %}<span>{% translate "Adding or changing a key on this site is not switched on yet. Your bot keeps the key it has." %}</span></p>{% endif %}
 </div>
 <p class="ban error" data-down role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "Your bot does not answer right now. The page tries again in a minute." %}</span></p>
 <template data-env>
@@ -65,7 +65,7 @@
 <template data-words>
 <span data-k="connect">{% translate "Connect a key" %}</span><span data-k="replace">{% translate "Replace key" %}</span><span data-k="kind-other">{% translate "A key change is under way" %}</span>
 <span data-k="paper">{% translate "Paper trading" %}</span><span data-k="real">{% translate "Live trading" %}</span>
-<span data-k="state-working">{% translate "Working" %}</span><span data-k="state-checking">{% translate "Checking" %}</span><span data-k="state-refused">{% translate "Refused" %}</span><span data-k="state-none">{% translate "Not connected" %}</span>
+<span data-k="state-working">{% translate "Working" %}</span><span data-k="state-checking">{% translate "Checking" %}</span><span data-k="state-refused">{% translate "Refused" %}</span><span data-k="state-none">{% translate "Not connected" %}</span><span data-k="state-unknown">{% translate "Not known to this page" %}</span>
 <span data-k="kind-replace">{% translate "New key being connected" %}</span><span data-k="kind-remove_when_flat">{% translate "Removal when flat" %}</span><span data-k="kind-remove_now">{% translate "Removal under way" %}</span>
 <span data-k="change-waiting_flat">{% translate "waits for no open position" %}</span><span data-k="change-restart_pending">{% translate "waits for the bot to restart" %}</span><span data-k="change-applying">{% translate "being applied" %}</span><span data-k="change-refused">{% translate "refused" %}</span>
 <span data-k="live-on">{% translate "On" context "live trading" %}</span><span data-k="live-ready">{% translate "Off until you switch it on in the app" %}</span><span data-k="live-not-ready">{% translate "Not ready" %}</span>
@@ -75,7 +75,7 @@
 <span data-k="done-key">{% translate "Key connected. The bot starts using it after its next restart." %}</span><span data-k="done-remove">{% translate "Removal requested. New entries have stopped." %}</span>
 <span data-k="err-fields">{% translate "Enter both the App Key and the App Secret." %}</span><span data-k="err-risk">{% translate "Confirm that live trading uses real money." %}</span>
 <span data-k="err-passkey">{% translate "The passkey check was cancelled. Nothing was sent." %}</span><span data-k="err-grant">{% translate "The passkey check did not go through. Nothing was sent." %}</span>
-<span data-k="err-lost">{% translate "No answer came. The page shows what your bot says now; nothing is sent again." %}</span><span data-k="err-other">{% translate "Your bot could not take this step. Nothing was changed." %}</span>
+<span data-k="err-lost">{% translate "No clear answer came. The page shows what your bot says now; nothing is sent again." %}</span><span data-k="err-other">{% translate "Your bot could not take this step. Nothing was changed." %}</span><span data-k="err-unknown">{% translate "Your bot answered in a way this page does not know." %}</span><span data-k="att-unknown">{% translate "Your bot reports a state of this check that this page does not know. The page keeps reading what it says." %}</span>
 <span data-k="err-key_refused">{% translate "Webull refused this key. Check it on the Webull developer page." %}</span><span data-k="err-key_malformed">{% translate "This does not look like a Webull key. Check both fields." %}</span>
 <span data-k="err-no_account">{% translate "This key reaches no account the bot can trade." %}</span><span data-k="err-not_approved">{% translate "The request was not approved in the Webull app in time. Try again." %}</span>
 <span data-k="err-not_chosen">{% translate "No account was picked in time. Try again." %}</span><span data-k="err-replaced">{% translate "A newer key was entered since. This one was dropped." %}</span>

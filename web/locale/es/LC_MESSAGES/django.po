@@ -1859,8 +1859,8 @@ msgstr "Se canceló la comprobación con la llave de acceso. No se envió nada."
 msgid "The passkey check did not go through. Nothing was sent."
 msgstr "La comprobación con la llave de acceso no se completó. No se envió nada."
 
-msgid "No answer came. The page shows what your bot says now; nothing is sent again."
-msgstr "No llegó respuesta. La página muestra lo que dice su bot ahora; no se vuelve a enviar nada."
+msgid "No clear answer came. The page shows what your bot says now; nothing is sent again."
+msgstr "No llegó una respuesta clara. La página muestra lo que dice su bot ahora; no se vuelve a enviar nada."
 
 msgid "Your bot could not take this step. Nothing was changed."
 msgstr "Su bot no pudo dar este paso. No se cambió nada."
@@ -1907,3 +1907,15 @@ msgstr "Activado"
 
 msgid "{usd} or {pct} of account"
 msgstr "{usd} o el {pct} de la cuenta"
+
+msgid "Not known to this page"
+msgstr "Desconocido para esta página"
+
+msgid "Your bot answered in a way this page does not know."
+msgstr "Su bot respondió de una forma que esta página no conoce."
+
+msgid "Your bot reports a state of this check that this page does not know. The page keeps reading what it says."
+msgstr "Su bot informa un estado de esta comprobación que esta página no conoce. La página sigue leyendo lo que dice."
+
+msgid "The site's pinned key for sealing broker keys cannot be read, so adding or changing a key is off. Your bot keeps the key it has."
+msgstr "La clave fija del sitio para sellar las claves del bróker no se puede leer, así que añadir o cambiar una clave está desactivado. Su bot conserva la clave que tiene."

@@ -14,7 +14,11 @@
 //   the bot does not answer), anything else while it still waits for another watch.
 // - send(method, path, body) sends an owner's action (DELETE /devices, the tour's mark) on the same socket, after
 //   POST /web/session/active, since the owner did something; it resolves to the reply's status,
-//   or 0 when there is no socket or it ends before the reply.
+//   or 0 when there is no socket or it ends before the reply. ask() is the same and resolves to
+//   {status, body} (body null without a reply), for a page that reads the answer (the Broker page).
+// - brokerGrant(request) runs the fresh passkey check for one broker-key step at tickr-auth
+//   (POST /passkey/challenge with purpose broker-key, then POST /broker/grant) and resolves to the
+//   grant; nothing of it is kept.
 // Words come from the page's <template data-words>; this file holds none.
 (function () {
   const CLIENT = 'tickr-web'; // tickr-auth [grant] web_clients: the site's client id
@@ -212,18 +216,30 @@
 
     // A fresh passkey check for one broker-key step at tickr-auth: the challenge carries the
     // request it covers, and the grant names exactly that. Resolves to {grant, read_grant, ...};
-    // rejects with .cancelled when the owner dismissed the passkey, else with .status.
+    // rejects with .cancelled only when the passkey prompt itself ended without a passkey, and
+    // otherwise with .status (tickr-auth's answer, or 0 when no readable answer came).
     const brokerGrant = async (request) => {
+      const failed = (x) => Object.assign(new Error('broker-grant'), { status: x && x.status ? x.status : NO_ANSWER });
+      let ch;
+      try {
+        ch = await auth('/passkey/challenge', { purpose: 'broker-key', client: CLIENT, request });
+      } catch (x) {
+        throw failed(x);
+      }
       let cred;
       try {
-        const ch = await auth('/passkey/challenge', { purpose: 'broker-key', client: CLIENT, request });
         cred = await navigator.credentials.get({
           publicKey: { challenge: bytes(ch.challenge), rpId: ch.rp_id, timeout: ch.timeout_ms, userVerification: ch.user_verification },
         });
-      } catch (e) {
-        throw Object.assign(new Error('passkey'), e && e.status ? { status: e.status } : { cancelled: true });
+      } catch (x) {
+        throw Object.assign(new Error('passkey'), { cancelled: true });
       }
-      return auth('/broker/grant', { credential: json(cred) });
+      if (!cred) throw Object.assign(new Error('passkey'), { cancelled: true });
+      try {
+        return await auth('/broker/grant', { credential: json(cred) });
+      } catch (x) {
+        throw failed(x);
+      }
     };
     return { words, send, ask, brokerGrant };
   }
