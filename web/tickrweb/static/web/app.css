@@ -361,3 +361,13 @@ html.ptr-swapped .shell .card{animation:none}
 .dring .fg{stroke:var(--teal);stroke-linecap:round;stroke-dasharray:22 100;transform:rotate(-90deg);transform-origin:center}
 .dring text{fill:var(--tx);font:700 22px var(--text)}
 .dbig.neg{color:var(--pink2)}.dbig.flat{color:var(--tx)}
+/* Settings rows (board Site2Settings): name and note on the left, the value or a Fixed chip on the right. */
+.srs{padding-top:4px;padding-bottom:4px}
+.srow{display:flex;gap:24px;align-items:center;justify-content:space-between;padding:18px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.srow:first-child{border-top:0}
+.sl{flex:1 1 260px;display:flex;flex-direction:column;gap:2px}
+.sl span{color:var(--dim);font-size:13px}
+.sl .tight{color:var(--teal2);font-size:12px}
+.srow .val{font:700 20px var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:84px;text-align:right}
+.lock{display:inline-flex;gap:6px;align-items:center;font:600 12px var(--text);padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--violet) 14%,transparent);color:var(--violet)}
+.lock svg{width:12px;height:12px}

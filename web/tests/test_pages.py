@@ -37,6 +37,7 @@ ENTRANCE = [
 SIGNED_IN = [
     "/app",
     "/app/bot",
+    "/app/settings",
     "/app/apps",
     "/account/2fa/",
     "/account/sessions/",
@@ -239,10 +240,11 @@ def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
     # Activity goes only with a socket that follows the owner's own action, or with that action.
     assert js.count("path: '/web/session/active'") == 2 and "if (active) {" in js
     assert "socket.send(JSON.stringify({ type: 'request', id, method, path" in js
-    for page in ("bot.js", "devices.js", "overview.js"):
+    for page in ("bot.js", "devices.js", "overview.js", "settings.js"):
         own = (static / page).read_text()
         assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
-    assert "watches: ['status', 'account', 'events']" in own
+    assert "watches: ['status', 'account', 'events']" in (static / "overview.js").read_text()
+    assert "watches: ['status']" in (static / "settings.js").read_text()
     # The only write: sign-out, after a hold, once.
     devices = (static / "devices.js").read_text()
     assert devices.count("live.send('DELETE'") == 1 and devices.count("b-held") == 2
@@ -268,6 +270,26 @@ def test_the_apps_page_lists_devices_only_with_the_api_configured_and_only_for_a
         member = Client()
         member.force_login(get_user_model().objects.get(email="member@example.com"))
         assert b"data-bot-api" not in member.get("/app/apps").content
+
+
+def test_the_settings_page_reads_the_bot_only_with_the_api_configured_and_only_for_an_admin():
+    owner = _owner_client("en")
+    with override_settings(BOT_API_ORIGIN=""):
+        html = owner.get("/app/settings").content.decode()
+        assert "data-bot-api" not in html and "web/settings.js" not in html
+        assert "A stop on every position" in html  # the platform's rules show without the bot
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        html = owner.get("/app/settings").content.decode()
+        assert 'data-bot-api="https://api.tickr.bot"' in html
+        assert html.index("web/live.js") < html.index("web/settings.js")
+        assert 'aria-current="page"' in html.split("/app/settings")[1].split("</a>")[0]
+        # Read only: no form, no input, no button but the sign-in.
+        live = html.split("data-bot-api")[1]
+        assert "<form" not in live and "<input" not in live and live.count("<button") == 1
+        call_command("invite", "member@example.com")
+        member = Client()
+        member.force_login(get_user_model().objects.get(email="member@example.com"))
+        assert b"data-bot-api" not in member.get("/app/settings").content
 
 
 def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an_admin():

@@ -1607,3 +1607,100 @@ msgstr "{qty} acc. · {entry}"
 #: tickrweb/templates/cabinet/index.html
 msgid "Net after fees · 1 trade · {open} open"
 msgstr "Neto tras comisiones · 1 operación · abiertas: {open}"
+
+msgid "The protection your bot has in force. Tightening applies at once; loosening needs your passkey in the apps and starts with the next session."
+msgstr "La protección que su bot tiene en vigor. Endurecerla se aplica al instante; aflojarla requiere su llave de acceso en las apps y empieza con la próxima sesión."
+
+msgid "Sign in to your bot with a passkey to see its settings here. This page only reads: changes stay in the apps."
+msgstr "Inicie sesión en su bot con una llave de acceso para ver aquí su configuración. Esta página solo lee: los cambios se hacen en las apps."
+
+msgid "Risk"
+msgstr "Riesgo"
+
+msgid "Your bot reports no protection settings yet."
+msgstr "Su bot aún no informa ninguna configuración de protección."
+
+msgid "Fees included. Reached = no new entries today."
+msgstr "Comisiones incluidas. Al alcanzarlo, no hay nuevas entradas hoy."
+
+msgid "Weekly loss limit"
+msgstr "Límite de pérdida semanal"
+
+msgid "Fees included, Monday to today. Reached = no new entries this week."
+msgstr "Comisiones incluidas, de lunes a hoy. Al alcanzarlo, no hay nuevas entradas esta semana."
+
+msgid "Position size"
+msgstr "Tamaño de posición"
+
+msgid "The most one position may cost."
+msgstr "Lo máximo que puede costar una posición."
+
+msgid "Planned loss per trade"
+msgstr "Pérdida prevista por operación"
+
+msgid "What one trade may lose at its stop."
+msgstr "Lo que una operación puede perder en su stop."
+
+msgid "Open positions"
+msgstr "Posiciones abiertas"
+
+msgid "At most this many at once."
+msgstr "Como máximo tantas a la vez."
+
+msgid "Entries working"
+msgstr "Entradas en curso"
+
+msgid "At most this many buy orders waiting at once."
+msgstr "Como máximo tantas órdenes de compra en espera a la vez."
+
+msgid "Stops in a row"
+msgstr "Stops seguidos"
+
+msgid "After this many trades in a row closed at a loss by their stop, no new entries today."
+msgstr "Tras tantas operaciones seguidas cerradas con pérdida por su stop, no hay nuevas entradas hoy."
+
+msgid "Pause after a loss"
+msgstr "Pausa tras una pérdida"
+
+msgid "No new entry in a stock for this long after a trade in it closed at a loss."
+msgstr "Ninguna entrada nueva en una acción durante este tiempo después de que una operación en ella cerrara con pérdida."
+
+msgid "{n} min"
+msgstr "{n} min"
+
+msgid "Tightened at {time} ET"
+msgstr "Endurecido a las {time} ET"
+
+msgid "Always on"
+msgstr "Siempre activo"
+
+msgid "A stop on every position"
+msgstr "Un stop en cada posición"
+
+msgid "At your broker 9:30–16:00 ET; the bot watches it before and after."
+msgstr "En su bróker de 9:30 a 16:00 ET; antes y después lo vigila el bot."
+
+msgid "Fixed"
+msgstr "Fijo"
+
+msgid "One send per decision"
+msgstr "Un envío por decisión"
+
+msgid "Every order is recorded before it is sent, and never sent twice."
+msgstr "Cada orden se registra antes de enviarse y nunca se envía dos veces."
+
+msgid "Flat by the end of after-hours"
+msgstr "Sin posiciones al cierre del after-hours"
+
+msgid "No position is held overnight."
+msgstr "Ninguna posición se mantiene de un día para otro."
+
+msgid "Change settings in the apps."
+msgstr "Cambie la configuración en las apps."
+
+msgid "A looser setting needs your passkey on your signed-in Mac or iPhone. This page is read only."
+msgstr "Una configuración más laxa requiere su llave de acceso en su Mac o iPhone con sesión iniciada. Esta página es de solo lectura."
+
+msgctxt "setting"
+msgid "Off"
+msgstr "Desactivado"
