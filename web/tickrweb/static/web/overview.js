@@ -18,6 +18,11 @@
   const EDGE = 8; // the day chart: room left above and below the line, in viewBox units
   const MIN_ARC = 3; // Today ring: the shortest arc drawn for a count above zero, in hundredths
   const LINE_PAD = 6; // a position's stop line: margin at each end, as a share (1/6) of its span
+  // The apps' titles of fences and commands (views.cabinet, always on the live Overview), so a line
+  // names them.
+  const titlesEl = document.getElementById('reason-words');
+  if (!titlesEl) return;
+  const titles = JSON.parse(titlesEl.textContent);
   const journal = document.querySelector('[data-journal]');
   const positions = document.querySelector('[data-positions]');
   const lim = document.querySelector('[data-limit]');
@@ -46,7 +51,7 @@
 
   const fillJournal = (doc) => {
     window.TickrJournal.fill(journal.querySelector('[data-f="journal"]'), journal.querySelector('[data-f="journal-empty"]'),
-      doc, { words, locale, most: LINES, group: null, reasons: null });
+      doc, { words, locale, most: LINES, group: null, reasons: titles, why: false });
     journal.hidden = false;
   };
 

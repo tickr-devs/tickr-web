@@ -1529,10 +1529,6 @@ msgid "Started"
 msgstr "Iniciado"
 
 #: tickrweb/templates/cabinet/index.html
-msgid "Command"
-msgstr "Comando"
-
-#: tickrweb/templates/cabinet/index.html
 msgid "entry order not accepted"
 msgstr "orden de entrada no aceptada"
 
