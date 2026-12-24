@@ -87,9 +87,12 @@
       socket = null;
       if (old) old.close();
     };
-    const fallen = () => { down.hidden = false; };
+    // The side bar's capsule shows only a state the page holds now: cleared when the bot stops
+    // answering or the session ends, painted again by the next status.
+    const fallen = () => { down.hidden = false; paintCap(null); };
     const showSignin = () => {
       drop();
+      paintCap(null);
       box.dispatchEvent(new CustomEvent('tickr:signin')); // the page hides what it showed for the session
       down.hidden = true;
       live.hidden = true;
