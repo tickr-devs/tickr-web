@@ -11,7 +11,11 @@
   const PART_SEP = '; '; // between the parts of a cause (as the bot joins them)
   const ONE = '1'; // the value that takes a counted word's "one" form
   const DAY = /^\d{4}-\d{2}-\d{2}$/; // a day the bot sends, shown as the apps write a day
-  const TITLED = ['fence', 'steps']; // values the apps show as a fence's or command's title
+  const DETAIL_SEP = ': '; // between a title and what it says (as the apps)
+  const STEPS_SEP = ', '; // between command kinds, as the bot lists them
+  const COMMAND_STEP = 'command_step'; // an emergency's step: params step, step_code and its values
+  const FENCE_CAUSE = 'fence'; // a fence's own cause: params fence, fence_code and its values
+  const SYMBOL_KEYED = ['foreign_position']; // fences keyed by a symbol, not a trade or order id
 
   const price = (v) => {
     const n = Number(v);
@@ -27,7 +31,8 @@
   // One event as [tag word, tone colour, text, group]; null for a kind or leg this page does not
   // know. Groups: entry (opening a position and its stop), exit (closing it), check (the bot, its
   // fences and commands).
-  const line = (e, words) => {
+  // With `reasons` (the Bot page), a fence and a command are named by their titles.
+  const line = (e, words, reasons) => {
     const say = (key, p) => words[key].replace('{price}', p);
     const p = e.price !== null ? price(e.price) : null;
     const stop = e.stop_price !== null ? price(e.stop_price) : null;
@@ -46,10 +51,10 @@
       case 'stop-moved': return ['j-stop-moved', 'green2', joined(e.symbol, stop !== null ? say('j-to', stop) : null), 'entry'];
       case 'exit-requested': return ['j-exit', 'blue2', joined(e.symbol), 'exit'];
       case 'trade-closed': return ['j-closed', 'mut', joined(e.symbol), 'exit'];
-      case 'fence-set': return ['j-fence', 'amber2', joined(e.symbol, words['j-blocked']), 'check'];
-      case 'fence-cleared': return ['j-cleared', 'green2', joined(e.symbol, words['j-unblocked']), 'check'];
-      case 'command-done': return ['j-done', 'green2', words['j-command'], 'check'];
-      case 'command-refused': return ['j-refused', 'amber2', words['j-command'], 'check'];
+      case 'fence-set': return ['j-fence', 'amber2', joined(e.symbol, reasons && e.subject ? fenceTitle(e.subject, reasons, !e.symbol) : words['j-blocked']), 'check'];
+      case 'fence-cleared': return ['j-cleared', 'green2', joined(e.symbol, reasons && e.subject ? fenceTitle(e.subject, reasons, !e.symbol) : words['j-unblocked']), 'check'];
+      case 'command-done': return ['j-done', 'green2', command(e, words, reasons), 'check'];
+      case 'command-refused': return ['j-refused', 'amber2', command(e, words, reasons), 'check'];
       default: return null;
     }
   };
@@ -71,24 +76,64 @@
       return params[name] === ONE ? one : other;
     });
   };
-  // The event's cause in the page's language, the bot's own words when a part has no sentence
-  // here, or null when the event has no cause.
+  // The first of a code's sentences whose values all came, filled in; null when none fits.
+  const sentence = (shapes, params, locale) => {
+    if (!Array.isArray(shapes)) return null;
+    for (const s of shapes) {
+      const filledText = fillSentence(s.text, s.names, params, locale);
+      if (filledText !== null) return filledText;
+    }
+    return null;
+  };
+  const own = (table, key) => (table && typeof key === 'string' && Object.hasOwn(table, key) ? table[key] : null);
+  // A fence as the bot names it ("foreign-position:EFGH") in words, as the apps: its kind's title,
+  // with the key only when it is a symbol (a foreign position); a kind this page does not know
+  // reads as "Other block".
+  const fenceTitle = (kind, reasons, keyed = true) => {
+    const [name, key] = String(kind).split(/:(.*)/s);
+    const code = name.replaceAll('-', '_');
+    const title = own(reasons.fence_titles, code);
+    if (title === null) return reasons.other.fence;
+    return keyed && key && SYMBOL_KEYED.includes(code) ? `${title}${SEP}${key}` : title;
+  };
+  // A command's kind in words; null for one this page does not know.
+  const commandTitle = (kind, reasons) => own(reasons.command_titles, kind);
+  // A command line's text: the command's title on the Bot page ("Other command" for a kind this
+  // page does not know), the word "command" without the titles (the Overview).
+  const command = (e, words, reasons) => (reasons ? commandTitle(e.subject, reasons) ?? reasons.other.command : words['j-command']);
+
+  // One part of a cause, as the apps' ApiText.prosePart: a fence it names reads as the fence's
+  // title, a list of commands as their titles, a command's step as the command's title and what
+  // the step did, a fence's own cause as the fence's title and that cause. Null when a part has
+  // no words here (the whole cause is then the bot's own).
+  const part = (code, raw, reasons, locale) => {
+    const params = { ...raw };
+    if (typeof params.fence === 'string') params.fence = fenceTitle(params.fence, reasons);
+    if (typeof params.steps === 'string') {
+      const titles = params.steps.split(STEPS_SEP).map((k) => commandTitle(k, reasons));
+      if (titles.some((t) => t === null)) return null;
+      params.steps = titles.join(STEPS_SEP);
+    }
+    if (code === COMMAND_STEP) {
+      const title = commandTitle(raw.step, reasons);
+      if (title === null || raw.step_code === COMMAND_STEP) return null;
+      const detail = part(raw.step_code, raw, reasons, locale);
+      return detail === null ? null : `${title}${DETAIL_SEP}${detail}`;
+    }
+    if (code === FENCE_CAUSE) {
+      const detail = sentence(own(reasons.fence_reasons, raw.fence_code), raw, locale);
+      return typeof params.fence === 'string' && detail !== null ? `${params.fence}${DETAIL_SEP}${detail}` : null;
+    }
+    return sentence(own(reasons.prose, code), params, locale);
+  };
+  // The event's cause in the page's language, the bot's own words when a part has no words here,
+  // or null when the event has no cause.
   const why = (e, reasons, locale) => {
     const text = typeof e.cause === 'string' && e.cause ? e.cause : null;
     const codes = Array.isArray(e.cause_codes) ? e.cause_codes : [];
     if (!codes.length || !reasons) return text;
-    const parts = codes.map((c) => {
-      const shapes = c && typeof c.code === 'string' && Object.hasOwn(reasons, c.code) ? reasons[c.code] : null;
-      if (!Array.isArray(shapes)) return null;
-      const params = c.params && typeof c.params === 'object' ? c.params : {};
-      // A fence or command the apps name by its title: this page has no titles, so the bot's words.
-      if (TITLED.some((n) => Object.hasOwn(params, n))) return null;
-      for (const s of shapes) {
-        const filledText = fillSentence(s.text, s.names, params, locale);
-        if (filledText !== null) return filledText;
-      }
-      return null;
-    });
+    const parts = codes.map((c) => (c && typeof c.code === 'string'
+      ? part(c.code, c.params && typeof c.params === 'object' ? c.params : {}, reasons, locale) : null));
     return parts.every((x) => x !== null) ? parts.join(PART_SEP) : text;
   };
 
@@ -105,7 +150,7 @@
   const fill = (list, empty, doc, opts) => {
     const { words } = opts;
     const known = (doc && Array.isArray(doc.events) ? doc.events : [])
-      .map((e) => [e, line(e, words)]).filter(([, l]) => l);
+      .map((e) => [e, line(e, words, opts.reasons)]).filter(([, l]) => l);
     const counts = { all: known.length, entry: 0, exit: 0, check: 0 };
     known.forEach(([, l]) => { counts[l[3]] += 1; });
     const picked = known.filter(([, l]) => !opts.group || l[3] === opts.group).reverse();
@@ -121,7 +166,10 @@
       k.textContent = words[tag];
       const x = document.createElement('span');
       x.textContent = text;
-      const said = opts.reasons ? why(e, opts.reasons, opts.locale) : null;
+      let said = opts.reasons ? why(e, opts.reasons, opts.locale) : null;
+      // A cause that starts with the line's own title says the rest only (as the apps join them).
+      const lead = text.split(SEP).pop();
+      if (said && lead && said.startsWith(`${lead}${DETAIL_SEP}`)) said = said.slice(lead.length + DETAIL_SEP.length);
       if (said) {
         const w = document.createElement('small');
         w.className = 'why';
@@ -145,5 +193,90 @@
     return { counts: counted ? counts : null, more: picked.length - shown.length };
   };
 
-  window.TickrJournal = { line, why, fill };
+  // The refusals whose rule is a limit the owner sets (the rest are the bot's own rules); the
+  // owner's own pause (ENTRY_STOP_SET) and a code this page does not know get no tag.
+  const OWNER_LIMITS = ['POSITION_LIMIT_REACHED', 'NOTIONAL_OVER_CAP', 'PLANNED_LOSS_OVER_LIMIT',
+    'DAILY_CEILING', 'WEEKLY_CEILING', 'STOP_OUT_STREAK'];
+  const UNTAGGED = ['ENTRY_STOP_SET'];
+  const GATE_CLOSED = 'GATE_CLOSED'; // names its gate's own code in params.gate
+  // A refusal ({code, params}) in words: its rule's title ("Other reason" for a code this page does
+  // not know), whose rule it is (mine, bot or null), and its detail with the bot's values (null
+  // when none fits; never the bot's English message).
+  const refusal = (r, reasons, locale) => {
+    const code = r && typeof r.code === 'string' ? r.code : null;
+    const params = r && r.params && typeof r.params === 'object' ? r.params : {};
+    const title = own(reasons.refusal_titles, code);
+    if (title === null) return { title: reasons.other.refusal, whose: null, detail: null };
+    // The owner's own pause: its title is the whole cause.
+    if (UNTAGGED.includes(code)) return { title, whose: null, detail: null };
+    const detail = code === GATE_CLOSED
+      ? sentence(own(reasons.gates, params.gate), params, locale)
+      : sentence(own(reasons.refusals, code), params, locale);
+    return { title, whose: OWNER_LIMITS.includes(code) ? 'mine' : 'bot', detail };
+  };
+
+  // The day's refused signals (GET /skipped, skipped-v1), as the apps group them: a signal joins its
+  // symbol's previous group when it had the same strategy and refusal code; newest group first.
+  const refusedGroups = (doc) => {
+    const signals = (doc && Array.isArray(doc.signals) ? doc.signals : []).filter((x) => x && x.admission === 'refused');
+    const groups = [];
+    const last = new Map();
+    const key = (x) => `${x.strategy && x.strategy.name}@${x.strategy && x.strategy.version}|${x.refusal && x.refusal.code}`;
+    for (const x of signals) {
+      const i = last.get(x.symbol);
+      if (i !== undefined && key(groups[i][groups[i].length - 1]) === key(x)) groups[i].push(x);
+      else { groups.push([x]); last.set(x.symbol, groups.length - 1); }
+    }
+    return groups.reverse();
+  };
+
+  // The refused signals into `list` and the note into `empty`: per group its latest time, symbol
+  // and count, rule, whose rule, and its first–last time and detail. Returns the count of refused signals
+  // (null when the answer cannot be read) and how many groups are hidden.
+  const fillRefused = (list, empty, doc, opts) => {
+    const { words, reasons, locale } = opts;
+    const readable = doc && Array.isArray(doc.signals) && !doc.cause;
+    const groups = readable ? refusedGroups(doc) : [];
+    const shown = opts.most === null ? groups : groups.slice(0, opts.most);
+    list.replaceChildren(...shown.map((g) => {
+      const latest = g[g.length - 1];
+      const r = refusal(latest.refusal, reasons, locale);
+      const li = document.createElement('li');
+      const t = document.createElement('span');
+      t.className = 't';
+      t.textContent = clock(latest.at, locale);
+      // A run of refusals: from its first time, before the detail.
+      const since = g.length > 1 ? `${clock(g[0].at, locale)}–${clock(latest.at, locale)}` : null;
+      const k = document.createElement('span');
+      k.className = 'k';
+      k.style.setProperty('--k', 'var(--tx)');
+      k.textContent = g.length > 1 ? `${latest.symbol} ×${g.length}` : latest.symbol;
+      const x = document.createElement('span');
+      x.append(r.title);
+      if (r.whose) {
+        const tag = document.createElement('span');
+        tag.className = `rtag${r.whose === 'mine' ? ' mine' : ''}`;
+        tag.textContent = words[r.whose === 'mine' ? 'j-your-limit' : 'j-bot-rule'];
+        x.append(' ', tag);
+      }
+      const detail = [since, r.detail].filter((v) => v).join(SEP);
+      if (detail) {
+        const w = document.createElement('small');
+        w.className = 'why';
+        w.textContent = detail;
+        x.append(w);
+      }
+      li.append(t, k, x);
+      return li;
+    }));
+    let note = null;
+    if (!readable) note = 'j-unreadable';
+    else if (groups.length === 0) note = 'j-none-refused';
+    empty.textContent = note ? words[note] : '';
+    empty.hidden = note === null;
+    const count = readable ? groups.reduce((n, g) => n + g.length, 0) : null;
+    return { count, more: groups.length - shown.length };
+  };
+
+  window.TickrJournal = { line, why, fill, refusal, fillRefused };
 })();

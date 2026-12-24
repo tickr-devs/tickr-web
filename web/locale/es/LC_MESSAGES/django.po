@@ -1954,3 +1954,15 @@ msgstr "En curso"
 
 msgid "Your bot’s broker keys cannot be read right now."
 msgstr "Las claves del bróker de su bot no se pueden leer ahora mismo."
+
+msgid "Not taken"
+msgstr "No tomadas"
+
+msgid "Your limit"
+msgstr "Su límite"
+
+msgid "Bot rule"
+msgstr "Regla del bot"
+
+msgid "No signal was refused."
+msgstr "No se rechazó ninguna señal."
