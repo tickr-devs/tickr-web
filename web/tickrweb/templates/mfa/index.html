@@ -1,14 +1,20 @@
 {% extends "mfa/base_manage.html" %}
 {% load i18n %}
-{# Security (SiteCabinet, "security"): passkeys, password, authenticator app, recovery codes. #}
+{# Security (board PSiteLook): a summary of how the account is protected (passkeys, authenticator app, recovery codes left), then passkeys, password, authenticator app, recovery codes. #}
 {% block head_title %}{% translate "Security" %}{% endblock %}
 {% block content %}
 <div class="ph"><h1 class="h1">{% translate "Security" %}</h1></div>
 <p class="lede">{% translate "Sign in with Face ID, Touch ID or your device's lock. Needed for the admin sections." %}</p>
+{% with n=authenticators.webauthn|length unused=authenticators.recovery_codes.get_unused_codes|length %}
+<section class="card shero{% if not n %} weak{% endif %}"><span class="it">{% include "icons/shield.svg" %}</span>
+<span class="sp"><b>{% if n and authenticators.totp and unused %}{% translate "Your account is well protected" %}{% elif n %}{% translate "Your account is protected with a passkey" %}{% else %}{% translate "Add a passkey to protect your account" %}{% endif %}</b>
+<small class="num">{% blocktranslate count counter=n %}{{ counter }} passkey{% plural %}{{ counter }} passkeys{% endblocktranslate %} · {% if authenticators.totp %}{% translate "authenticator app on" %}{% else %}{% translate "authenticator app off" %}{% endif %}{% if authenticators.recovery_codes %} · {% blocktranslate count counter=unused %}{{ counter }} recovery code left{% plural %}{{ counter }} recovery codes left{% endblocktranslate %}{% endif %}</small></span>
+<span class="ssteps" aria-hidden="true"><i{% if n %} class="on"{% endif %}></i><i{% if authenticators.totp %} class="on"{% endif %}></i><i{% if unused %} class="on"{% endif %}></i></span></section>
+{% endwith %}
 <div class="grid2">
 {% with n=authenticators.webauthn|length %}
 <section class="card"><div class="ch">{% translate "Passkeys" as t %}{% include "app/label.html" with text=t %}<span class="note">{{ n }}</span></div>
-{% for a in authenticators.webauthn %}<div class="lrow"><span class="it" style="--itc:var(--teal)">{% include "icons/key.svg" %}</span><span class="sp">{{ a.name }}<small class="num">{{ a.instance.created_at|date:"M j, Y" }}</small></span><a class="b-lnk" href="{% url 'mfa_remove_webauthn' pk=a.instance.pk %}">{% translate "Remove" %}</a></div>{% empty %}<p class="lede" style="color:var(--amber2)">{% translate "None yet" %}</p>{% endfor %}
+{% for a in authenticators.webauthn %}<div class="lrow"><span class="it" style="--itc:var(--green)">{% include "icons/key.svg" %}</span><span class="sp">{{ a.name }}<small class="num">{{ a.instance.created_at|date:"M j, Y" }}</small></span><a class="b-lnk" href="{% url 'mfa_remove_webauthn' pk=a.instance.pk %}">{% translate "Remove" %}</a></div>{% empty %}<p class="lede" style="color:var(--amber2)">{% translate "None yet" %}</p>{% endfor %}
 {% url 'mfa_add_webauthn' as add_url %}{% translate "Add a passkey" as label %}{% include "app/foot.html" with href=add_url label=label count=None %}
 </section>
 {% endwith %}

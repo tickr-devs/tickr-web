@@ -1966,6 +1966,33 @@ msgstr "No se rechazó ninguna señal."
 msgid "More"
 msgstr "Más"
 
+msgid "Your account is well protected"
+msgstr "Su cuenta está bien protegida"
+
+msgid "Your account is protected with a passkey"
+msgstr "Su cuenta está protegida con una llave de acceso"
+
+msgid "Add a passkey to protect your account"
+msgstr "Añada una llave de acceso para proteger su cuenta"
+
+msgid "authenticator app on"
+msgstr "app de autenticación activada"
+
+msgid "authenticator app off"
+msgstr "app de autenticación desactivada"
+
+msgid "%(counter)s passkey"
+msgid_plural "%(counter)s passkeys"
+msgstr[0] "%(counter)s llave de acceso"
+msgstr[1] "%(counter)s llaves de acceso"
+msgstr[2] "%(counter)s llaves de acceso"
+
+msgid "%(counter)s recovery code left"
+msgid_plural "%(counter)s recovery codes left"
+msgstr[0] "Queda %(counter)s código de recuperación"
+msgstr[1] "Quedan %(counter)s códigos de recuperación"
+msgstr[2] "Quedan %(counter)s códigos de recuperación"
+
 msgid "Admins"
 msgstr "Administradores"
 
