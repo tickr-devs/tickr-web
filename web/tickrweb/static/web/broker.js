@@ -63,13 +63,20 @@
   const shownGeneration = (env) => (env.active ? env.active.generation : null);
   const canChange = (env) => Boolean(workerKey && owner && !env.change);
 
+  // A step's state: the bar's colour and, for screen readers, a hidden word (done / not yet).
+  const step = (card, name, on) => {
+    const li = e(card, name);
+    li.classList.toggle('on', on);
+    li.querySelector('.sr').textContent = on ? words['step-done'] : words['step-todo'];
+  };
   // One card's facts from GET /broker; the boxes of a step under way are left as they are.
   const fill = (card) => {
     const { env } = card;
     const a = env.active;
     const c = env.change;
-    e(card, 'title').textContent = env.real_money ? words.real : words.paper;
-    card.el.classList.toggle('brk-real', Boolean(env.real_money));
+    const real = env.real_money === true; // the contract types it; anything but true claims no real money
+    e(card, 'title').textContent = real ? words.real : words.paper;
+    card.el.classList.toggle('brk-real', real);
     const state = a ? a.state : (c && c.kind === 'replace' ? 'checking' : 'none');
     const pill = e(card, 'state');
     pill.textContent = words[`state-${state}`] || words['state-unknown']; // a state this page has no word for claims nothing
@@ -80,22 +87,29 @@
     e(card, 'account-row').hidden = !account;
     e(card, 'account').textContent = account || '';
     e(card, 'art-key').textContent = last4 ? `•••• ${last4}` : '';
-    // Three steps lit as far as the bot reports: a key saved, its account found, trading with it
-    // (for real money only once live trading is on in the app). The key's last four sit in the header.
-    e(card, 'step-key').classList.toggle('on', Boolean(last4));
-    e(card, 'step-account').classList.toggle('on', Boolean(account));
-    e(card, 'step-trading').classList.toggle('on', state === 'working' && (!env.real_money || Boolean(env.live_on)));
+    // Three steps lit as a prefix, as far as the bot reports: a key saved (active, or a replacement
+    // under way), its account found, trading with it. Trading needs a working key, no removal under
+    // way, and typed environment fields: paper, or real money with live trading on in the app.
+    // The key's last four sit in the header.
+    const removing = Boolean(c) && (c.kind === 'remove_when_flat' || c.kind === 'remove_now');
+    const keySaved = Boolean(a) || (Boolean(c) && c.kind === 'replace');
+    const accountFound = keySaved && typeof account === 'string' && account !== '';
+    const trading = accountFound && state === 'working' && !removing
+      && (env.real_money === false || (real && env.live_on === true));
+    step(card, 'step-key', keySaved);
+    step(card, 'step-account', accountFound);
+    step(card, 'step-trading', trading);
     e(card, 'checked-row').hidden = !(a && readable(a.checked_at));
     e(card, 'checked').textContent = a && readable(a.checked_at) ? `${date(a.checked_at)} ET` : '';
     e(card, 'change-row').hidden = !c;
     e(card, 'change').textContent = c
       ? [words[`kind-${c.kind}`] || words['kind-other'], words[`change-${c.state}`]].filter((w) => w).join(' · ') : '';
-    e(card, 'live-row').hidden = !env.real_money;
-    e(card, 'live').textContent = env.live_on ? words['live-on'] : (env.live_ready ? words['live-ready'] : words['live-not-ready']);
-    e(card, 'real').hidden = !env.real_money;
-    e(card, 'facts').hidden = !a && !c && !env.real_money; // nothing to list for an empty paper card
+    e(card, 'live-row').hidden = !real;
+    e(card, 'live').textContent = env.live_on === true ? words['live-on'] : (env.live_ready ? words['live-ready'] : words['live-not-ready']);
+    e(card, 'real').hidden = !real;
+    e(card, 'facts').hidden = !a && !c && !real; // nothing to list for an empty paper card
     e(card, 'cancel').hidden = !a; // with no key the form is the card itself
-    e(card, 'risk-row').hidden = !env.real_money;
+    e(card, 'risk-row').hidden = !real;
 
     const stepping = card.flow !== null;
     const open = !e(card, 'form').hidden || !e(card, 'remove-box').hidden;

@@ -24,7 +24,7 @@
 <template data-env>
 <section class="card brk" data-env>
 <div class="brk-art"><span class="it">{% include "icons/key.svg" %}</span><span class="sp"><b data-e="title"></b><small class="num" data-e="art-key"></small></span><span class="pill" data-e="state"></span></div>
-<ol class="bsteps" data-e="steps"><li data-e="step-key">{% translate "Key saved" %}</li><li data-e="step-account">{% translate "Account found" %}</li><li data-e="step-trading">{% translate "Trading" %}</li></ol>
+<ol class="bsteps" data-e="steps"><li data-e="step-key">{% translate "Key saved" %}<span class="sr"></span></li><li data-e="step-account">{% translate "Account found" %}<span class="sr"></span></li><li data-e="step-trading">{% translate "Trading" %}<span class="sr"></span></li></ol>
 <dl class="kv" data-e="facts">
 <div data-e="account-row"><dt>{% translate "Account" %}</dt><dd data-e="account"></dd></div>
 <div data-e="checked-row"><dt>{% translate "Last check" %}</dt><dd class="num" data-e="checked"></dd></div>
@@ -64,7 +64,7 @@
 </template>
 <template data-words>
 <span data-k="connect">{% translate "Connect a key" %}</span><span data-k="replace">{% translate "Replace key" %}</span><span data-k="kind-other">{% translate "A key change is under way" %}</span>
-<span data-k="paper">{% translate "Paper trading" %}</span><span data-k="real">{% translate "Live trading" %}</span>
+<span data-k="step-done">{% translate "done" %}</span><span data-k="step-todo">{% translate "not yet" %}</span><span data-k="paper">{% translate "Paper trading" %}</span><span data-k="real">{% translate "Live trading" %}</span>
 <span data-k="state-working">{% translate "Working" %}</span><span data-k="state-checking">{% translate "Checking" %}</span><span data-k="state-refused">{% translate "Refused" %}</span><span data-k="state-none">{% translate "Not connected" %}</span><span data-k="state-unknown">{% translate "Not known to this page" %}</span>
 <span data-k="kind-replace">{% translate "New key being connected" %}</span><span data-k="kind-remove_when_flat">{% translate "Removal when flat" %}</span><span data-k="kind-remove_now">{% translate "Removal under way" %}</span>
 <span data-k="change-waiting_flat">{% translate "waits for no open position" %}</span><span data-k="change-restart_pending">{% translate "waits for the bot to restart" %}</span><span data-k="change-applying">{% translate "being applied" %}</span><span data-k="change-refused">{% translate "refused" %}</span>

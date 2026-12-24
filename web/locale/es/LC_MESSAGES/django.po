@@ -1975,3 +1975,9 @@ msgstr "Cuenta encontrada"
 
 msgid "Trading"
 msgstr "Operando"
+
+msgid "done"
+msgstr "hecho"
+
+msgid "not yet"
+msgstr "aún no"
