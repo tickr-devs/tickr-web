@@ -5,15 +5,21 @@
 {% block content %}
 <div class="ph"><h1 class="h1">{% translate "Early access" %}</h1></div>
 <p class="lede">{% translate "People who asked for early access on the site. Invite confirmed addresses: each gets an account and an email to sign in." %}</p>
+{% if rows %}<div class="bstats ptiles">
+<div class="card bst"><span class="lbl">{% translate "Signed up" %}</span><b class="num">{{ counts.all }}</b></div>
+<div class="card bst"><span class="lbl">{% translate "Confirmed, not invited yet" %}</span><b class="num">{{ invitable }}</b></div>
+<div class="card bst"><span class="lbl">{% translate "Waiting for confirmation" %}</span><b class="num{% if not counts.waiting %} dim{% endif %}">{{ counts.waiting }}</b></div>
+<div class="card bst"><span class="lbl">{% translate "Has an account" %}</span><b class="num">{{ counts.member }}</b></div>
+</div>{% endif %}
 <form method="post">{% csrf_token %}
 <section class="card">
-{% if rows %}
-<div class="scroll"><table class="tb pick">
+{% if rows %}<div class="ch">{% translate "Sign-ups" as t %}{% include "app/label.html" with text=t %}<span class="cn num">{{ counts.all }}</span></div>
+<div class="scroll plist"><table class="tb pick">
 <thead><tr><th class="c"><span class="sr">{% translate "Invite" %}</span></th><th>{% translate "Email" %}</th><th>{% translate "Language" %}</th><th>{% translate "Signed up" %}</th><th>{% translate "Status" %}</th></tr></thead>
 <tbody>
 {% for r in rows %}<tr>
 <td class="c">{% if r.state == "confirmed" %}<input type="checkbox" name="invite" value="{{ r.s.pk }}" aria-label="{% blocktranslate with email=r.s.email %}Invite {{ email }}{% endblocktranslate %}">{% endif %}</td>
-<td class="full">{{ r.s.email }}</td>
+<td class="full"><span class="av" aria-hidden="true">{{ r.s.email|first|upper }}</span>{{ r.s.email }}</td>
 <td data-l="{% translate 'Language' %}">{{ r.s.get_lang_display }}</td>
 <td class="num dim" data-l="{% translate 'Signed up' %}">{{ r.s.signed_up_at|date:"M j, Y" }}</td>
 <td>{% if r.state == "member" %}<span class="badge green">{% translate "Has an account" %}</span>{% elif r.state == "confirmed" %}<span class="badge amber">{% translate "Confirmed" %}</span>{% else %}<span class="badge">{% translate "Waiting for confirmation" %}</span>{% endif %}</td>

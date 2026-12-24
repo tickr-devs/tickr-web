@@ -408,3 +408,17 @@ def test_the_phone_tab_bar_marks_the_page_and_more_for_the_menus_pages():
         assert tabs.count('aria-current="page"') == 1, path
     css = (BASE / "tickrweb" / "static" / "web" / "app.css").read_text()
     assert "html:not(.js) .tabs [data-more]{display:none}" in css  # More needs app.js
+
+
+def test_people_and_early_access_count_what_their_lists_hold():
+    owner = _owner_client("en")
+    html = owner.get("/app/people").content.decode()
+    tiles = html.split('class="bstats ptiles"')[1].split("</div>\n</div>")[0]
+    assert "Accounts" in tiles and "Signed in this week" in tiles and "Never signed in" in tiles
+    assert '<span class="av" aria-hidden="true">O</span>owner@example.com' in html
+    html = owner.get("/app/early-access").content.decode()
+    tiles = html.split('class="bstats ptiles"')[1].split("</div>\n</div>")[0]
+    # One confirmed sign-up without an account: invitable, none waiting, none with an account.
+    assert re.findall(r'<b class="num[^"]*">(\d+)</b>', tiles) == ["1", "1", "0", "0"]
+    assert '<span class="av" aria-hidden="true">E</span>eva@example.com' in html
+
