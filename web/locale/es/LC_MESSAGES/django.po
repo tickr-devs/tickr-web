@@ -2057,3 +2057,28 @@ msgstr "{safe} con un stop vigente"
 msgctxt "price"
 msgid "Now"
 msgstr "Ahora"
+
+msgid "{pct} used today"
+msgstr "{pct} usado hoy"
+
+msgid "largest now {usd}"
+msgstr "la mayor ahora {usd}"
+
+msgid "{n} open now"
+msgstr "{n} abiertas ahora"
+
+msgid "{n} working now"
+msgstr "{n} en curso ahora"
+
+msgid "entries until {entry} · flat by {flat} ET"
+msgstr "entradas hasta las {entry} · sin posiciones a las {flat} ET"
+
+msgid "Trading day"
+msgstr "Día de trading"
+
+msgid "Last entry"
+msgstr "Última entrada"
+
+msgctxt "trading day"
+msgid "Flat"
+msgstr "Sin posiciones"

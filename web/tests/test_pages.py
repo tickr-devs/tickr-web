@@ -251,7 +251,7 @@ def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
     # The tour's only write: the account's mark, once, when the account has none.
     sent = "if (marked === false) live.send('POST', '/account/onboarding/tour-seen', {})"
     assert overview.count("live.send(") == 1 and sent in overview
-    assert "watches: ['status', 'account']" in (static / "settings.js").read_text()
+    assert "watches: ['status', 'account', 'jobs']" in (static / "settings.js").read_text()
     # The only write: sign-out, after a hold, once.
     devices = (static / "devices.js").read_text()
     assert devices.count("live.send('DELETE'") == 1 and devices.count("b-held") == 2
@@ -397,6 +397,19 @@ def test_the_daily_loss_limit_in_force_is_one_rule_for_every_page():
         assert "limits_in_force" not in js.split("(function")[1]
     # Settings: while the amount is unknown a dash, never the dollar setting as the limit.
     assert "value: now === null ? '—' : now" in (static / "settings.js").read_text()
+
+
+def test_settings_show_the_use_of_each_limit_and_the_trading_day_from_the_bot():
+    owner = _owner_client("en")
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        html = owner.get("/app/settings").content.decode()
+    assert 'class="card sday" data-f="day" hidden' in html and "template data-icons" in html
+    js = (BASE / "tickrweb" / "static" / "web" / "settings.js").read_text()
+    # The day hides without a session or its entry and flat times; a use it cannot measure is
+    # left out, never shown as zero.
+    hide = "if (!ss || !Number.isFinite(entry) || !Number.isFinite(flat)) { card.hidden = true;"
+    assert hide in js
+    assert "if (!Number.isFinite(limit) || limit <= 0 || !Number.isFinite(used)) return null;" in js
 
 
 def test_the_frame_shows_the_bot_capsule_only_where_the_page_reads_the_bot():

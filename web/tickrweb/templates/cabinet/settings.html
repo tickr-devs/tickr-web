@@ -8,6 +8,7 @@
 {% if bot_api %}
 <script src="{% static 'web/live.js' %}" defer></script>
 <script src="{% static 'web/limits.js' %}" defer></script>
+<script src="{% static 'web/day.js' %}" defer></script>
 <script src="{% static 'web/settings.js' %}" defer></script>
 <div data-bot-api="{{ bot_api }}">
 <section class="card" data-signin hidden>
@@ -16,10 +17,16 @@
 <button class="b-pri" type="button" data-signin-go><span class="kg">{% include "icons/key.svg" %}</span>{% translate "Sign in with a passkey" %}</button>
 <p class="ferr" data-signin-err role="alert" hidden></p>
 </section>
-<div data-live aria-busy="true" hidden>
-{% translate "Risk" as t %}{% include "app/label.html" with text=t %}
-<section class="card srs" data-f="rows"></section>
+<div class="sgrid" data-live aria-busy="true" hidden>
+<section class="card srs"><div class="ch">{% translate "Risk" as t %}{% include "app/label.html" with text=t %}</div>
+<div data-f="rows"></div>
 <p class="note" data-f="none" hidden>{% translate "Your bot reports no protection settings yet." %}</p>
+</section>
+<section class="card sday" data-f="day" hidden><div class="ch">{% translate "Trading day" as t %}{% include "app/label.html" with text=t %}<span class="note num" data-f="day-note"></span></div>
+<div class="obar tl" aria-hidden="true"><i class="pre" data-f="seg-pre"></i><i class="reg" data-f="seg-reg"></i><i class="aft" data-f="seg-aft"></i><span class="mk le" data-f="mk-entry"></span><span class="mk fl" data-f="mk-flat"></span><span class="now" data-f="now"></span></div>
+<div class="oticks num" data-f="ticks" aria-hidden="true"></div>
+<p class="olegend"><span><i class="pre"></i>{% translate "Pre-market · stop watched by the bot" %}</span><span><i class="reg"></i>{% translate "Regular session · stop at the broker" %}</span><span data-f="leg-aft"><i class="aft"></i>{% translate "After hours · stop watched by the bot" %}</span><span><i class="le"></i>{% translate "Last entry" %}</span><span><i class="fl"></i>{% translate "Flat" context "trading day" %}</span></p>
+</section>
 </div>
 <p class="ban error" data-down role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "Your bot does not answer right now. The page tries again in a minute." %}</span></p>
 <template data-words>
@@ -31,16 +38,18 @@
 <span data-k="risk.max_working_entries">{% translate "Entries working" %}</span><span data-k="risk.max_working_entries-note">{% translate "At most this many buy orders waiting at once." %}</span>
 <span data-k="risk.stop_out_streak_limit">{% translate "Stops in a row" %}</span><span data-k="risk.stop_out_streak_limit-note">{% translate "After this many trades in a row closed at a loss by their stop, no new entries today." %}</span>
 <span data-k="cooldown">{% translate "Pause after a loss" %}</span><span data-k="cooldown-note">{% translate "No new entry in a stock for this long after a trade in it closed at a loss." %}</span>
+<span data-k="used-today">{% translate "{pct} used today" %}</span><span data-k="largest">{% translate "largest now {usd}" %}</span><span data-k="open-now">{% translate "{n} open now" %}</span><span data-k="working-now">{% translate "{n} working now" %}</span>
+<span data-k="day-note">{% translate "entries until {entry} · flat by {flat} ET" %}</span><span data-k="close">{% translate "{time} close" %}</span>
 <span data-k="off">{% translate "Off" context "setting" %}</span><span data-k="minutes">{% translate "{n} min" %}</span><span data-k="tightened">{% translate "Tightened at {time} ET" %}</span><span data-k="or-share">{% translate "{usd} or {pct} of account" %}</span>
 <span data-k="err-cancel">{% translate "Sign-in was cancelled. Try again." %}</span><span data-k="err-refused">{% translate "This passkey cannot open your bot." %}</span><span data-k="err-down">{% translate "Sign-in is not available right now. Try again later." %}</span>
 </template>
+<template data-icons><span data-i="stop">{% include "icons/stop.svg" %}</span><span data-i="scale">{% include "icons/scale.svg" %}</span><span data-i="alert">{% include "icons/alert.svg" %}</span><span data-i="list">{% include "icons/list.svg" %}</span><span data-i="send">{% include "icons/send.svg" %}</span><span data-i="clock">{% include "icons/clock.svg" %}</span></template>
 </div>
 {% endif %}
-{% translate "Always on" as t %}{% include "app/label.html" with text=t %}
-<section class="card srs">
-<div class="srow"><div class="sl"><b>{% translate "A stop on every position" %}</b><span>{% translate "At your broker 9:30–16:00 ET; the bot watches it before and after." %}</span></div><span class="lock">{% include "icons/lock.svg" %}{% translate "Fixed" %}</span></div>
-<div class="srow"><div class="sl"><b>{% translate "One send per decision" %}</b><span>{% translate "Every order is recorded before it is sent, and never sent twice." %}</span></div><span class="lock">{% include "icons/lock.svg" %}{% translate "Fixed" %}</span></div>
-<div class="srow"><div class="sl"><b>{% translate "Flat by the end of after-hours" %}</b><span>{% translate "No position is held overnight." %}</span></div><span class="lock">{% include "icons/lock.svg" %}{% translate "Fixed" %}</span></div>
+<section class="card srs salw"><div class="ch">{% translate "Always on" as t %}{% include "app/label.html" with text=t %}</div>
+<div class="srow"><span class="sic" style="--c:var(--green)">{% include "icons/shield.svg" %}</span><div class="sl"><b>{% translate "A stop on every position" %}</b><span>{% translate "At your broker 9:30–16:00 ET; the bot watches it before and after." %}</span></div><span class="lock">{% include "icons/lock.svg" %}{% translate "Fixed" %}</span></div>
+<div class="srow"><span class="sic" style="--c:var(--green)">{% include "icons/send.svg" %}</span><div class="sl"><b>{% translate "One send per decision" %}</b><span>{% translate "Every order is recorded before it is sent, and never sent twice." %}</span></div><span class="lock">{% include "icons/lock.svg" %}{% translate "Fixed" %}</span></div>
+<div class="srow"><span class="sic" style="--c:var(--green)">{% include "icons/moon.svg" %}</span><div class="sl"><b>{% translate "Flat by the end of after-hours" %}</b><span>{% translate "No position is held overnight." %}</span></div><span class="lock">{% include "icons/lock.svg" %}{% translate "Fixed" %}</span></div>
 </section>
 <div class="card bctl">{% include "icons/apps.svg" %}<span class="sp"><b>{% translate "Change settings in the apps." %}</b><span class="note">{% translate "A looser setting needs your passkey on your signed-in Mac or iPhone. This page is read only." %}</span></span><a class="b-sec sm" href="{% url 'apps' %}">{% translate "Open the apps" %}</a></div>
 {% endblock %}
