@@ -72,15 +72,18 @@
       a.style.strokeDashoffset = `${-from}`;
       a.style.visibility = share > 0 ? '' : 'hidden'; // a round cap paints a dot even for an empty dash
     };
-    // Each arc with a count above zero keeps at least MIN_ARC; with both, the two gaps between
-    // them come out of the larger arc, so a single won or lost trade among many still shows.
+    // The arcs share the ring less the gaps between them (two when both show), each by its count's
+    // share of all trades (flat ones leave room empty). An arc with a count above zero keeps at
+    // least MIN_ARC, and only a real overflow comes out of the larger arc, so equal counts draw
+    // equal arcs and a single won or lost trade among many still shows.
     const both = won > 0 && lost > 0;
     const gaps = both ? 2 * RING_GAP : 0;
-    let w = won ? Math.max(MIN_ARC, (won / n) * PERCENT) : 0;
-    let l = lost ? Math.max(MIN_ARC, (lost / n) * PERCENT) : 0;
+    const room = PERCENT - gaps;
+    let w = won ? Math.max(MIN_ARC, (won / n) * room) : 0;
+    let l = lost ? Math.max(MIN_ARC, (lost / n) * room) : 0;
     const over = w + l + gaps - PERCENT;
-    if (both && w >= l) w -= Math.max(gaps, over);
-    else if (both) l -= Math.max(gaps, over);
+    if (over > 0 && w >= l) w -= over;
+    else if (over > 0) l -= over;
     arc('won-arc', w, 0);
     arc('lost-arc', l, w + (both ? RING_GAP : 0));
     const gross = f('gross');
