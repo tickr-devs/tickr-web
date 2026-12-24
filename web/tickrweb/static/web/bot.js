@@ -12,7 +12,8 @@
   const SKIPPED = 'skipped'; // the filter of the signals not taken (GET /skipped)
   const journal = document.querySelector('[data-journal]');
   const reasonsEl = document.getElementById('reason-words');
-  const reasons = reasonsEl ? JSON.parse(reasonsEl.textContent) : null; // null: the bot's own words
+  if (!reasonsEl) return; // cabinet/bot.html always carries the apps' words when it reads the bot
+  const reasons = JSON.parse(reasonsEl.textContent);
   const SMALL_PRICE = 1; // prices below $1 show 4 decimals, others 2 (as the apps)
 
   // US formats in both languages (English and US Spanish), as the apps.

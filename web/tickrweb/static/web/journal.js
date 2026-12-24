@@ -60,8 +60,8 @@
       case 'stop-moved': return ['j-stop-moved', 'green2', joined(e.symbol, stop !== null ? say('j-to', stop) : null), 'entry'];
       case 'exit-requested': return ['j-exit', 'blue2', joined(e.symbol), 'exit'];
       case 'trade-closed': return ['j-closed', 'mut', joined(e.symbol), 'exit'];
-      case 'fence-set': return ['j-fence', 'amber2', joined(e.symbol, reasons && e.subject ? fenceTitle(e.subject, reasons, !e.symbol) : words['j-blocked']), 'check'];
-      case 'fence-cleared': return ['j-cleared', 'green2', joined(e.symbol, reasons && e.subject ? fenceTitle(e.subject, reasons, !e.symbol) : words['j-unblocked']), 'check'];
+      case 'fence-set': return ['j-fence', 'amber2', joined(e.symbol, e.subject ? fenceTitle(e.subject, reasons, !e.symbol) : words['j-blocked']), 'check'];
+      case 'fence-cleared': return ['j-cleared', 'green2', joined(e.symbol, e.subject ? fenceTitle(e.subject, reasons, !e.symbol) : words['j-unblocked']), 'check'];
       case 'command-done': return ['j-done', 'green2', command(e, reasons), 'check'];
       case 'command-refused': return ['j-refused', 'amber2', command(e, reasons), 'check'];
       default: return null;
@@ -114,7 +114,7 @@
   // The title a fence or command event's cause starts with, as part() writes it (a fence keyed by
   // its symbol); null for other events.
   const titleOf = (e, reasons) => {
-    if (!reasons || typeof e.subject !== 'string' || !e.subject) return null;
+    if (typeof e.subject !== 'string' || !e.subject) return null;
     if (e.kind === 'fence-set' || e.kind === 'fence-cleared') return fenceTitle(e.subject, reasons);
     if (e.kind === 'command-done' || e.kind === 'command-refused') return commandTitle(e.subject, reasons);
     return null;
@@ -152,7 +152,7 @@
     // person.
     const text = typeof e.cause === 'string' && e.cause && !CODE_ONLY.test(e.cause) ? e.cause : null;
     const codes = Array.isArray(e.cause_codes) ? e.cause_codes : [];
-    if (!codes.length || !reasons) return text;
+    if (!codes.length) return text;
     const parts = codes.map((c) => (c && typeof c.code === 'string'
       ? part(c.code, c.params && typeof c.params === 'object' ? c.params : {}, reasons, locale) : null));
     return parts.every((x) => x !== null) ? parts.join(PART_SEP) : text;
@@ -167,7 +167,7 @@
   // reasons (views._reason_words in the page's language: prose, refusals, gates, fence_reasons as
   // {code: [{names, text}]}, refusal_titles, fence_titles, command_titles as {code: text}, other
   // as {refusal, fence, command}; with it a fence and a command are named by their titles and
-  // each event's cause shows under its line; null for neither); why (false: titles only, no
+  // each event's cause shows under its line; both pages always pass it); why (false: titles only, no
   // causes, as the Overview). Returns the count of known lines per group and
   // in all, for the filter's counts (null when the day cannot be read or none of its events is
   // known), and how many lines are hidden.
@@ -190,7 +190,7 @@
       k.textContent = words[tag];
       const x = document.createElement('span');
       x.textContent = text;
-      let said = opts.reasons && opts.why !== false ? why(e, opts.reasons, opts.locale) : null;
+      let said = opts.why !== false ? why(e, opts.reasons, opts.locale) : null;
       // A cause that starts with the title it names on the line says the rest only (as the apps).
       const lead = said ? titleOf(e, opts.reasons) : null;
       if (lead && said.startsWith(`${lead}${DETAIL_SEP}`)) said = said.slice(lead.length + DETAIL_SEP.length);
