@@ -1966,3 +1966,6 @@ msgstr "Regla del bot"
 
 msgid "No signal was refused."
 msgstr "No se rechazó ninguna señal."
+
+msgid "More"
+msgstr "Más"

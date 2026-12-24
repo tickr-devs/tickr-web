@@ -19,6 +19,9 @@
 // - brokerGrant(request) runs the fresh passkey check for one broker-key step at tickr-auth
 //   (POST /passkey/challenge with purpose broker-key, then POST /broker/grant) and resolves to the
 //   grant; nothing of it is kept.
+// - The side bar's state capsule ([data-cap], app/shell.html) shows the bot's state and trading mode
+//   from GET /status: from the page's own "status" watch, or a watch of its own ("cap") that the
+//   page's render never sees.
 // Words come from the page's <template data-words>; this file holds none.
 (function () {
   const CLIENT = 'tickr-web'; // tickr-auth [grant] web_clients: the site's client id
@@ -45,6 +48,22 @@
     };
   };
 
+  const CAP = 'cap'; // the capsule's own watch name, when the page does not watch /status
+  const cap = document.querySelector('[data-cap]');
+  const capWords = {};
+  if (cap) cap.querySelector('template[data-cap-words]').content.querySelectorAll('[data-k]')
+    .forEach((w) => { capWords[w.dataset.k] = w.textContent; });
+  // The capsule from a /status answer (status-response-v1); hidden while it holds no status.
+  const paintCap = (doc) => {
+    if (!cap) return;
+    const s = doc && typeof doc === 'object' ? doc.status : null;
+    if (!s || typeof s !== 'object') { cap.hidden = true; return; }
+    cap.querySelector('[data-cap-state]').textContent = capWords[s.bot_state] || capWords.unknown;
+    cap.querySelector('[data-cap-env]').textContent = capWords[`env-${s.environment}`] || s.environment;
+    cap.dataset.state = s.bot_state === 'running' ? 'on' : 'off';
+    cap.hidden = false;
+  };
+
   function start(box, options) {
     const api = box.dataset.botApi;
     const words = {};
@@ -68,9 +87,12 @@
       socket = null;
       if (old) old.close();
     };
-    const fallen = () => { down.hidden = false; };
+    // The side bar's capsule shows only a state the page holds now: cleared when the bot stops
+    // answering or the session ends, painted again by the next status.
+    const fallen = () => { down.hidden = false; paintCap(null); };
     const showSignin = () => {
       drop();
+      paintCap(null);
       box.dispatchEvent(new CustomEvent('tickr:signin')); // the page hides what it showed for the session
       down.hidden = true;
       live.hidden = true;
@@ -116,6 +138,7 @@
         // A watch is a name read at /<name>, or { watch, path } for a path a name cannot spell.
         const watches = options.watches.map((w) => (typeof w === 'string'
           ? { watch: w, path: `/${w}`, have: null } : { watch: w.watch, path: w.path, have: null }));
+        if (cap && !watches.some((w) => w.path === '/status')) watches.push({ watch: CAP, path: '/status', have: null });
         ws.send(JSON.stringify({ type: 'watch', id: 'w1', watches }));
         if (active) {
           ws.send(JSON.stringify({ type: 'request', id: 'a1', method: 'POST', path: '/web/session/active', key: null, body: null }));
@@ -136,7 +159,9 @@
         }
         if (frame.type === 'reply' && frame.id === 'w1' && frame.status !== OK) { fail(); return; }
         if (frame.type !== 'doc') return;
+        if (frame.watch === CAP) { paintCap(frame.status === OK ? frame.body : null); return; }
         docs[frame.watch] = frame.status === OK ? frame.body : null;
+        if (frame.watch === 'status') paintCap(docs.status);
         const shown = options.render(docs, frame.watch); // true shown, false unreadable, else not yet
         if (shown === false) fallen();
         if (shown !== true) return;
