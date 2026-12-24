@@ -412,30 +412,41 @@ def test_the_phone_tab_bar_marks_the_page_and_more_for_the_menus_pages():
     assert "html:not(.js) .tabs [data-more]{display:none}" in css  # More needs app.js
 
 
+def _tiles(html):
+    tiles = html.split('class="bstats ptiles"')[1].split("</div>\n</div>")[0]
+    pairs = re.findall(r'<span class="lbl">([^<]+)</span><b class="num[^"]*">(\d+)</b>', tiles)
+    return {label: int(n) for label, n in pairs}
+
+
 def test_people_and_early_access_count_what_their_lists_hold():
     owner = _owner_client("en")
     users = get_user_model().objects
-    for email in ("new@example.com", "old@example.com", "gone@example.com"):
+    emails = ("week@example.com", "old@example.com", "never1@example.com", "never2@example.com",
+              "never3@example.com", "gone@example.com")
+    for email in emails:
         call_command("invite", email)
-    users.filter(email="new@example.com").update(last_login=None)
+    now = timezone.now()
+    users.filter(email="week@example.com").update(last_login=now - timedelta(days=1))
     users.filter(email="old@example.com").update(
-        last_login=timezone.now() - timedelta(days=views.RECENT_DAYS + 1)
+        last_login=now - timedelta(days=views.RECENT_DAYS + 1)
     )
+    users.filter(email__startswith="never").update(last_login=None)
     users.filter(email="gone@example.com").update(is_active=False)
     html = owner.get("/app/people").content.decode()
-    tiles = html.split('class="bstats ptiles"')[1].split("</div>\n</div>")[0]
-    # Active: the owner (just signed in), new (never) and old (before the week); gone is inactive.
-    assert re.findall(r'<b class="num[^"]*">(\d+)</b>', tiles) == ["3", "1", "1", "1"]
+    # Active: the owner and week (this week), old (before it), three never; gone is inactive.
+    assert _tiles(html) == {
+        "Accounts": 6, "Admins": 1, "Signed in this week": 2, "Never signed in": 3,
+    }
     assert '<span class="av" aria-hidden="true">O</span>owner@example.com' in html
-    now = timezone.now()
-    Subscriber.objects.create(email="wait@example.com", lang="en", signed_up_at=now)
-    Subscriber.objects.create(
-        email="new@example.com", lang="en", signed_up_at=now, confirmed_at=now
-    )
+    for email in ("wait1@example.com", "wait2@example.com"):
+        Subscriber.objects.create(email=email, lang="en", signed_up_at=now)
+    for email in ("week@example.com", "old@example.com", "never1@example.com"):
+        Subscriber.objects.create(email=email, lang="en", signed_up_at=now, confirmed_at=now)
     html = owner.get("/app/early-access").content.decode()
-    tiles = html.split('class="bstats ptiles"')[1].split("</div>\n</div>")[0]
-    # Eva confirmed without an account, one waiting, one with an account: 3 in all.
-    assert re.findall(r'<b class="num[^"]*">(\d+)</b>', tiles) == ["3", "1", "1", "1"]
-    assert "Sign-ups" in tiles and "With an account" in tiles
+    # Eva confirmed without an account, two waiting, three with an account: 6 in all.
+    assert _tiles(html) == {
+        "Sign-ups": 6, "Confirmed, not invited yet": 1, "Waiting for confirmation": 2,
+        "With an account": 3,
+    }
     assert '<span class="av" aria-hidden="true">E</span>eva@example.com' in html
 
