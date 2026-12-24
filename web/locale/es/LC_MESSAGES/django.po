@@ -2044,3 +2044,19 @@ msgstr "cierre {time}"
 
 msgid "20:00 close"
 msgstr "cierre 20:00"
+
+msgid "{gross} before fees · {fees} fees"
+msgstr "{gross} antes de comisiones · {fees} comisiones"
+
+msgid "{won} won · {lost} lost"
+msgstr "{won} ganadas · {lost} perdidas"
+
+msgid "{safe} with a stop in force"
+msgstr "{safe} con un stop vigente"
+
+msgctxt "price"
+msgid "Now"
+msgstr "Ahora"
+
+msgid "watched by the bot"
+msgstr "vigilado por el bot"

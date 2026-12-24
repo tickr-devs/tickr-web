@@ -139,7 +139,8 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--prim);ve
   .tb tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:12px 0;border-top:1px solid var(--line)}
   .tb tr:first-child{border-top:0}
   .tb td{display:block;padding:0!important;border:0;text-align:left!important}
-  .tb td.full{flex-basis:100%}
+  .tb td.full,.tb td.spk{flex-basis:100%}
+  .tb td.spk .bspark{width:100%}
   .tb.keep thead{display:table-header-group}
   .tb.keep tr{display:table-row}
   .tb.keep td{display:table-cell;padding:8px 6px!important}
@@ -231,7 +232,14 @@ ul.errorlist{margin:6px 0 0;padding:0;list-style:none;font-size:13px;color:var(-
 /* Bot page, live (board Site2Bot): four stat tiles, positions, the apps strip. */
 .bstack:not([hidden]){display:flex;flex-direction:column;gap:16px}
 .bstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
-.bst{gap:6px}.bst b{font-size:28px;font-weight:700;letter-spacing:-.03em}.bst small{font-size:15px;font-weight:500;color:var(--dim)}
+.bst{gap:8px}.bst b{font:700 28px/1.1 var(--mono);letter-spacing:-.02em}.bst b.pos{color:var(--green2)}.bst b.neg{color:var(--pink2)}
+.bst small{font-size:15px;font-weight:500;color:var(--dim)}.bst .note{font-size:12.5px}
+.bmeter{display:block;height:6px;border-radius:99px;background:var(--line);overflow:hidden}
+.bmeter i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--green))}
+.bspark{display:block;width:140px;height:28px}
+.bspark .ln{fill:none;stroke:var(--dim);stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.pos>.bspark .ln{stroke:var(--green)}.neg>.bspark .ln{stroke:var(--pink)}
+.bspark .en{stroke:var(--dim);stroke-dasharray:3 4;opacity:.6;vector-effect:non-scaling-stroke}
 .tw{overflow-x:auto}.tw .tb{min-width:640px}
 @media (max-width:860px){.tw .tb{min-width:0}}.tb th.r,.tb td.r{text-align:right}
 .bctl{flex-direction:row;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px}.bctl>svg{width:22px;height:22px;color:var(--teal2);flex:none}

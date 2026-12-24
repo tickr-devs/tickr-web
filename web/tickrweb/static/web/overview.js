@@ -1,25 +1,21 @@
 // tickr.bot Overview, live (views.cabinet sets data-bot-api only for an admin when the site knows the
-// bot's API origin; board Site2Overview). Sign-in and the socket are the shared live.js. This file
-// watches /status for the Today card (state, environment, net after fees, the won/lost ring, open
-// positions), the Open positions card (with last prices and the unrealized result from /account)
-// and the daily loss gauge, /events for the Journal card: the newest lines (the shared journal.js).
-// /broker (broker-v1) fills the Broker card: per environment its key's state, and for real money
-// whether live trading is on. /jobs gives the trading day's hours for the day chart and sessions
-// bar, and each open position adds a /bars watch of that day for its minute line (rewatch).
-// Words come from the card's <template data-words>.
+// bot's API origin; board PSiteLook). Sign-in and the socket are the shared live.js. This file
+// watches /status for the Today card (state, environment, net after fees in the ring of won and lost
+// trades, the result before fees, the fees), /account for the open positions at the broker, /jobs
+// for the day's chart and sessions bar and, per open position, /bars for its card's minute line
+// (the shared day.js); the daily loss gauge, /events for the Journal card (the shared journal.js),
+// and /broker (broker-v1) for the Broker card: per environment its key's state, and for real money
+// whether live trading is on. Words come from the card's <template data-words>.
 (function () {
   const box = document.querySelector('[data-bot-api]');
-  if (!box || !window.TickrLive || !window.TickrJournal) return;
+  if (!box || !window.TickrLive || !window.TickrJournal || !window.TickrDay) return;
   const PERCENT = 100;
   const SMALL_PRICE = 1; // prices below $1 show 4 decimals, others 2 (as the apps)
   const LINES = 6; // journal lines shown, newest first (board Site2Overview)
   const RING_GAP = 2; // Today ring: gap between the won and lost arcs, in hundredths of the circle
-  const BARS = 'bars:'; // watch names of the minute bars, one per open position's symbol
   const VIEW_W = 1000; // the day chart's drawing width (viewBox units; the chart stretches to its card)
   const VIEW_H = 120; // the day chart's drawing height (viewBox units)
-  const SPARK_W = 200; // a position card's sparkline drawing width (viewBox units)
-  const SPARK_H = 40; // a position card's sparkline drawing height (viewBox units)
-  const EDGE = 8; // the day chart and sparkline: room left above and below the line, in viewBox units
+  const EDGE = 8; // the day chart: room left above and below the line, in viewBox units
   const MIN_ARC = 3; // Today ring: the shortest arc drawn for a count above zero, in hundredths
   const LINE_PAD = 6; // a position's stop line: margin at each end, as a share (1/6) of its span
   const journal = document.querySelector('[data-journal]');
@@ -36,7 +32,7 @@
     if (v === null || v === undefined) return '—';
     const n = Number(v);
     const abs = Math.abs(n).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return `${n < 0 ? '−' : ''}$${abs}`;
+    return `${n < 0 ? '−\u2060' : ''}$${abs}`; // the word joiner keeps the sign on the amount's line
   };
   const signed = (v) => (v !== null && v !== undefined && Number(v) > 0 ? `+${money(v)}` : money(v)); // a result: gains carry +
   const price = (v) => {
@@ -108,23 +104,8 @@
     f('guard').textContent = s.positions.length === 0 ? words['guard-none']
       : fill(words.guard, { open: s.positions.length, safe });
   };
-  const SVG = 'http://www.w3.org/2000/svg';
-  const svgEl = (tag, attrs) => {
-    const e = document.createElementNS(SVG, tag);
-    Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v));
-    return e;
-  };
   const clock = (ms) => new Date(ms).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/New_York' });
-  // The bot's day from GET /jobs: its session times, or null when /jobs is not read or has no
-  // session today (a weekend, a holiday) or its times are not in order.
-  const HOURS = ['premarket_open', 'regular_open', 'regular_close', 'extended_close'];
-  const session = () => {
-    const j = seen.jobs;
-    const ss = j && typeof j === 'object' && j.session && typeof j.session === 'object' ? j.session : null;
-    if (!ss || typeof ss.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ss.day)) return null; // a day that is not a date reads no bars
-    const t = HOURS.map((k) => Date.parse(ss[k]));
-    return t.every(Number.isFinite) && t[0] < t[1] && t[1] < t[2] && t[2] <= t[3] ? { day: ss.day, t } : null;
-  };
+  const session = () => window.TickrDay.session(seen.jobs);
   // The day under the Today numbers: the closed result before fees as a step line over the bot's
   // day (each closed trade adds its gross result when it closed), the day's sessions as a bar
   // under it on the same time axis, with the bot's now, and which stop protects in each session.
@@ -179,23 +160,6 @@
     day.querySelector('.ocurve').classList.toggle('neg', sum < 0);
     day.hidden = false;
   };
-  // A position's minute closes today (GET /bars for its symbol), drawn with its entry as a dashed
-  // line; nothing when the bars are not read or hold fewer than two closes.
-  const spark = (p) => {
-    const doc = seen[`${BARS}${p.symbol}`];
-    const closes = doc && typeof doc === 'object' && doc.symbol === p.symbol && Array.isArray(doc.bars)
-      ? doc.bars.map((b) => Number(b.close)).filter(Number.isFinite) : [];
-    if (closes.length < 2) return null;
-    const entry = Number(p.entry_price);
-    const lo = Math.min(entry, ...closes);
-    const hi = Math.max(entry, ...closes);
-    const y = (v) => SPARK_H - EDGE / 2 - (hi === lo ? 0 : (v - lo) / (hi - lo)) * (SPARK_H - EDGE);
-    const d = closes.map((v, i) => `${i ? 'L' : 'M'}${(i / (closes.length - 1) * SPARK_W).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
-    const svg = svgEl('svg', { class: 'ospark', viewBox: `0 0 ${SPARK_W} ${SPARK_H}`, preserveAspectRatio: 'none', 'aria-hidden': 'true', focusable: 'false' });
-    svg.append(svgEl('line', { class: 'en', x1: 0, x2: SPARK_W, y1: y(entry).toFixed(1), y2: y(entry).toFixed(1) }),
-      svgEl('path', { class: 'ln', d }));
-    return svg;
-  };
   const tone = (node, v) => {
     const n = v === null || v === undefined ? NaN : Number(v);
     node.classList.toggle('neg', n < 0);
@@ -224,7 +188,7 @@
       mid.append(chip);
       if (p.stop.price !== null) mid.append(el('span', 'num dim', fill(words['pos-stop'], { stop: price(p.stop.price) })));
       card.append(head, mid);
-      const chart = spark(p);
+      const chart = window.TickrDay.spark(seen[window.TickrDay.bars(p.symbol)], p, 'ospark');
       if (chart) card.append(chart);
       const stop = p.stop.price === null ? NaN : Number(p.stop.price);
       const entry = Number(p.entry_price);
@@ -334,9 +298,9 @@
 
   const render = (docs, watch) => {
     seen = docs;
-    if (watch === 'jobs' || watch.startsWith(BARS)) {
+    if (watch === 'jobs' || watch.startsWith(window.TickrDay.bars(''))) {
       if (docs.status && docs.status.status) {
-        if (watch === 'jobs') { follow(docs.status.status); fillDay(docs.status.status); }
+        if (watch === 'jobs') { follow(docs.status.status, docs.jobs); fillDay(docs.status.status); }
         else fillPositions(docs.status.status, docs.account ? docs.account.account : null);
       }
       return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
@@ -375,7 +339,7 @@
     env.hidden = false;
     fillToday(s, docs.account ? docs.account.account : null);
     fillDay(s);
-    follow(s);
+    follow(s, docs.jobs);
     fillPositions(s, docs.account ? docs.account.account : null);
     fillLimit(s, docs.account || null);
     return true;
@@ -385,20 +349,9 @@
   // and Daily loss limit are cards of their own: hide them all when the session ends.
   box.addEventListener('tickr:signin', () => { f('state').hidden = true; f('env').hidden = true; journal.hidden = true; positions.hidden = true; lim.hidden = true; brk.hidden = true; });
   const WATCHES = ['status', 'account', 'events', 'broker', { watch: 'onboarding', path: '/account/onboarding' }, 'jobs'];
-  // Each open position's minute bars of the bot's day (GET /bars), watched while it is open: the
-  // set follows the positions in /status and the day in /jobs, and changes only when they do.
-  let watched = 'null|'; // the base set's key (no day, no positions): the first status sends nothing
-  const follow = (s) => {
-    const day = session() ? session().day : null;
-    const syms = day ? [...new Set(s.positions.map((p) => p.symbol))].sort() : [];
-    const key = `${day}|${syms.join(',')}`;
-    if (key === watched) return;
-    watched = key;
-    live.rewatch([...WATCHES, ...syms.map((sym) => ({
-      watch: `${BARS}${sym}`, path: `/bars?symbol=${encodeURIComponent(sym)}&date=${day}`,
-    }))]);
-  };
   const live = window.TickrLive.start(box, { watches: WATCHES.slice(), render });
+  // Each open position's minute bars of the bot's day (GET /bars), watched while it is open.
+  const follow = window.TickrDay.follower(live, WATCHES);
   box.addEventListener('tickr:beat', () => { if (seen.status && seen.status.status) fillDay(seen.status.status); });
   ({ words } = live);
 })();
