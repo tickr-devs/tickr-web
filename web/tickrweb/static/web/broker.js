@@ -74,7 +74,7 @@
     const { env } = card;
     const a = env.active;
     const c = env.change;
-    const real = env.real_money === true; // the contract types it; anything but true claims no real money
+    const real = env.real_money === true; // render passes only environments with a boolean real_money
     e(card, 'title').textContent = real ? words.real : words.paper;
     card.el.classList.toggle('brk-real', real);
     const state = a ? a.state : (c && c.kind === 'replace' ? 'checking' : 'none');
@@ -105,7 +105,7 @@
     e(card, 'change').textContent = c
       ? [words[`kind-${c.kind}`] || words['kind-other'], words[`change-${c.state}`]].filter((w) => w).join(' · ') : '';
     e(card, 'live-row').hidden = !real;
-    e(card, 'live').textContent = env.live_on === true ? words['live-on'] : (env.live_ready ? words['live-ready'] : words['live-not-ready']);
+    e(card, 'live').textContent = env.live_on === true ? words['live-on'] : (env.live_ready === true ? words['live-ready'] : words['live-not-ready']);
     e(card, 'real').hidden = !real;
     e(card, 'facts').hidden = !a && !c && !real; // nothing to list for an empty paper card
     e(card, 'cancel').hidden = !a; // with no key the form is the card itself
@@ -243,7 +243,7 @@
     const appKey = keyField.value.trim();
     const appSecret = secretField.value.trim();
     if (!appKey || !appSecret) { say(card, 'err-fields'); return; }
-    if (env.real_money && !e(card, 'risk').checked) { say(card, 'err-risk'); return; }
+    if (env.real_money === true && !e(card, 'risk').checked) { say(card, 'err-risk'); return; }
     quiet(card);
     card.flow = { timer: null, read: null, readUntil: 0, attempt: null, shown: false, generation: shownGeneration(env) };
     busy(card, true);
@@ -331,7 +331,7 @@
     });
     e(card, 'remove').addEventListener('click', () => {
       quiet(card);
-      e(card, 'remove-title').textContent = card.env.real_money ? words['remove-real'] : words['remove-paper'];
+      e(card, 'remove-title').textContent = card.env.real_money === true ? words['remove-real'] : words['remove-paper'];
       e(card, 'remove-box').hidden = false;
       fill(card);
     });
@@ -361,7 +361,9 @@
     const shown = [];
     const added = [];
     for (const env of doc.environments) {
-      if (!env || typeof env !== 'object' || typeof env.environment !== 'string') continue;
+      // An environment without a typed real_money claims neither paper nor real money: skipped.
+      if (!env || typeof env !== 'object' || typeof env.environment !== 'string'
+        || typeof env.real_money !== 'boolean') continue;
       let card = cards.get(env.environment);
       if (!card) {
         card = make(env);

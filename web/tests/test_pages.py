@@ -422,7 +422,8 @@ def test_broker_cards_show_three_steps_lit_from_the_bot_and_devices_get_tones():
     assert "const trading = accountFound && state === 'working' && !removing" in js
     assert "(env.real_money === false || (real && env.live_on === true))" in js
     # Each step also says done / not yet to a screen reader.
-    assert page.count('<span class="sr"></span></li>') == 3
+    assert page.count(' <span class="sr"></span></li>') == 3
+    assert "|| typeof env.real_money !== 'boolean') continue;" in js
     assert 'data-k="step-done"' in page and 'data-k="step-todo"' in page
     assert "k('icon').dataset.tone = iconKey(d);" in (root / "static/web/devices.js").read_text()
 
