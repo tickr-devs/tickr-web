@@ -159,29 +159,35 @@
     lim.hidden = false;
   };
 
-  // Broker: one row per environment (paper first), the key's state as GET /broker says; for real
-  // money the row says whether live trading is on, and a paper key names its account. A state this
-  // page has no word for claims nothing; an unreadable answer is said, never shown as no key.
+  // Broker: per environment (paper first) its key's state as GET /broker says, a change under way,
+  // a paper key's account, and for real money whether live trading is on. A state or a live flag
+  // this page cannot read claims nothing; an answer with an entry it cannot read is unreadable as a
+  // whole, never shown as fewer environments or as paper.
+  const readableEnv = (e) => e && typeof e === 'object' && typeof e.environment === 'string'
+    && typeof e.real_money === 'boolean';
   const fillBroker = (doc) => {
     const rows = brk.querySelector('[data-f="broker-rows"]');
     const note = brk.querySelector('[data-f="broker-note"]');
     const envs = doc && typeof doc === 'object' && !doc.cause && Array.isArray(doc.environments)
-      ? doc.environments.filter((e) => e && typeof e === 'object' && typeof e.environment === 'string') : null;
+      && doc.environments.every(readableEnv) ? doc.environments : null;
     const row = (label, value) => {
       const d = el('div');
       d.append(el('dt', '', label), el('dd', '', value));
       return d;
     };
+    const keyState = (a) => {
+      if (!a) return words['brk-none'];
+      return (typeof a.state === 'string' && words[`brk-state-${a.state}`]) || words['brk-unknown'];
+    };
     const shown = [];
-    (envs || []).slice().sort((a, b) => Number(a.real_money === true) - Number(b.real_money === true)).forEach((e) => {
+    (envs || []).slice().sort((x, y) => Number(x.real_money) - Number(y.real_money)).forEach((e) => {
       const a = e.active && typeof e.active === 'object' ? e.active : null;
-      let state = a ? (words[`brk-${a.state}`] || words['brk-unknown']) : words['brk-none'];
-      if (e.change) state = words['brk-change'];
-      if (e.real_money === true) {
-        shown.push(row(words['brk-live'], a && !e.change ? (e.live_on === true ? words['brk-on'] : words['brk-off']) : state));
-      } else {
-        shown.push(row(words['brk-paper'], state));
-        if (a && typeof a.account_label === 'string' && a.account_label) shown.push(row(words['brk-account'], a.account_label));
+      shown.push(row(e.real_money ? words['brk-live'] : words['brk-paper'], keyState(a)));
+      if (!e.real_money && a && typeof a.account_label === 'string' && a.account_label) shown.push(row(words['brk-account'], a.account_label));
+      if (e.change) shown.push(row(words['brk-change'], words['brk-under-way']));
+      if (e.real_money) {
+        const on = typeof e.live_on === 'boolean' ? words[e.live_on ? 'brk-on' : 'brk-off'] : words['brk-unknown'];
+        shown.push(row(words['brk-live-trading'], on));
       }
     });
     rows.replaceChildren(...shown);

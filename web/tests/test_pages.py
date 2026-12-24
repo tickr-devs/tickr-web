@@ -321,7 +321,14 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
     assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
     # An unreadable /broker is said, never shown as no key; an unknown key state claims nothing.
     assert "if (envs === null) said = 'brk-unreadable';" in own
-    assert "words[`brk-${a.state}`] || words['brk-unknown']" in own
+    assert "&& doc.environments.every(readableEnv) ? doc.environments : null;" in own
+    assert "typeof e.real_money === 'boolean'" in own
+    assert ("(typeof a.state === 'string' && words[`brk-state-${a.state}`])"
+            " || words['brk-unknown']") in own
+    # Live trading is On or Off only as the bot says it; the key's state shows for real money too.
+    assert ("typeof e.live_on === 'boolean' ? words[e.live_on ? 'brk-on' : 'brk-off']"
+            " : words['brk-unknown']") in own
+    assert "row(e.real_money ? words['brk-live'] : words['brk-paper'], keyState(a))" in own
 
 
 def test_the_policy_is_built_from_parts_and_the_api_origin_must_be_one_https_origin():
