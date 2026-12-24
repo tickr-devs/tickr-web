@@ -16,6 +16,7 @@
 <script src="{% static 'web/live.js' %}" defer></script>
 <script src="{% static 'web/limits.js' %}" defer></script>
 <script src="{% static 'web/journal.js' %}" defer></script>
+{% if reason_titles %}{{ reason_titles|json_script:"reason-words" }}{% endif %}
 <script src="{% static 'web/overview.js' %}" defer></script>
 <div data-signin hidden>
 <p class="devnote">{% include "icons/key.svg" %}<span>{% translate "Sign in to your bot with a passkey to see it here. This page only reads: control stays in the apps." %}</span></p>
@@ -41,7 +42,6 @@
 <span data-k="brk-unreadable">{% translate "Your bot’s broker keys cannot be read right now." %}</span><span data-k="brk-empty">{% translate "Your bot reports no broker environments yet." %}</span>
 <span data-k="err-cancel">{% translate "Sign-in was cancelled. Try again." %}</span><span data-k="err-refused">{% translate "This passkey cannot open your bot." %}</span><span data-k="err-down">{% translate "Sign-in is not available right now. Try again later." %}</span>
 </template>
-{% url 'bot' as href %}{% translate "Bot" as label %}{% include "app/foot.html" with href=href label=label count=None %}
 </section>
 <section class="card" data-positions hidden><div class="sh"><span class="tick"></span><h2 class="lbl" data-f="pos-title"></h2></div>
 <div data-f="pos-rows"></div>

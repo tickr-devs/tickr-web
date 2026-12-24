@@ -89,6 +89,21 @@ def test_the_journal_reads_events_and_writes_only_text():
     # The groups the filter offers are the groups journal.js gives each line.
     groups = set(re.findall(r"'(entry|exit|check)'\]", js))
     assert groups == {"entry", "exit", "check"}
-    # The Overview shares the same lines, without reasons.
+    # The Overview shares the same lines, with the titles but without reasons.
     overview = (STATIC / "overview.js").read_text()
-    assert "TickrJournal.fill(" in overview and "reasons: null" in overview
+    assert "TickrJournal.fill(" in overview and "reasons: titles, why: false" in overview
+
+
+def test_the_live_overview_carries_the_titles_only():
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        html = _owner_client("es").get("/app").content.decode()
+    tag = r'<script id="reason-words" type="application/json">(.+?)</script>'
+    shipped = json.loads(re.search(tag, html, re.S).group(1))
+    assert set(shipped) == {"fence_titles", "command_titles", "other"}
+    assert shipped["fence_titles"] == _reason_words("es")["fence_titles"]
+
+
+def test_without_the_api_the_overview_ships_no_titles():
+    with override_settings(BOT_API_ORIGIN=""):
+        html = _owner_client("en").get("/app").content.decode()
+    assert 'id="reason-words"' not in html

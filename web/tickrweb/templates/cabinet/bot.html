@@ -19,7 +19,7 @@
 <button class="b-pri" type="button" data-signin-go><span class="kg">{% include "icons/key.svg" %}</span>{% translate "Sign in with a passkey" %}</button>
 <p class="ferr" data-signin-err role="alert" hidden></p>
 </section>
-<div data-live aria-busy="true" hidden>
+<div class="bstack" data-live aria-busy="true" hidden>
 <div class="bstats">
 <div class="card bst"><span class="note">{% translate "Net today" %}</span><b class="num" data-f="net">—</b></div>
 <div class="card bst"><span class="note">{% translate "Trades" %}</span><b class="num" data-f="trades">—</b></div>
@@ -27,7 +27,7 @@
 <div class="card bst"><span class="note">{% translate "Loss limit used" %}</span><b class="num" data-f="used">—</b></div>
 </div>
 <section class="card"><div class="ch">{% translate "Positions" as t %}{% include "app/label.html" with text=t %}</div>
-<div class="tw"><table class="tb keep">
+<div class="tw"><table class="tb">
 <thead><tr><th>{% translate "Symbol" %}</th><th>{% translate "Shares" %}</th><th>{% translate "Entry" %}</th><th>{% translate "Stop at broker" %}</th><th>{% translate "Since" %}</th><th class="r">{% translate "Result" %}</th></tr></thead>
 <tbody data-f="positions"></tbody></table></div><p class="note" data-f="flat" hidden>{% translate "No open positions." %}</p><p class="note" data-f="read"></p></section>
 <section class="card" data-journal><div class="ch">{% translate "Journal" as t %}{% include "app/label.html" with text=t %}<span class="note">{% translate "Every step today, with its reason" %}</span></div>

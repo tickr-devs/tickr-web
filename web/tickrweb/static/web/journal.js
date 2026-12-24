@@ -18,6 +18,7 @@
   const COMMAND_STEP = 'command_step'; // an emergency's step: params step, step_code and its values
   const FENCE_CAUSE = 'fence'; // a fence's own cause: params fence, fence_code and its values
   const SYMBOL_KEYED = ['foreign_position']; // fences keyed by a symbol, not a trade or order id
+  const CODE_ONLY = /^[a-z0-9_.:-]+$/; // a cause that is a bare code, not words
 
   const price = (v) => {
     const n = Number(v);
@@ -140,7 +141,9 @@
   // The event's cause in the page's language, the bot's own words when a part has no words here,
   // or null when the event has no cause.
   const why = (e, reasons, locale) => {
-    const text = typeof e.cause === 'string' && e.cause ? e.cause : null;
+    // The bot's own words, unless they are only a code ("operator", "stopped-out"): a code is
+    // never shown to a person.
+    const text = typeof e.cause === 'string' && e.cause && !CODE_ONLY.test(e.cause) ? e.cause : null;
     const codes = Array.isArray(e.cause_codes) ? e.cause_codes : [];
     if (!codes.length || !reasons) return text;
     const parts = codes.map((c) => (c && typeof c.code === 'string'
@@ -157,7 +160,8 @@
   // reasons (views._reason_words in the page's language: prose, refusals, gates, fence_reasons as
   // {code: [{names, text}]}, refusal_titles, fence_titles, command_titles as {code: text}, other
   // as {refusal, fence, command}; with it a fence and a command are named by their titles and
-  // each event's cause shows under its line; null for neither). Returns the count of known lines per group and
+  // each event's cause shows under its line; null for neither); why (false: titles only, no
+  // causes, as the Overview). Returns the count of known lines per group and
   // in all, for the filter's counts (null when the day cannot be read or none of its events is
   // known), and how many lines are hidden.
   const fill = (list, empty, doc, opts) => {
@@ -179,7 +183,7 @@
       k.textContent = words[tag];
       const x = document.createElement('span');
       x.textContent = text;
-      let said = opts.reasons ? why(e, opts.reasons, opts.locale) : null;
+      let said = opts.reasons && opts.why !== false ? why(e, opts.reasons, opts.locale) : null;
       // A cause that starts with the title it names on the line says the rest only (as the apps).
       const lead = said ? titleOf(e, opts.reasons) : null;
       if (lead && said.startsWith(`${lead}${DETAIL_SEP}`)) said = said.slice(lead.length + DETAIL_SEP.length);
