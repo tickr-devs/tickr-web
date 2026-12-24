@@ -397,3 +397,38 @@ def test_the_daily_loss_limit_in_force_is_one_rule_for_every_page():
         assert "limits_in_force" not in js.split("(function")[1]
     # Settings: while the amount is unknown a dash, never the dollar setting as the limit.
     assert "value: now === null ? '—' : now" in (static / "settings.js").read_text()
+
+
+def test_the_frame_shows_the_bot_capsule_only_where_the_page_reads_the_bot():
+    owner = _owner_client("en")
+    with override_settings(BOT_API_ORIGIN=""):
+        assert "data-cap" not in owner.get("/app").content.decode()
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        assert "data-cap hidden" in owner.get("/app").content.decode()
+        assert "data-cap" not in owner.get("/account/2fa/").content.decode()  # reads no bot
+        call_command("invite", "member@example.com")
+        member = Client()
+        member.force_login(get_user_model().objects.get(email="member@example.com"))
+        assert "data-cap" not in member.get("/app").content.decode()
+    js = (BASE / "tickrweb" / "static" / "web" / "live.js").read_text()
+    # Its own /status watch only when the page has none; its doc never reaches the page's render.
+    assert "if (cap && !watches.some((w) => w.path === '/status'))" in js
+    own = js.index("if (frame.watch === CAP) { paintCap(")
+    assert own < js.index("options.render(docs, frame.watch)")
+    # Cleared when the bot stops answering or the session ends.
+    assert "const fallen = () => { down.hidden = false; paintCap(null); };" in js
+    assert "drop();\n      paintCap(null);" in js
+
+
+def test_the_phone_tab_bar_marks_the_page_and_more_for_the_menus_pages():
+    owner = _owner_client("en")
+    for path in ("/app", "/app/bot", "/app/settings", "/app/apps"):
+        tabs = owner.get(path).content.decode().split('<nav class="tabs"')[1].split("</nav>")[0]
+        assert f'<a href="{path}" aria-current="page">' in tabs, path
+        assert tabs.count('aria-current="page"') == 1, path
+    for path in ("/app/broker", "/account/2fa/", "/account/sessions/", "/app/people"):
+        tabs = owner.get(path).content.decode().split('<nav class="tabs"')[1].split("</nav>")[0]
+        assert 'data-more aria-current="page">' in tabs, path
+        assert tabs.count('aria-current="page"') == 1, path
+    css = (BASE / "tickrweb" / "static" / "web" / "app.css").read_text()
+    assert "html:not(.js) .tabs [data-more]{display:none}" in css  # More needs app.js
