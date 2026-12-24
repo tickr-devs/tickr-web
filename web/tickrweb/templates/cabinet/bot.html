@@ -9,7 +9,9 @@
 {# The script sits in the content, so pull to refresh reloads this page instead of swapping it. #}
 <script src="{% static 'web/live.js' %}" defer></script>
 <script src="{% static 'web/limits.js' %}" defer></script>
+<script src="{% static 'web/journal.js' %}" defer></script>
 <script src="{% static 'web/bot.js' %}" defer></script>
+{{ reason_words|json_script:"reason-words" }}
 <div data-bot-api="{{ bot_api }}">
 <section class="card" data-signin hidden>
 <div class="ch">{% translate "Your bot" as t %}{% include "app/label.html" with text=t %}</div>
@@ -28,6 +30,14 @@
 <div class="tw"><table class="tb keep">
 <thead><tr><th>{% translate "Symbol" %}</th><th>{% translate "Shares" %}</th><th>{% translate "Entry" %}</th><th>{% translate "Stop at broker" %}</th><th>{% translate "Since" %}</th><th class="r">{% translate "Result" %}</th></tr></thead>
 <tbody data-f="positions"></tbody></table></div><p class="note" data-f="flat" hidden>{% translate "No open positions." %}</p><p class="note" data-f="read"></p></section>
+<section class="card" data-journal><div class="ch">{% translate "Journal" as t %}{% include "app/label.html" with text=t %}<span class="note">{% translate "Every step today, with its reason" %}</span></div>
+<div class="seg" role="group" aria-label="{% translate "Show" context "journal filter" %}" data-f="jfilter">
+<button type="button" data-g="" aria-pressed="true">{% translate "All" %} <span class="n" data-n="all"></span></button><button type="button" data-g="entry" aria-pressed="false">{% translate "Entries" %} <span class="n" data-n="entry"></span></button><button type="button" data-g="exit" aria-pressed="false">{% translate "Exits" %} <span class="n" data-n="exit"></span></button><button type="button" data-g="check" aria-pressed="false">{% translate "Checks" %} <span class="n" data-n="check"></span></button>
+</div>
+<ol class="djr num" data-f="journal"></ol>
+<p class="dim" data-f="journal-empty" hidden></p>
+<button class="b-lnk" type="button" data-f="journal-more" hidden></button>
+</section>
 </div>
 <p class="ban error" data-down role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "Your bot does not answer right now. The page tries again in a minute." %}</span></p>
 <template data-words>
@@ -36,6 +46,7 @@
 <span data-k="verified">{% translate "confirmed" %}</span><span data-k="pending">{% translate "placing" %}</span><span data-k="missing">{% translate "missing" %}</span><span data-k="unknown">{% translate "unknown" %}</span>
 <span data-k="of">{% translate "of" context "positions" %}</span><span data-k="read">{% translate "Broker read at" %}</span>
 <span data-k="err-cancel">{% translate "Sign-in was cancelled. Try again." %}</span><span data-k="err-refused">{% translate "This passkey cannot open your bot." %}</span><span data-k="err-down">{% translate "Sign-in is not available right now. Try again later." %}</span>
+{% include "app/journal_words.html" %}
 </template>
 </div>
 <div class="card bctl">{% include "icons/apps.svg" %}<span class="sp"><b>{% translate "Pause, stop and close positions in the apps." %}</b><span class="note">{% translate "Trading commands live only on your signed-in Mac and iPhone. This page is read only." %}</span></span><a class="b-sec sm" href="{% url 'apps' %}">{% translate "Open the apps" %}</a></div>

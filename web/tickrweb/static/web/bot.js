@@ -1,9 +1,15 @@
 // tickr.bot Bot page, live (views.bot sets data-bot-api only for an admin when the site knows the bot's
 // API origin). Sign-in, the socket and its rules are the shared live.js; this file watches /status
-// and /account and fills the cards. Words come from the page's <template data-words>.
+// and /account and fills the cards, and /events for the Journal card: every line of the day
+// (journal.js) with the bot's reason in the page's language, filtered by group. Words come from the
+// page's <template data-words>, the reason sentences from the page's #reason-words.
 (function () {
   const box = document.querySelector('[data-bot-api]');
-  if (!box || !window.TickrLive) return;
+  if (!box || !window.TickrLive || !window.TickrJournal) return;
+  const LINES = 20; // journal lines shown before "Show all"
+  const journal = document.querySelector('[data-journal]');
+  const reasonsEl = document.getElementById('reason-words');
+  const reasons = reasonsEl ? JSON.parse(reasonsEl.textContent) : null; // null: the bot's own words
   const SMALL_PRICE = 1; // prices below $1 show 4 decimals, others 2 (as the apps)
 
   // US formats in both languages (English and US Spanish), as the apps.
@@ -83,15 +89,41 @@
     f('read').textContent = s.freshness.last_broker_read_at ? `${words.read} ${time(s.freshness.last_broker_read_at)}` : '';
   };
 
+  // The Journal card: the group picked in the filter and whether every line was asked for.
+  let events = null;
+  let group = null;
+  let all = false;
+  const fillJournal = () => {
+    const j = (name) => journal.querySelector(`[data-f="${name}"]`);
+    const { counts, more } = window.TickrJournal.fill(j('journal'), j('journal-empty'), events,
+      { words, locale, most: all ? null : LINES, group, reasons });
+    journal.querySelectorAll('[data-n]').forEach((n) => { n.textContent = counts ? String(counts[n.dataset.n]) : ''; });
+    const btn = j('journal-more');
+    btn.textContent = words['j-more'].replace('{count}', String(more + LINES));
+    btn.hidden = more <= 0;
+  };
+  journal.querySelectorAll('[data-g]').forEach((b) => b.addEventListener('click', () => {
+    group = b.dataset.g || null;
+    all = false;
+    journal.querySelectorAll('[data-g]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    fillJournal();
+  }));
+  journal.querySelector('[data-f="journal-more"]').addEventListener('click', () => { all = true; fillJournal(); });
+
   // The pill and badge sit in the page header, outside [data-live]: hide them when the session ends.
   box.addEventListener('tickr:signin', () => { f('state').hidden = true; f('env').hidden = true; });
   // The bot wrote no status, or not a readable one: the bot does not answer (said once its status
   // came; an account answer before it waits).
   ({ words } = window.TickrLive.start(box, {
-    watches: ['status', 'account'],
+    watches: ['status', 'account', 'events'],
     render: (docs, watch) => {
       if (!docs.status || !docs.status.status) return watch === 'status' ? false : null;
       render(docs.status, docs.account);
+      // Until the day's events came, the card says nothing; then they, or that they can't be read.
+      if ('events' in docs) {
+        events = docs.events;
+        fillJournal();
+      }
       return true;
     },
   }));

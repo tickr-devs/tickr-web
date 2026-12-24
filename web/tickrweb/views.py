@@ -2,8 +2,10 @@
 
 import base64
 import binascii
+import json
 import logging
-from functools import wraps
+from functools import cache, wraps
+from pathlib import Path
 
 from allauth.account.models import EmailAddress
 from allauth.mfa.models import Authenticator
@@ -18,8 +20,8 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.translation import get_language, ngettext
 from django.utils.translation import gettext as _
-from django.utils.translation import ngettext
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .invites import invite
@@ -77,7 +79,24 @@ def bot(request):
     """The bot's live status, read only. With the bot's API configured, an admin's browser reads it
     there (bot.js); otherwise, and for members, the page is in development."""
     live = bool(settings.BOT_API_ORIGIN) and is_admin(request.user)
-    return render(request, "cabinet/bot.html", {"bot_api": settings.BOT_API_ORIGIN if live else ""})
+    context = {"bot_api": settings.BOT_API_ORIGIN if live else ""}
+    if live:
+        context["reason_words"] = _reason_words((get_language() or "en").split("-")[0])
+    return render(request, "cabinet/bot.html", context)
+
+
+REASON_WORDS = Path(__file__).with_name("reason_words.json")  # web/tools/reason_words.py writes it
+
+
+@cache
+def _reason_words(lang):
+    """The sentences for the bot's cause codes in one language (English for a language they lack):
+    {code: [{"names": [...], "text": "..."}]}, each code's shapes in the bot's order."""
+    codes = json.loads(REASON_WORDS.read_text(encoding="utf-8"))["codes"]
+    return {
+        code: [{"names": s["names"], "text": s.get(lang) or s["en"]} for s in shapes]
+        for code, shapes in codes.items()
+    }
 
 
 @login_required

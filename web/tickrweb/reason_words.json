@@ -1,0 +1,2344 @@
+{
+ "codes": {
+  "account_authorized_environment": [
+   {
+    "en": "This environment trades under the owner's authorization, which names its key and account: the account changes with the key",
+    "es": "Este entorno opera con la autorización del titular, que fija su clave y su cuenta: la cuenta cambia con la clave",
+    "names": []
+   }
+  ],
+  "account_choice_kept": [
+   {
+    "en": "The old choice could not be put back ({error}): the new one applies at the next start, and no new entry goes out until then",
+    "es": "No se pudo restaurar la elección anterior ({error}): la nueva se aplica en el próximo inicio y hasta entonces no sale ninguna entrada nueva",
+    "names": [
+     "error"
+    ]
+   }
+  ],
+  "account_choice_not_written": [
+   {
+    "en": "The choice could not be recorded ({error})",
+    "es": "No se pudo guardar la elección ({error})",
+    "names": [
+     "error"
+    ]
+   }
+  ],
+  "account_file_invalid": [
+   {
+    "en": "The bot's account file is invalid: {detail}",
+    "es": "El archivo de cuenta del bot no es válido: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "account_list_not_read": [
+   {
+    "en": "The broker's account list has not been read yet",
+    "es": "Aún no se ha leído la lista de cuentas del bróker",
+    "names": []
+   }
+  ],
+  "account_not_listed": [
+   {
+    "en": "The account is not in the latest read of the broker's account list",
+    "es": "La cuenta no está en la última lectura de la lista de cuentas del bróker",
+    "names": []
+   }
+  ],
+  "account_not_tradable": [
+   {
+    "en": "The bot does not trade this kind of account ({label})",
+    "es": "El bot no opera este tipo de cuenta ({label})",
+    "names": [
+     "label"
+    ]
+   }
+  ],
+  "account_restart_not_asked": [
+   {
+    "en": "The restart that applies the choice could not be asked for ({cause})",
+    "es": "No se pudo pedir el reinicio que aplica la elección ({cause})",
+    "names": [
+     "cause"
+    ]
+   }
+  ],
+  "account_trades_open": [
+   {
+    "en": "The bot has {trades} open trades and {orders} live orders: choose another account once it is flat",
+    "es": "El bot tiene {trades} operaciones abiertas y {orders} órdenes activas: elige otra cuenta cuando no tenga posiciones",
+    "names": [
+     "trades",
+     "orders"
+    ]
+   }
+  ],
+  "advisor_refused": [
+   {
+    "en": "The advisor's answer failed the checks: {detail}",
+    "es": "La respuesta del asesor no pasó las comprobaciones: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "all_checks_passed": [
+   {
+    "en": "Every recorded check passed",
+    "es": "Pasaron todas las comprobaciones registradas",
+    "names": []
+   }
+  ],
+  "answer_empty": [
+   {
+    "en": "The answer has no changes, no idea and no reason for neither",
+    "es": "La respuesta no tiene cambios, ni idea, ni motivo para ninguno",
+    "names": []
+   }
+  ],
+  "answer_not_json": [
+   {
+    "en": "The answer is not JSON: {detail}",
+    "es": "La respuesta no es JSON: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "answer_off_schema": [
+   {
+    "en": "The answer does not match the proposal format",
+    "es": "La respuesta no coincide con el formato de propuesta",
+    "names": []
+   }
+  ],
+  "api_without_config": [
+   {
+    "en": "The API was started without its configuration file, so it cannot replay",
+    "es": "La API se inició sin su archivo de configuración, así que no puede repetir",
+    "names": []
+   }
+  ],
+  "authorization_missing": [
+   {
+    "en": "Live trading is not authorized for this key and account",
+    "es": "El trading real no está autorizado para esta clave y cuenta",
+    "names": []
+   }
+  ],
+  "backtest_refused": [
+   {
+    "en": "The replay refused: {detail}",
+    "es": "La repetición se negó: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "bars_end": [
+   {
+    "en": "The bars end at {time}",
+    "es": "Las velas terminan a las {time}",
+    "names": [
+     "time"
+    ]
+   }
+  ],
+  "bars_end_before": [
+   {
+    "en": "The bars end at {time}, before {until}",
+    "es": "Las velas terminan a las {time}, antes de {until}",
+    "names": [
+     "time",
+     "until"
+    ]
+   }
+  ],
+  "binding_not_proven": [
+   {
+    "en": "The record does not show which limit set the size: the planned loss, the position cap or the daily room",
+    "es": "El registro no muestra qué límite fijó el tamaño: la pérdida planeada, el tope por posición o el margen diario",
+    "names": []
+   }
+  ],
+  "bot_not_stopped": [
+   {
+    "en": "The bot is {state}: nothing to start",
+    "es": "El bot está {state}: nada que iniciar",
+    "names": [
+     "state"
+    ]
+   }
+  ],
+  "bot_stopping": [
+   {
+    "en": "The bot is stopping",
+    "es": "El bot se está deteniendo",
+    "names": []
+   }
+  ],
+  "broker_read_other_day": [
+   {
+    "en": "The latest broker read was on {day}",
+    "es": "La última lectura del bróker fue el {day}",
+    "names": [
+     "day"
+    ]
+   }
+  ],
+  "cached_history_empty": [
+   {
+    "en": "The cached prior sessions hold no bar of {symbol}",
+    "es": "Las sesiones anteriores en caché no tienen ninguna vela de {symbol}",
+    "names": [
+     "symbol"
+    ]
+   }
+  ],
+  "cached_history_overlaps": [
+   {
+    "en": "The cached prior sessions overlap the day's bars",
+    "es": "Las sesiones anteriores en caché se solapan con las velas del día",
+    "names": []
+   }
+  ],
+  "cached_history_refused": [
+   {
+    "en": "The cached prior sessions were refused: {detail}",
+    "es": "Se rechazaron las sesiones anteriores en caché: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "calendar_error": [
+   {
+    "en": "Calendar: {detail}",
+    "es": "Calendario: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "calendar_file_unreadable": [
+   {
+    "en": "The trading calendar cannot be read: {detail}",
+    "es": "No se puede leer el calendario bursátil: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "calendar_holiday": [
+   {
+    "en": "{day} is a market holiday",
+    "es": "{day} es feriado bursátil",
+    "names": [
+     "day"
+    ]
+   }
+  ],
+  "calendar_invalid": [
+   {
+    "en": "The session calendar is invalid: {detail}",
+    "es": "El calendario de sesiones no es válido: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "calendar_invalid_offset": [
+   {
+    "en": "The session cutoffs do not fit the day: {detail}",
+    "es": "Los cortes de sesión no encajan en el día: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "calendar_naive_time": [
+   {
+    "en": "A time without a time zone: {detail}",
+    "es": "Una hora sin zona horaria: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "calendar_not_covered": [
+   {
+    "en": "The session calendar does not cover {day}",
+    "es": "El calendario de sesiones no cubre {day}",
+    "names": [
+     "day"
+    ]
+   }
+  ],
+  "calendar_refuses": [
+   {
+    "en": "The calendar refuses {day}: {detail}",
+    "es": "El calendario rechaza {day}: {detail}",
+    "names": [
+     "day",
+     "detail"
+    ]
+   }
+  ],
+  "calendar_unreadable": [
+   {
+    "en": "Session calendar unreadable: {detail}",
+    "es": "Calendario de sesiones ilegible: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "calendar_weekend": [
+   {
+    "en": "{day} is a weekend",
+    "es": "{day} es fin de semana",
+    "names": [
+     "day"
+    ]
+   }
+  ],
+  "capture_refused": [
+   {
+    "en": "Capture file refused: {detail}",
+    "es": "Archivo de captura rechazado: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "change_fixed_section": [
+   {
+    "en": "[{section}] {key}: the strategy's name and version are not the advisor's to change",
+    "es": "[{section}] {key}: el nombre y la versión de la estrategia no los cambia el asesor",
+    "names": [
+     "section",
+     "key"
+    ]
+   }
+  ],
+  "change_malformed": [
+   {
+    "en": "A change is malformed: {detail}",
+    "es": "Un cambio está mal formado: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "change_not_toml": [
+   {
+    "en": "[{section}] {key}: not a valid value: {value}",
+    "es": "[{section}] {key}: no es un valor válido: {value}",
+    "names": [
+     "section",
+     "key",
+     "value"
+    ]
+   }
+  ],
+  "change_other_kind": [
+   {
+    "en": "[{section}] {key}: new value {value} has another type than the current one",
+    "es": "[{section}] {key}: el nuevo valor {value} es de otro tipo que el actual",
+    "names": [
+     "section",
+     "key",
+     "value"
+    ]
+   }
+  ],
+  "change_same_value": [
+   {
+    "en": "[{section}] {key}: the new value equals the current one {value}",
+    "es": "[{section}] {key}: el nuevo valor es igual al actual {value}",
+    "names": [
+     "section",
+     "key",
+     "value"
+    ]
+   }
+  ],
+  "change_twice": [
+   {
+    "en": "[{section}] {key} is changed twice",
+    "es": "[{section}] {key} se cambia dos veces",
+    "names": [
+     "section",
+     "key"
+    ]
+   }
+  ],
+  "change_unknown_key": [
+   {
+    "en": "[{section}] {key}: no such setting in the strategy",
+    "es": "[{section}] {key}: la estrategia no tiene ese ajuste",
+    "names": [
+     "section",
+     "key"
+    ]
+   }
+  ],
+  "changes_not_list": [
+   {
+    "en": "The answer's changes are not a list",
+    "es": "Los cambios de la respuesta no son una lista",
+    "names": []
+   }
+  ],
+  "chart_bar_outside_sessions": [
+   {
+    "en": "Market data sent a {symbol} candle at {time}, outside the trading hours of {day}",
+    "es": "Los datos de mercado enviaron una vela de {symbol} a las {time}, fuera del horario de trading del {day}",
+    "names": [
+     "symbol",
+     "time",
+     "day"
+    ]
+   }
+  ],
+  "chart_bar_session_differs": [
+   {
+    "en": "Market data and the calendar disagree on which part of the day the {symbol} candle at {time} belongs to",
+    "es": "Los datos de mercado y el calendario no coinciden en a qué parte del día pertenece la vela de {symbol} de las {time}",
+    "names": [
+     "symbol",
+     "time"
+    ]
+   }
+  ],
+  "chart_bars_out_of_order": [
+   {
+    "en": "Market data sent {symbol} candles out of time order",
+    "es": "Los datos de mercado enviaron velas de {symbol} fuera de orden temporal",
+    "names": [
+     "symbol"
+    ]
+   }
+  ],
+  "chart_before_future": [
+   {
+    "en": "The chart cannot show history before {day}: that day is still to come",
+    "es": "El gráfico no puede mostrar historial antes del {day}: ese día aún no llega",
+    "names": [
+     "day"
+    ]
+   }
+  ],
+  "chart_before_invalid": [
+   {
+    "en": "The chart was asked for history before a date it cannot read: {text}",
+    "es": "Se pidió al gráfico historial antes de una fecha que no puede leer: {text}",
+    "names": [
+     "text"
+    ]
+   }
+  ],
+  "chart_before_too_old": [
+   {
+    "en": "The chart cannot show history before {day}: it reaches back to {oldest}",
+    "es": "El gráfico no puede mostrar historial antes del {day}: llega hasta el {oldest}",
+    "names": [
+     "day",
+     "oldest"
+    ]
+   }
+  ],
+  "chart_client_failed": [
+   {
+    "en": "Live charts could not start on the bot",
+    "es": "Los gráficos en vivo no pudieron iniciar en el bot",
+    "names": []
+   }
+  ],
+  "chart_daily_out_of_order": [
+   {
+    "en": "Market data sent {symbol} daily candles out of order at {day}",
+    "es": "Los datos de mercado enviaron velas diarias de {symbol} fuera de orden en {day}",
+    "names": [
+     "symbol",
+     "day"
+    ]
+   }
+  ],
+  "chart_daily_too_many_bars": [
+   {
+    "en": "{years} {years#year|years} of daily candles need up to {count} {count#candle|candles}, more than one market data read gives",
+    "es": "{years} {years#año|años} de velas diarias {years#necesita|necesitan} hasta {count} {count#vela|velas}, más de las que da una lectura de datos de mercado",
+    "names": [
+     "years",
+     "count"
+    ]
+   }
+  ],
+  "chart_data_delayed": [
+   {
+    "en": "Market data for {symbols} is delayed by {minutes} min; the chart shows live data only",
+    "es": "Los datos de mercado de {symbols} tienen un retraso de {minutes} min; el gráfico muestra solo datos en vivo",
+    "names": [
+     "symbols",
+     "minutes"
+    ]
+   },
+   {
+    "en": "Market data is delayed; the chart shows live data only",
+    "es": "Los datos de mercado tienen retraso; el gráfico muestra solo datos en vivo",
+    "names": []
+   }
+  ],
+  "chart_interval_invalid": [
+   {
+    "en": "The chart does not offer this candle size",
+    "es": "El gráfico no ofrece este tamaño de vela",
+    "names": []
+   }
+  ],
+  "chart_live_full": [
+   {
+    "en": "{count} {count#chart already follows|charts already follow} live candles; this one starts when {count#it|one of them} closes",
+    "es": "{count} {count#gráfico ya sigue|gráficos ya siguen} velas en vivo; este empieza cuando se cierre {count#ese|uno de ellos}",
+    "names": [
+     "count"
+    ]
+   }
+  ],
+  "chart_live_invalid": [
+   {
+    "en": "The bot's live candles could not be read",
+    "es": "No se pudieron leer las velas en vivo del bot",
+    "names": []
+   }
+  ],
+  "chart_live_none": [
+   {
+    "en": "The bot has not sent live candles yet",
+    "es": "El bot aún no ha enviado velas en vivo",
+    "names": []
+   }
+  ],
+  "chart_live_stale": [
+   {
+    "en": "The bot's live candles are not current: it is not running or cannot write them",
+    "es": "Las velas en vivo del bot no están al día: no está en marcha o no puede escribirlas",
+    "names": []
+   }
+  ],
+  "chart_live_wants_unwritten": [
+   {
+    "en": "The bot could not note which charts follow live candles",
+    "es": "El bot no pudo anotar qué gráficos siguen velas en vivo",
+    "names": []
+   }
+  ],
+  "chart_off": [
+   {
+    "en": "Live charts are turned off in the bot's settings",
+    "es": "Los gráficos en vivo están apagados en los ajustes del bot",
+    "names": []
+   }
+  ],
+  "chart_pair_not_served": [
+   {
+    "en": "{interval} candles are not offered over {range}",
+    "es": "No se ofrecen velas de {interval} en {range}",
+    "names": [
+     "interval",
+     "range"
+    ]
+   }
+  ],
+  "chart_range_invalid": [
+   {
+    "en": "The chart does not offer this range",
+    "es": "El gráfico no ofrece este rango",
+    "names": []
+   }
+  ],
+  "chart_read_failed": [
+   {
+    "en": "Market data could not be read just now",
+    "es": "No se pudieron leer los datos de mercado ahora mismo",
+    "names": []
+   }
+  ],
+  "chart_request_too_short": [
+   {
+    "en": "One market data read of {count} minute {count#candle|candles} did not reach the start of {day}",
+    "es": "Una lectura de datos de mercado de {count} {count#vela|velas} de un minuto no llegó al inicio del {day}",
+    "names": [
+     "count",
+     "day"
+    ]
+   }
+  ],
+  "chart_starting": [
+   {
+    "en": "Live charts are starting on the bot; try again in a moment",
+    "es": "Los gráficos en vivo se están iniciando en el bot; inténtalo de nuevo en un momento",
+    "names": []
+   }
+  ],
+  "chart_symbol_invalid": [
+   {
+    "en": "{symbol} is not a US stock ticker",
+    "es": "{symbol} no es un ticker de acciones de EE. UU.",
+    "names": [
+     "symbol"
+    ]
+   }
+  ],
+  "chart_symbol_unknown": [
+   {
+    "en": "Market data does not know this symbol",
+    "es": "Los datos de mercado no conocen este símbolo",
+    "names": []
+   }
+  ],
+  "chart_too_few_sessions": [
+   {
+    "en": "Fewer than {count} trading {count#day|days} in the {days} {days#day|days} before {day}",
+    "es": "Menos de {count} {count#día|días} de trading en {days} {days#día|días} antes del {day}",
+    "names": [
+     "count",
+     "days",
+     "day"
+    ]
+   }
+  ],
+  "check_contradicts_record": [
+   {
+    "en": "{rule}: recorded as failed but the measured value meets the threshold",
+    "es": "{rule}: registrada como fallida, pero el valor medido cumple el umbral",
+    "names": [
+     "rule"
+    ]
+   }
+  ],
+  "close_held_outside_session": [
+   {
+    "en": "A close was due outside the regular session and was not sent; the stop stays. Close it in the {broker} app, or clear the block in the regular session",
+    "es": "Un cierre tocaba fuera de la sesión regular y no se envió; el stop se queda. Ciérrala en la app de {broker}, o quita el bloqueo en la sesión regular",
+    "names": [
+     "broker"
+    ]
+   }
+  ],
+  "close_in_progress": [
+   {
+    "en": "A close is in progress; stop the bot again after it completes",
+    "es": "Hay un cierre en curso; detén el bot otra vez cuando termine",
+    "names": []
+   }
+  ],
+  "close_not_sent_now": [
+   {
+    "en": "No closing order can be sent now; the stops stay. Close the position in the {broker} app",
+    "es": "No se puede enviar ninguna orden de cierre ahora; los stops se quedan. Cierra la posición en la app de {broker}",
+    "names": [
+     "broker"
+    ]
+   }
+  ],
+  "close_outside_window": [
+   {
+    "en": "No closing order is sent now for {trades} outside their trading window. Close the position in the {broker} app",
+    "es": "No se envía ninguna orden de cierre ahora para {trades} fuera de su horario de operación. Cierra la posición en la app de {broker}",
+    "names": [
+     "trades",
+     "broker"
+    ]
+   }
+  ],
+  "close_refused_before": [
+   {
+    "en": "The closing order was refused before: look in the {broker} app, then clear the block",
+    "es": "La orden de cierre se rechazó antes: revisa la app de {broker} y luego quita el bloqueo",
+    "names": [
+     "broker"
+    ]
+   }
+  ],
+  "command_after_stop": [
+   {
+    "en": "Read after the bot was told to stop: the bot is stopping",
+    "es": "Leído después de que se le dijo al bot que se detuviera: el bot se está deteniendo",
+    "names": []
+   }
+  ],
+  "command_expired": [
+   {
+    "en": "Expired: requested {seconds} s ago (limit {limit} s)",
+    "es": "Vencido: solicitado hace {seconds} s (límite {limit} s)",
+    "names": [
+     "seconds",
+     "limit"
+    ]
+   }
+  ],
+  "command_file_misnamed": [
+   {
+    "en": "The command file's name does not match the command",
+    "es": "El nombre del archivo de comando no coincide con el comando",
+    "names": []
+   }
+  ],
+  "command_file_unreadable": [
+   {
+    "en": "The command file cannot be read: {detail}",
+    "es": "No se puede leer el archivo de comando: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "command_from_future": [
+   {
+    "en": "Requested {seconds} s in the future",
+    "es": "Solicitado {seconds} s en el futuro",
+    "names": [
+     "seconds"
+    ]
+   }
+  ],
+  "command_superseded": [
+   {
+    "en": "Not applied: you asked to resume entries after it",
+    "es": "No se aplicó: después pediste reanudar las entradas",
+    "names": []
+   }
+  ],
+  "command_withdrawn": [
+   {
+    "en": "Not applied: the bot was started again before it read this",
+    "es": "No se aplicó: el bot se volvió a arrancar antes de leerlo",
+    "names": []
+   }
+  ],
+  "compare_same_version": [
+   {
+    "en": "Both pickers name the same version",
+    "es": "Ambos selectores indican la misma versión",
+    "names": []
+   }
+  ],
+  "confirmation_late": [
+   {
+    "en": "The confirmation came too late: try again",
+    "es": "La confirmación llegó demasiado tarde: inténtalo de nuevo",
+    "names": []
+   }
+  ],
+  "confirmation_stale": [
+   {
+    "en": "Something changed since you looked: check it and try again",
+    "es": "Algo cambió desde que lo viste: revísalo e inténtalo de nuevo",
+    "names": []
+   }
+  ],
+  "confirmation_unknown": [
+   {
+    "en": "This confirmation is not known: try again",
+    "es": "No se reconoce esta confirmación: inténtalo de nuevo",
+    "names": []
+   }
+  ],
+  "confirmation_used": [
+   {
+    "en": "This confirmation was already used: try again",
+    "es": "Esta confirmación ya se usó: inténtalo de nuevo",
+    "names": []
+   }
+  ],
+  "database_unreadable": [
+   {
+    "en": "The database cannot be read ({error})",
+    "es": "No se puede leer la base de datos ({error})",
+    "names": [
+     "error"
+    ]
+   }
+  ],
+  "day_end_not_clean": [
+   {
+    "en": "At day end the broker was not flat or the records did not agree",
+    "es": "Al final del día el bróker no estaba sin posiciones o los registros no coincidían",
+    "names": []
+   }
+  ],
+  "day_end_unknown": [
+   {
+    "en": "The day-end check had no broker reads",
+    "es": "La comprobación de fin de día no tuvo lecturas del bróker",
+    "names": []
+   }
+  ],
+  "day_not_over": [
+   {
+    "en": "The day is not over",
+    "es": "El día no ha terminado",
+    "names": []
+   }
+  ],
+  "emergency_command": [
+   {
+    "en": "An emergency command ran",
+    "es": "Se ejecutó un comando de emergencia",
+    "names": []
+   }
+  ],
+  "enters_not_simulated": [
+   {
+    "en": "Entries not simulated, the decision bar was not captured: {count}",
+    "es": "Entradas no simuladas, no se capturó la vela de la decisión: {count}",
+    "names": [
+     "count"
+    ]
+   }
+  ],
+  "entry_cancels_requested": [
+   {
+    "en": "{count} entry {count#cancel|cancels} requested",
+    "es": "{count} {count#cancelación|cancelaciones} de entrada {count#solicitada|solicitadas}",
+    "names": [
+     "count"
+    ]
+   }
+  ],
+  "entry_orders_count": [
+   {
+    "en": "Trade has {count} entry {count#order|orders}, expected 1",
+    "es": "La operación tiene {count} {count#orden|órdenes} de entrada, se esperaba 1",
+    "names": [
+     "count"
+    ]
+   }
+  ],
+  "every_step_ran": [
+   {
+    "en": "Every step ran",
+    "es": "Se ejecutó cada paso",
+    "names": []
+   }
+  ],
+  "fence_still_set": [
+   {
+    "en": "{fence}: still set at the end of the day",
+    "es": "{fence}: sigue activo al final del día",
+    "names": [
+     "fence"
+    ]
+   }
+  ],
+  "generation_changed": [
+   {
+    "en": "The broker key changed (expected {expected}, now {generation})",
+    "es": "La clave del bróker cambió (se esperaba {expected}, ahora {generation})",
+    "names": [
+     "expected",
+     "generation"
+    ]
+   }
+  ],
+  "half_day_off": [
+   {
+    "en": "No session on {day}: it is a half day, and half days are off",
+    "es": "Sin sesión el {day}: es media jornada, y las medias jornadas están desactivadas",
+    "names": [
+     "day"
+    ]
+   }
+  ],
+  "history_too_short": [
+   {
+    "en": "{folder}: needs {need} prior {need#session|sessions}, the bot keeps {bot}",
+    "es": "{folder}: necesita {need} {need#sesión anterior|sesiones anteriores}, el bot guarda {bot}",
+    "names": [
+     "folder",
+     "need",
+     "bot"
+    ]
+   }
+  ],
+  "host_not_allowed": [
+   {
+    "en": "The bot's API does not accept the address {host}",
+    "es": "La API del bot no acepta la dirección {host}",
+    "names": [
+     "host"
+    ]
+   }
+  ],
+  "idea_incomplete": [
+   {
+    "en": "The strategy idea lacks {fields}",
+    "es": "A la idea de estrategia le falta {fields}",
+    "names": [
+     "fields"
+    ]
+   }
+  ],
+  "idea_name_wrong": [
+   {
+    "en": "The strategy idea's name {name} is not like name-v1",
+    "es": "El nombre {name} de la idea de estrategia no es del tipo nombre-v1",
+    "names": [
+     "name"
+    ]
+   }
+  ],
+  "idea_off_schema": [
+   {
+    "en": "The strategy idea does not match its format",
+    "es": "La idea de estrategia no coincide con su formato",
+    "names": []
+   }
+  ],
+  "identity_differs": [
+   {
+    "en": "{folder}: the strategy's name or version differs from its file",
+    "es": "{folder}: el nombre o la versión de la estrategia difiere de su archivo",
+    "names": [
+     "folder"
+    ]
+   }
+  ],
+  "invalidation_wrong_side": [
+   {
+    "en": "{rule}: the invalidation level is not on the far side of the trigger",
+    "es": "{rule}: el nivel de invalidación no está del otro lado del disparador",
+    "names": [
+     "rule"
+    ]
+   }
+  ],
+  "journal_unreadable": [
+   {
+    "en": "Journal unreadable: {detail}",
+    "es": "Diario ilegible: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "live_already_on": [
+   {
+    "en": "Live trading is already on",
+    "es": "El trading real ya está activado",
+    "names": []
+   }
+  ],
+  "live_still_ending": [
+   {
+    "en": "Live trading is still ending for an earlier key: try again once it is off",
+    "es": "El trading real todavía está terminando con una clave anterior: inténtalo cuando esté desactivado",
+    "names": []
+   }
+  ],
+  "live_switch_unreadable": [
+   {
+    "en": "The live trading switch cannot be read",
+    "es": "No se puede leer el interruptor del trading real",
+    "names": []
+   }
+  ],
+  "lock_held": [
+   {
+    "en": "A bot process (pid {pid}) still holds the lock: wait for it to end, then start again",
+    "es": "Un proceso del bot (pid {pid}) aún tiene el bloqueo: espera a que termine y vuelve a iniciar",
+    "names": [
+     "pid"
+    ]
+   }
+  ],
+  "lock_unreadable": [
+   {
+    "en": "The bot's lock file cannot be read ({error}): nothing was started",
+    "es": "No se puede leer el archivo de bloqueo del bot ({error}): no se inició nada",
+    "names": [
+     "error"
+    ]
+   }
+  ],
+  "module_entry_malformed": [
+   {
+    "en": "A strategy module entry is not name=module: {detail}",
+    "es": "Una entrada de módulo de estrategia no es nombre=módulo: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "module_listed_twice": [
+   {
+    "en": "The strategy module list names {strategy} twice",
+    "es": "La lista de módulos de estrategia nombra {strategy} dos veces",
+    "names": [
+     "strategy"
+    ]
+   }
+  ],
+  "module_not_importable": [
+   {
+    "en": "{folder}: module {module} cannot be loaded: {detail}",
+    "es": "{folder}: no se puede cargar el módulo {module}: {detail}",
+    "names": [
+     "folder",
+     "module",
+     "detail"
+    ]
+   }
+  ],
+  "module_without_create": [
+   {
+    "en": "{folder}: module {module} cannot build the strategy",
+    "es": "{folder}: el módulo {module} no puede construir la estrategia",
+    "names": [
+     "folder",
+     "module"
+    ]
+   }
+  ],
+  "modules_malformed": [
+   {
+    "en": "The strategy module list in the settings is malformed",
+    "es": "La lista de módulos de estrategia en los ajustes está mal formada",
+    "names": []
+   }
+  ],
+  "needs_positive_measured": [
+   {
+    "en": "{rule}: needs measured > 0 and threshold ≥ 0",
+    "es": "{rule}: necesita medido > 0 y umbral ≥ 0",
+    "names": [
+     "rule"
+    ]
+   }
+  ],
+  "needs_positive_threshold": [
+   {
+    "en": "{rule}: needs threshold > 0 and measured ≥ 0",
+    "es": "{rule}: necesita umbral > 0 y medido ≥ 0",
+    "names": [
+     "rule"
+    ]
+   }
+  ],
+  "never_attempted": [
+   {
+    "en": "Never sent: no send-attempt record",
+    "es": "Nunca enviada: sin registro de intento de envío",
+    "names": []
+   }
+  ],
+  "nightly_file_unreadable": [
+   {
+    "en": "The nightly refresh's result cannot be read ({error})",
+    "es": "No se puede leer el resultado de la actualización nocturna ({error})",
+    "names": [
+     "error"
+    ]
+   }
+  ],
+  "nightly_in_session": [
+   {
+    "en": "Refused during the bot's trading day",
+    "es": "Rechazado durante la jornada de trading del bot",
+    "names": []
+   }
+  ],
+  "nightly_low_disk": [
+   {
+    "en": "Only {free_mb} MB free on disk, the refresh needs {min_mb} MB",
+    "es": "Solo {free_mb} MB libres en disco, la actualización necesita {min_mb} MB",
+    "names": [
+     "free_mb",
+     "min_mb"
+    ]
+   }
+  ],
+  "nightly_never_ran": [
+   {
+    "en": "The nightly data refresh has not run yet",
+    "es": "La actualización nocturna de datos aún no se ha ejecutado",
+    "names": []
+   }
+  ],
+  "nightly_no_pool": [
+   {
+    "en": "No backtest data yet: fetch all of it once first",
+    "es": "Aún no hay datos de backtest: descárgalos todos una vez primero",
+    "names": []
+   }
+  ],
+  "nightly_no_session_ahead": [
+   {
+    "en": "No session within {days} {days#day|days} after {day}",
+    "es": "Sin sesión en {days} {days#día|días} después del {day}",
+    "names": [
+     "days",
+     "day"
+    ]
+   }
+  ],
+  "nightly_pool_empty": [
+   {
+    "en": "The backtest data holds no symbols",
+    "es": "Los datos de backtest no contienen símbolos",
+    "names": []
+   }
+  ],
+  "nightly_refused": [
+   {
+    "en": "The nightly data refresh stopped: {detail}",
+    "es": "La actualización nocturna de datos se detuvo: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "nightly_settings_unfit": [
+   {
+    "en": "Refused: the setting {setting} ({value}) does not fit the bot's {other} ({limit})",
+    "es": "Rechazado: el ajuste {setting} ({value}) no es compatible con {other} ({limit}) del bot",
+    "names": [
+     "setting",
+     "value",
+     "other",
+     "limit"
+    ]
+   }
+  ],
+  "nightly_stopped_before_open": [
+   {
+    "en": "Stopped before the next session opens; the data is unchanged",
+    "es": "Se detuvo antes de que abra la próxima sesión; los datos no cambiaron",
+    "names": []
+   }
+  ],
+  "nightly_too_many_missing": [
+   {
+    "en": "{count} {count#session is|sessions are} missing after {day}, more than the refresh adds ({max}): fetch all data again",
+    "es": "{count#Falta|Faltan} {count} {count#sesión|sesiones} después del {day}, más de las que agrega la actualización ({max}): vuelve a descargar todos los datos",
+    "names": [
+     "count",
+     "day",
+     "max"
+    ]
+   }
+  ],
+  "no_account_file": [
+   {
+    "en": "The bot has not written an account file yet",
+    "es": "El bot aún no ha escrito un archivo de cuenta",
+    "names": []
+   }
+  ],
+  "no_advisor_runs": [
+   {
+    "en": "No advisor run yet",
+    "es": "Aún no hay ejecuciones del asesor",
+    "names": []
+   }
+  ],
+  "no_backtest_data": [
+   {
+    "en": "No market data fetched for the replay yet",
+    "es": "Aún no se descargaron datos de mercado para la repetición",
+    "names": []
+   }
+  ],
+  "no_backup": [
+   {
+    "en": "No backup recorded yet",
+    "es": "Aún no hay respaldo registrado",
+    "names": []
+   }
+  ],
+  "no_bar_after_exit": [
+   {
+    "en": "No bar recorded after the exit minute up to {until}",
+    "es": "No hay velas registradas después del minuto de salida hasta {until}",
+    "names": [
+     "until"
+    ]
+   }
+  ],
+  "no_bar_for_minute": [
+   {
+    "en": "No bar recorded for the minute {time}",
+    "es": "No hay vela registrada para el minuto {time}",
+    "names": [
+     "time"
+    ]
+   }
+  ],
+  "no_bars_for_symbol": [
+   {
+    "en": "No bar recorded for {symbol} that day",
+    "es": "No hay velas registradas de {symbol} ese día",
+    "names": [
+     "symbol"
+    ]
+   }
+  ],
+  "no_bars_for_symbol_on": [
+   {
+    "en": "No captured bars for {symbol} on {day}",
+    "es": "No hay velas capturadas de {symbol} el {day}",
+    "names": [
+     "symbol",
+     "day"
+    ]
+   }
+  ],
+  "no_bot_run": [
+   {
+    "en": "No bot run within {days} {days#day|days} of {day}",
+    "es": "Ninguna ejecución del bot en {days} {days#día cercano|días cercanos} a {day}",
+    "names": [
+     "days",
+     "day"
+    ]
+   }
+  ],
+  "no_broker_read": [
+   {
+    "en": "No broker read recorded yet",
+    "es": "Aún no hay lecturas del bróker",
+    "names": []
+   }
+  ],
+  "no_cached_history": [
+   {
+    "en": "No cached prior sessions for {symbol} on {day}",
+    "es": "No hay sesiones anteriores en caché de {symbol} el {day}",
+    "names": [
+     "symbol",
+     "day"
+    ]
+   }
+  ],
+  "no_calendar": [
+   {
+    "en": "The session calendar cannot be read",
+    "es": "No se puede leer el calendario de sesiones",
+    "names": []
+   }
+  ],
+  "no_captured_bars": [
+   {
+    "en": "No captured bars for {day}",
+    "es": "No hay velas capturadas del {day}",
+    "names": [
+     "day"
+    ]
+   }
+  ],
+  "no_chart_bars": [
+   {
+    "en": "No candles for {symbol} in this range",
+    "es": "No hay velas de {symbol} en este rango",
+    "names": [
+     "symbol"
+    ]
+   }
+  ],
+  "no_database": [
+   {
+    "en": "The bot has not created its database yet",
+    "es": "El bot aún no ha creado su base de datos",
+    "names": []
+   }
+  ],
+  "no_day_end": [
+   {
+    "en": "No day-end record that day (the bot was not running after the close-positions time)",
+    "es": "No hay registro de fin de día ese día (el bot no estaba en marcha después de la hora de cierre de posiciones)",
+    "names": []
+   }
+  ],
+  "no_decisions": [
+   {
+    "en": "No decisions recorded that day",
+    "es": "No hay decisiones registradas ese día",
+    "names": []
+   }
+  ],
+  "no_direction": [
+   {
+    "en": "{rule}: operator “{operator}” has no direction",
+    "es": "{rule}: el operador “{operator}” no tiene dirección",
+    "names": [
+     "rule",
+     "operator"
+    ]
+   }
+  ],
+  "no_fast_mover_rules": [
+   {
+    "en": "The active strategy defines no fast movers",
+    "es": "La estrategia activa no define acciones de movimiento rápido",
+    "names": []
+   }
+  ],
+  "no_fill_row": [
+   {
+    "en": "No order record shows the entry filled",
+    "es": "Ningún registro de órdenes muestra la entrada ejecutada",
+    "names": []
+   }
+  ],
+  "no_history_need": [
+   {
+    "en": "{folder}: the strategy does not say how much history it needs",
+    "es": "{folder}: la estrategia no dice cuánto historial necesita",
+    "names": [
+     "folder"
+    ]
+   }
+  ],
+  "no_host_services": [
+   {
+    "en": "This machine has no watchdog or sleep services to show",
+    "es": "Esta máquina no tiene watchdog ni control de reposo que mostrar",
+    "names": []
+   }
+  ],
+  "no_intent_row": [
+   {
+    "en": "No order-intent record",
+    "es": "Sin registro de intención de orden",
+    "names": []
+   }
+  ],
+  "no_invalidation": [
+   {
+    "en": "{rule}: no invalidation level recorded, so the distance to the trigger has no scale",
+    "es": "{rule}: no hay nivel de invalidación registrado, así que la distancia al disparador no tiene escala",
+    "names": [
+     "rule"
+    ]
+   }
+  ],
+  "no_losses": [
+   {
+    "en": "No losing trades in the range",
+    "es": "No hay operaciones perdedoras en el rango",
+    "names": []
+   }
+  ],
+  "no_minute_before_close": [
+   {
+    "en": "No minute after the exit before the close at {time}",
+    "es": "No hay un minuto después de la salida antes del cierre a las {time}",
+    "names": [
+     "time"
+    ]
+   }
+  ],
+  "no_module": [
+   {
+    "en": "No module builds strategy {strategy}",
+    "es": "Ningún módulo construye la estrategia {strategy}",
+    "names": [
+     "strategy"
+    ]
+   }
+  ],
+  "no_next_session": [
+   {
+    "en": "The session calendar has no regular session within {days} {days#day|days} after {day}",
+    "es": "El calendario de sesiones no tiene sesión regular en {days} {days#día|días} después del {day}",
+    "names": [
+     "days",
+     "day"
+    ]
+   }
+  ],
+  "no_open_position": [
+   {
+    "en": "No open position in {symbol}",
+    "es": "Sin posición abierta en {symbol}",
+    "names": [
+     "symbol"
+    ]
+   }
+  ],
+  "no_pairing_waiting": [
+   {
+    "en": "No pairing is waiting: start one on the Mac",
+    "es": "No hay vinculación en espera: inicia una en la Mac",
+    "names": []
+   }
+  ],
+  "no_phone_paired": [
+   {
+    "en": "No phone is paired: pair it from the Mac",
+    "es": "No hay ningún teléfono vinculado: vincúlalo desde la Mac",
+    "names": []
+   }
+  ],
+  "no_preflight_record": [
+   {
+    "en": "No morning check recorded yet",
+    "es": "Aún no hay verificación matutina registrada",
+    "names": []
+   }
+  ],
+  "no_quotes_file": [
+   {
+    "en": "The bot has not written a quotes file yet",
+    "es": "El bot aún no ha escrito un archivo de cotizaciones",
+    "names": []
+   }
+  ],
+  "no_reference_price": [
+   {
+    "en": "The decision bar was not captured: no reference price",
+    "es": "No se capturó la vela de la decisión: sin precio de referencia",
+    "names": []
+   }
+  ],
+  "no_start_command": [
+   {
+    "en": "No start command is set on this machine: start the bot where it runs",
+    "es": "No hay comando de inicio configurado en esta máquina: inicia el bot donde se ejecuta",
+    "names": []
+   }
+  ],
+  "no_status_file": [
+   {
+    "en": "The bot has not written its status yet",
+    "es": "El bot aún no ha escrito su estado",
+    "names": []
+   }
+  ],
+  "no_strategy_folder": [
+   {
+    "en": "No strategy folder {folder}",
+    "es": "No existe la carpeta de estrategia {folder}",
+    "names": [
+     "folder"
+    ]
+   }
+  ],
+  "no_strategy_named": [
+   {
+    "en": "No strategy folder named {strategy}",
+    "es": "No hay ninguna carpeta de estrategia llamada {strategy}",
+    "names": [
+     "strategy"
+    ]
+   }
+  ],
+  "no_trades": [
+   {
+    "en": "No counted trades in the range",
+    "es": "No hay operaciones contadas en el rango",
+    "names": []
+   }
+  ],
+  "no_training_job": [
+   {
+    "en": "No training job is reporting",
+    "es": "Ningún entrenamiento está informando",
+    "names": []
+   }
+  ],
+  "no_wins": [
+   {
+    "en": "No winning trades in the range",
+    "es": "No hay operaciones ganadoras en el rango",
+    "names": []
+   }
+  ],
+  "no_working_entry": [
+   {
+    "en": "No entry order working in {symbol}",
+    "es": "Ninguna orden de entrada activa en {symbol}",
+    "names": [
+     "symbol"
+    ]
+   }
+  ],
+  "not_a_data_day": [
+   {
+    "en": "{day} is not a day of the fetched data",
+    "es": "{day} no es un día de los datos descargados",
+    "names": [
+     "day"
+    ]
+   }
+  ],
+  "not_computed": [
+   {
+    "en": "Not computed on this path",
+    "es": "No se calcula en esta ruta",
+    "names": []
+   }
+  ],
+  "not_for_bot": [
+   {
+    "en": "This command kind ({kind}) is not for the bot",
+    "es": "Este tipo de orden ({kind}) no es para el bot",
+    "names": [
+     "kind"
+    ]
+   }
+  ],
+  "not_owner": [
+   {
+    "en": "Only the owner can do this",
+    "es": "Solo el propietario puede hacer esto",
+    "names": []
+   }
+  ],
+  "not_read": [
+   {
+    "en": "Not read on this path",
+    "es": "No se lee en esta ruta",
+    "names": []
+   }
+  ],
+  "nothing_open": [
+   {
+    "en": "Nothing open",
+    "es": "Nada abierto",
+    "names": []
+   }
+  ],
+  "operator_stopped": [
+   {
+    "en": "Stopped by you: it starts again only when you press Start bot",
+    "es": "Detenido por ti: vuelve a arrancar solo cuando pulses Iniciar bot",
+    "names": []
+   }
+  ],
+  "origin_not_allowed": [
+   {
+    "en": "The bot's API does not accept requests from {origin}",
+    "es": "La API del bot no acepta solicitudes de {origin}",
+    "names": [
+     "origin"
+    ]
+   }
+  ],
+  "outside_session_only": [
+   {
+    "en": "Available after {until} ET: runs only outside the bot's trading day",
+    "es": "Disponible después de las {until} ET: solo se ejecuta fuera de la jornada de trading del bot",
+    "names": [
+     "until"
+    ]
+   }
+  ],
+  "pairing_code_wrong": [
+   {
+    "en": "The pairing code is not the one the Mac is waiting for",
+    "es": "El código de vinculación no es el que espera la Mac",
+    "names": []
+   }
+  ],
+  "pairing_expired": [
+   {
+    "en": "The pairing code has expired: start a new one on the Mac",
+    "es": "El código de vinculación venció: inicia uno nuevo en la Mac",
+    "names": []
+   }
+  ],
+  "past_day_reconciliation": [
+   {
+    "en": "Only the latest reconciliation is kept, not one per day",
+    "es": "Solo se guarda la última conciliación, no una por día",
+    "names": []
+   }
+  ],
+  "past_day_status": [
+   {
+    "en": "Only the latest status is kept, not one per day",
+    "es": "Solo se guarda el último estado, no uno por día",
+    "names": []
+   }
+  ],
+  "past_invalidation": [
+   {
+    "en": "{rule}: the measured price is already past the invalidation level",
+    "es": "{rule}: el precio medido ya pasó el nivel de invalidación",
+    "names": [
+     "rule"
+    ]
+   }
+  ],
+  "planned_loss_not_positive": [
+   {
+    "en": "Planned loss {planned_loss} is not positive: no R",
+    "es": "La pérdida planeada {planned_loss} no es positiva: sin R",
+    "names": [
+     "planned_loss"
+    ]
+   }
+  ],
+  "planned_loss_not_positive_r": [
+   {
+    "en": "Planned loss is not positive: no 1 R to divide by",
+    "es": "La pérdida planeada no es positiva: no hay 1 R entre el cual dividir",
+    "names": []
+   }
+  ],
+  "pre_close_not_number": [
+   {
+    "en": "The captured previous close is not a number: {value}",
+    "es": "El cierre anterior capturado no es un número: {value}",
+    "names": [
+     "value"
+    ]
+   }
+  ],
+  "pre_close_not_positive": [
+   {
+    "en": "The captured previous close is not positive: {value}",
+    "es": "El cierre anterior capturado no es positivo: {value}",
+    "names": [
+     "value"
+    ]
+   }
+  ],
+  "preflight_record_unreadable": [
+   {
+    "en": "The morning check's record cannot be read ({error})",
+    "es": "El registro de la verificación matutina no se puede leer ({error})",
+    "names": [
+     "error"
+    ]
+   }
+  ],
+  "price_not_number": [
+   {
+    "en": "The captured price is not a number: {value}",
+    "es": "El precio capturado no es un número: {value}",
+    "names": [
+     "value"
+    ]
+   }
+  ],
+  "proposals_unreadable": [
+   {
+    "en": "The advisor's folder cannot be read ({error})",
+    "es": "No se puede leer la carpeta del asesor ({error})",
+    "names": [
+     "error"
+    ]
+   }
+  ],
+  "query_malformed": [
+   {
+    "en": "The bot could not read the request",
+    "es": "El bot no pudo leer la solicitud",
+    "names": []
+   }
+  ],
+  "query_parameter_empty": [
+   {
+    "en": "The request leaves {name} empty",
+    "es": "La solicitud deja {name} vacío",
+    "names": [
+     "name"
+    ]
+   }
+  ],
+  "query_parameter_twice": [
+   {
+    "en": "The request gives {name} twice",
+    "es": "La solicitud da {name} dos veces",
+    "names": [
+     "name"
+    ]
+   }
+  ],
+  "query_parameters_missing": [
+   {
+    "en": "The request is missing: {names}",
+    "es": "A la solicitud le falta: {names}",
+    "names": [
+     "names"
+    ]
+   }
+  ],
+  "query_unknown_parameter": [
+   {
+    "en": "The request has a value the bot does not take: {name}",
+    "es": "La solicitud tiene un valor que el bot no acepta: {name}",
+    "names": [
+     "name"
+    ]
+   }
+  ],
+  "quote_age_not_recorded": [
+   {
+    "en": "Not recorded: decisions hold no quote time",
+    "es": "Sin registrar: las decisiones no tienen hora de cotización",
+    "names": []
+   }
+  ],
+  "quotes_file_invalid": [
+   {
+    "en": "The bot's quotes file is invalid: {detail}",
+    "es": "El archivo de cotizaciones del bot no es válido: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "reconcile_gap": [
+   {
+    "en": "No reconciliation from {since} to {until} ({seconds} s, limit {max_gap} s)",
+    "es": "Sin conciliación desde {since} hasta {until} ({seconds} s, límite {max_gap} s)",
+    "names": [
+     "since",
+     "until",
+     "seconds",
+     "max_gap"
+    ]
+   }
+  ],
+  "reconcile_mismatch": [
+   {
+    "en": "Reconciliation: {detail}",
+    "es": "Conciliación: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "reconcile_not_recorded": [
+   {
+    "en": "Not recorded: no reconciliation records that day (recorded since the reconciliation proof setting)",
+    "es": "Sin registrar: no hay registros de conciliación ese día (se registran desde el ajuste de prueba de conciliación)",
+    "names": []
+   }
+  ],
+  "replay_after_last_entry": [
+   {
+    "en": "The last entry time had passed",
+    "es": "Ya había pasado la hora de la última entrada",
+    "names": []
+   }
+  ],
+  "replay_before_open": [
+   {
+    "en": "The signal came before the regular open",
+    "es": "La señal llegó antes de la apertura regular",
+    "names": []
+   }
+  ],
+  "replay_entry_pending": [
+   {
+    "en": "An earlier simulated entry on this symbol was still waiting",
+    "es": "Una entrada simulada anterior en este símbolo seguía esperando",
+    "names": []
+   }
+  ],
+  "replay_half_day": [
+   {
+    "en": "Half day: the bot does not trade half days",
+    "es": "Media jornada: el bot no opera las medias jornadas",
+    "names": []
+   }
+  ],
+  "replay_no_further_bars": [
+   {
+    "en": "No later bars to fill the entry",
+    "es": "No hay velas posteriores para ejecutar la entrada",
+    "names": []
+   }
+  ],
+  "replay_position_open": [
+   {
+    "en": "A simulated position on this symbol was still open",
+    "es": "Una posición simulada en este símbolo seguía abierta",
+    "names": []
+   }
+  ],
+  "replay_price_outside": [
+   {
+    "en": "The price left the entry window before a fill",
+    "es": "El precio salió de la ventana de entrada antes de una ejecución",
+    "names": []
+   }
+  ],
+  "replay_running": [
+   {
+    "en": "A replay is already running",
+    "es": "Ya hay una repetición en curso",
+    "names": []
+   }
+  ],
+  "replay_settings_unreadable": [
+   {
+    "en": "Replay settings unreadable: {detail}",
+    "es": "Ajustes de repetición ilegibles: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "result_in_r_only": [
+   {
+    "en": "No whole quantity recorded: result in R only",
+    "es": "No hay cantidad entera registrada: resultado solo en R",
+    "names": []
+   }
+  ],
+  "row_without_pre_close": [
+   {
+    "en": "The captured row has no previous close",
+    "es": "La fila capturada no tiene cierre anterior",
+    "names": []
+   }
+  ],
+  "row_without_price": [
+   {
+    "en": "The captured row has no price",
+    "es": "La fila capturada no tiene precio",
+    "names": []
+   }
+  ],
+  "run_file_invalid": [
+   {
+    "en": "{file} cannot be read ({error})",
+    "es": "No se puede leer {file} ({error})",
+    "names": [
+     "file",
+     "error"
+    ]
+   }
+  ],
+  "run_file_missing": [
+   {
+    "en": "No {file}: an older or interrupted run",
+    "es": "No existe {file}: una ejecución antigua o interrumpida",
+    "names": [
+     "file"
+    ]
+   }
+  ],
+  "run_file_unreadable": [
+   {
+    "en": "The replay's {file}.json cannot be read",
+    "es": "No se puede leer el {file}.json de la repetición",
+    "names": [
+     "file"
+    ]
+   }
+  ],
+  "run_file_wrong_schema": [
+   {
+    "en": "{file} is not in the run format",
+    "es": "{file} no tiene el formato de ejecución",
+    "names": [
+     "file"
+    ]
+   }
+  ],
+  "run_folder_misnamed": [
+   {
+    "en": "The run folder's name is not a run's",
+    "es": "El nombre de la carpeta no es el de una ejecución",
+    "names": []
+   }
+  ],
+  "run_folder_unreadable": [
+   {
+    "en": "The run folder cannot be read ({error})",
+    "es": "No se puede leer la carpeta de la ejecución ({error})",
+    "names": [
+     "error"
+    ]
+   }
+  ],
+  "run_without_report": [
+   {
+    "en": "The run ended without a report",
+    "es": "La ejecución terminó sin informe",
+    "names": []
+   }
+  ],
+  "safety_exit": [
+   {
+    "en": "Safety exit for trade {trade}",
+    "es": "Salida de seguridad de la operación {trade}",
+    "names": [
+     "trade"
+    ]
+   }
+  ],
+  "session_ended": [
+   {
+    "en": "The session ended at {time}",
+    "es": "La sesión terminó a las {time}",
+    "names": [
+     "time"
+    ]
+   }
+  ],
+  "sign_in_too_old": [
+   {
+    "en": "Your account's security changed after this sign-in: sign in again",
+    "es": "La seguridad de tu cuenta cambió después de este inicio de sesión: vuelve a iniciar sesión",
+    "names": []
+   }
+  ],
+  "simulation_failed": [
+   {
+    "en": "The simulation failed: {error}: {detail}",
+    "es": "La simulación falló: {error}: {detail}",
+    "names": [
+     "error",
+     "detail"
+    ]
+   }
+  ],
+  "simulation_refused": [
+   {
+    "en": "Simulation refused: {detail}",
+    "es": "Simulación rechazada: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "skipped_overlap": [
+   {
+    "en": "An earlier simulated trade of {symbol} was still open",
+    "es": "Una operación simulada anterior de {symbol} seguía abierta",
+    "names": [
+     "symbol"
+    ]
+   }
+  ],
+  "skipped_same_signal": [
+   {
+    "en": "The same signal (setup {setup}, trigger {trigger}) already made a simulated trade of {symbol} that day",
+    "es": "La misma señal (setup {setup}, disparador {trigger}) ya generó una operación simulada de {symbol} ese día",
+    "names": [
+     "setup",
+     "trigger",
+     "symbol"
+    ]
+   }
+  ],
+  "start_exited": [
+   {
+    "en": "The start command ended with code {code}",
+    "es": "El comando de inicio terminó con el código {code}",
+    "names": [
+     "code"
+    ]
+   }
+  ],
+  "start_exited_cleared": [
+   {
+    "en": "The start command ended with code {code} (the operator stop was cleared, so the next scheduled start runs)",
+    "es": "El comando de inicio terminó con el código {code} (se quitó la parada del operador, así que el próximo inicio programado se ejecuta)",
+    "names": [
+     "code"
+    ]
+   }
+  ],
+  "start_failed": [
+   {
+    "en": "The start command could not run ({error})",
+    "es": "No se pudo ejecutar el comando de inicio ({error})",
+    "names": [
+     "error"
+    ]
+   }
+  ],
+  "start_failed_cleared": [
+   {
+    "en": "The start command could not run ({error}) (the operator stop was cleared, so the next scheduled start runs)",
+    "es": "No se pudo ejecutar el comando de inicio ({error}) (se quitó la parada del operador, así que el próximo inicio programado se ejecuta)",
+    "names": [
+     "error"
+    ]
+   }
+  ],
+  "start_timeout": [
+   {
+    "en": "The start command did not answer within {seconds} s",
+    "es": "El comando de inicio no respondió en {seconds} s",
+    "names": [
+     "seconds"
+    ]
+   }
+  ],
+  "start_timeout_cleared": [
+   {
+    "en": "The start command did not answer within {seconds} s (the operator stop was cleared, so the next scheduled start runs)",
+    "es": "El comando de inicio no respondió en {seconds} s (se quitó la parada del operador, así que el próximo inicio programado se ejecuta)",
+    "names": [
+     "seconds"
+    ]
+   }
+  ],
+  "status_file_invalid": [
+   {
+    "en": "The bot's status file is invalid: {detail}",
+    "es": "El archivo de estado del bot no es válido: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "status_from_future": [
+   {
+    "en": "The bot's status is dated in the future",
+    "es": "El estado del bot tiene fecha en el futuro",
+    "names": []
+   }
+  ],
+  "status_other_day": [
+   {
+    "en": "The latest status was written on {day}",
+    "es": "El último estado se escribió el {day}",
+    "names": [
+     "day"
+    ]
+   }
+  ],
+  "step_done": [
+   {
+    "en": "Done",
+    "es": "Hecho",
+    "names": []
+   }
+  ],
+  "step_up_expired": [
+   {
+    "en": "Face ID or Touch ID confirmation expired: try again",
+    "es": "La confirmación con Face ID o Touch ID venció: inténtalo de nuevo",
+    "names": []
+   }
+  ],
+  "step_up_invalid": [
+   {
+    "en": "Face ID or Touch ID confirmation did not verify",
+    "es": "La confirmación con Face ID o Touch ID no se verificó",
+    "names": []
+   }
+  ],
+  "step_up_key_missing": [
+   {
+    "en": "This device has no Face ID or Touch ID key: sign in again on it",
+    "es": "Este dispositivo no tiene clave de Face ID o Touch ID: vuelve a iniciar sesión en él",
+    "names": []
+   }
+  ],
+  "step_up_unattested": [
+   {
+    "en": "Apple has not confirmed this device: sign in again on it",
+    "es": "Apple no ha confirmado este dispositivo: vuelve a iniciar sesión en él",
+    "names": []
+   }
+  ],
+  "steps_done": [
+   {
+    "en": "Steps done: {steps}",
+    "es": "Pasos hechos: {steps}",
+    "names": [
+     "steps"
+    ]
+   }
+  ],
+  "steps_not_run": [
+   {
+    "en": "Not run: {steps}",
+    "es": "Sin ejecutar: {steps}",
+    "names": [
+     "steps"
+    ]
+   }
+  ],
+  "stop_already_running": [
+   {
+    "en": "A close-and-stop is already running",
+    "es": "Ya hay un cierre y detención en curso",
+    "names": []
+   }
+  ],
+  "stop_close_failed": [
+   {
+    "en": "A close is held until you look: look in the {broker} app",
+    "es": "Un cierre queda detenido hasta que lo revises: revisa la app de {broker}",
+    "names": [
+     "broker"
+    ]
+   }
+  ],
+  "stop_close_kept": [
+   {
+    "en": "The bot keeps running and new entries stay stopped",
+    "es": "El bot sigue funcionando y las nuevas entradas siguen detenidas",
+    "names": []
+   }
+  ],
+  "stop_close_not_filled": [
+   {
+    "en": "A closing order did not fill: it is still working at the broker and its shares are not under a stop; look in the {broker} app",
+    "es": "Una orden de cierre no se ejecutó: sigue activa en el bróker y sus acciones no tienen stop; revisa la app de {broker}",
+    "names": [
+     "broker"
+    ]
+   }
+  ],
+  "stop_close_not_sent": [
+   {
+    "en": "A close was due outside the regular session: nothing was sent and the stop stays",
+    "es": "Un cierre tocaba fuera de la sesión regular: no se envió nada y el stop se queda",
+    "names": []
+   }
+  ],
+  "stop_close_refused": [
+   {
+    "en": "A closing order was refused: the bot places the stop again; look in the {broker} app",
+    "es": "Se rechazó una orden de cierre: el bot vuelve a poner el stop; revisa la app de {broker}",
+    "names": [
+     "broker"
+    ]
+   }
+  ],
+  "stop_interrupted": [
+   {
+    "en": "Close and stop was interrupted by a restart: the bot keeps running and new entries stay stopped; stop it again",
+    "es": "Cerrar y detener se interrumpió por un reinicio: el bot sigue funcionando y las nuevas entradas siguen detenidas; detenlo otra vez",
+    "names": []
+   }
+  ],
+  "stop_new_trade": [
+   {
+    "en": "A trade opened during close and stop: the bot keeps running and the closes already asked go on; stop the bot again",
+    "es": "Se abrió una operación durante cerrar y detener: el bot sigue funcionando y los cierres ya pedidos continúan; detén el bot otra vez",
+    "names": []
+   }
+  ],
+  "stop_not_cleared": [
+   {
+    "en": "The operator stop could not be cleared ({error}): nothing was started",
+    "es": "No se pudo quitar la parada del operador ({error}): no se inició nada",
+    "names": [
+     "error"
+    ]
+   }
+  ],
+  "strategy_file_unreadable": [
+   {
+    "en": "{folder}: its strategy.toml cannot be read: {detail}",
+    "es": "{folder}: no se puede leer su strategy.toml: {detail}",
+    "names": [
+     "folder",
+     "detail"
+    ]
+   }
+  ],
+  "strategy_unreadable": [
+   {
+    "en": "{folder}: cannot be read",
+    "es": "{folder}: no se puede leer",
+    "names": [
+     "folder"
+    ]
+   }
+  ],
+  "strategy_without_module": [
+   {
+    "en": "{folder}: no module builds strategy {strategy}",
+    "es": "{folder}: ningún módulo construye la estrategia {strategy}",
+    "names": [
+     "folder",
+     "strategy"
+    ]
+   }
+  ],
+  "strategy_without_name": [
+   {
+    "en": "{folder}: strategy.toml names no strategy",
+    "es": "{folder}: strategy.toml no nombra ninguna estrategia",
+    "names": [
+     "folder"
+    ]
+   }
+  ],
+  "strategy_without_version": [
+   {
+    "en": "{folder}: strategy.toml gives no version",
+    "es": "{folder}: strategy.toml no indica versión",
+    "names": [
+     "folder"
+    ]
+   }
+  ],
+  "token_not_paired": [
+   {
+    "en": "This phone's pairing is no longer valid: pair it again",
+    "es": "La vinculación de este teléfono ya no es válida: vincúlalo de nuevo",
+    "names": []
+   }
+  ],
+  "token_required": [
+   {
+    "en": "This phone is not paired yet",
+    "es": "Este teléfono aún no está vinculado",
+    "names": []
+   }
+  ],
+  "too_many_changes": [
+   {
+    "en": "{count} {count#change|changes} proposed, at most {max} allowed",
+    "es": "Se {count#propuso|propusieron} {count} {count#cambio|cambios}, se permiten como máximo {max}",
+    "names": [
+     "count",
+     "max"
+    ]
+   }
+  ],
+  "trades_left_open": [
+   {
+    "en": "{count} {count#trade left open: nothing closes it; its broker stop is a day order|trades left open: nothing closes them; their broker stops are day orders}",
+    "es": "{count} {count#operación queda abierta: nada la cierra; su stop en el bróker es una orden del día|operaciones quedan abiertas: nada las cierra; sus stops en el bróker son órdenes del día}",
+    "names": [
+     "count"
+    ]
+   }
+  ],
+  "trades_still_open": [
+   {
+    "en": "{count} {count#trade open or entering: close it|trades open or entering: close them} first (or send the emergency command), then stop the bot",
+    "es": "{count} {count#operación abierta o entrando: ciérrala|operaciones abiertas o entrando: ciérralas} primero (o envía el comando de emergencia) y luego detén el bot",
+    "names": [
+     "count"
+    ]
+   }
+  ],
+  "trades_without_quantity": [
+   {
+    "en": "Simulated trades without a whole quantity: {count}",
+    "es": "Operaciones simuladas sin cantidad entera: {count}",
+    "names": [
+     "count"
+    ]
+   }
+  ],
+  "training_progress_unreadable": [
+   {
+    "en": "The training progress cannot be read ({error})",
+    "es": "El progreso del entrenamiento no se puede leer ({error})",
+    "names": [
+     "error"
+    ]
+   }
+  ],
+  "universe_conflicting_rows": [
+   {
+    "en": "Listed with conflicting data",
+    "es": "Listado con datos contradictorios",
+    "names": []
+   }
+  ],
+  "universe_currency": [
+   {
+    "en": "Currency {measured} is not traded",
+    "es": "La moneda {measured} no se opera",
+    "names": [
+     "measured"
+    ]
+   }
+  ],
+  "universe_exchange": [
+   {
+    "en": "Exchange {measured} is not traded",
+    "es": "La bolsa {measured} no se opera",
+    "names": [
+     "measured"
+    ]
+   }
+  ],
+  "universe_type": [
+   {
+    "en": "Security type {measured} is not traded",
+    "es": "El tipo de valor {measured} no se opera",
+    "names": [
+     "measured"
+    ]
+   }
+  ],
+  "universe_type_unknown": [
+   {
+    "en": "Security type unknown",
+    "es": "Tipo de valor desconocido",
+    "names": []
+   }
+  ],
+  "unprotected_alert": [
+   {
+    "en": "Alert: {detail}",
+    "es": "Alerta: {detail}",
+    "names": [
+     "detail"
+    ]
+   }
+  ],
+  "values_refused": [
+   {
+    "en": "{folder}: module {module} refused the values: {detail}",
+    "es": "{folder}: el módulo {module} rechazó los valores: {detail}",
+    "names": [
+     "folder",
+     "module",
+     "detail"
+    ]
+   }
+  ],
+  "version_never_started": [
+   {
+    "en": "The API stopped before this version started",
+    "es": "La API se detuvo antes de que iniciara esta versión",
+    "names": []
+   }
+  ],
+  "version_not_whole": [
+   {
+    "en": "A strategy's version {version} is not a whole number",
+    "es": "La versión {version} de una estrategia no es un número entero",
+    "names": [
+     "version"
+    ]
+   }
+  ],
+  "watchdog_journal_unreadable": [
+   {
+    "en": "The watchdog's journal cannot be read ({error})",
+    "es": "El registro del watchdog no se puede leer ({error})",
+    "names": [
+     "error"
+    ]
+   }
+  ],
+  "yes_no_check": [
+   {
+    "en": "{rule}: a yes/no check has no measured value",
+    "es": "{rule}: una comprobación de sí/no no tiene valor medido",
+    "names": [
+     "rule"
+    ]
+   }
+  ]
+ },
+ "source": "tickr-ios apps/scripts/kit_reason_strings.py at 4167e27"
+}
