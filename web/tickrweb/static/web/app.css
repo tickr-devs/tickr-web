@@ -504,3 +504,10 @@ html:not(.js) .tabs [data-more]{display:none} /* More works through app.js only 
   .tabs [aria-current=page]{background:color-mix(in srgb,var(--teal) 13%,transparent);color:var(--teal2)}
   .tabs>a:focus-visible,.tabs>button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 }
+/* People and Early access (board PSiteLook): count tiles over the list, a letter avatar per row in
+   a rotating tone, the list's count beside its label. */
+.ptiles{margin-bottom:16px}.ptiles .bst b{margin-top:auto}
+.ch .cn{font:600 12px/1 var(--mono);color:var(--mut);background:var(--deep);border:1px solid var(--line);border-radius:99px;padding:3px 8px}
+.plist .tb .av{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:10px;border-radius:99px;vertical-align:middle;font:700 12px/1 var(--text);color:var(--bg);background:var(--av,var(--teal))}
+.plist .tb tbody tr:nth-child(5n+2) .av{--av:var(--violet)}.plist .tb tbody tr:nth-child(5n+3) .av{--av:var(--blue)}
+.plist .tb tbody tr:nth-child(5n+4) .av{--av:var(--amber)}.plist .tb tbody tr:nth-child(5n) .av{--av:var(--pink)}

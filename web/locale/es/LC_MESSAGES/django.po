@@ -1966,6 +1966,21 @@ msgstr "No se rechazó ninguna señal."
 msgid "More"
 msgstr "Más"
 
+msgid "Admins"
+msgstr "Administradores"
+
+msgid "Signed in this week"
+msgstr "Entraron esta semana"
+
+msgid "Never signed in"
+msgstr "Nunca entraron"
+
+msgid "Sign-ups"
+msgstr "Registros"
+
+msgid "With an account"
+msgstr "Ya tienen cuenta"
+
 msgid "Net after fees"
 msgstr "Neto tras comisiones"
 

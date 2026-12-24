@@ -4,6 +4,7 @@ import base64
 import binascii
 import json
 import logging
+from datetime import timedelta
 from functools import cache, wraps
 from pathlib import Path
 
@@ -20,6 +21,7 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.utils.translation import get_language, ngettext
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -90,6 +92,7 @@ def bot(request):
     return render(request, "cabinet/bot.html", context)
 
 
+RECENT_DAYS = 7  # People's "Signed in this week" tile: sign-ins in the last this many days
 REASON_WORDS = Path(__file__).with_name("reason_words.json")  # web/tools/reason_words.py writes it
 
 
@@ -245,7 +248,16 @@ def early_access(request):
         )
         rows.append({"s": s, "state": state})
     invitable = sum(r["state"] == "confirmed" for r in rows)
-    return render(request, "cabinet/early_access.html", {"rows": rows, "invitable": invitable})
+    counts = {
+        "all": len(rows),
+        "waiting": sum(r["state"] == "waiting" for r in rows),
+        "member": sum(r["state"] == "member" for r in rows),
+    }
+    return render(
+        request,
+        "cabinet/early_access.html",
+        {"rows": rows, "invitable": invitable, "counts": counts},
+    )
 
 
 @admin_only
@@ -262,10 +274,16 @@ def people(request):
         )
         .order_by("-is_superuser", "email")
     )
+    since = timezone.now() - timedelta(days=RECENT_DAYS)
+    counts = {
+        "all": len(users),
+        "recent": sum(1 for u in users if u.last_login and u.last_login >= since),
+        "never": sum(1 for u in users if not u.last_login),
+    }
     return render(
         request,
         "cabinet/people.html",
-        {"people": users, "admin_count": admins().count()},
+        {"people": users, "admin_count": admins().count(), "counts": counts},
     )
 
 
