@@ -28,6 +28,7 @@ OUT = Path(__file__).resolve().parents[1] / "tickrweb" / "reason_words.json"
 PARAM = re.compile(r"\{(\w+)(?:#[^}]*)?\}")
 KIT = "apps/shared/Sources/TickrKit"
 IOS = "apps/ios/Tickr"
+UNTITLED_KINDS = {"other"}  # CommandKind's case for a kind the app does not know: "Other command"
 
 
 def show(repo, commit, path):
@@ -36,14 +37,12 @@ def show(repo, commit, path):
 
 
 def catalog(text):
-    """key -> (english, spanish) of a String Catalog."""
+    """key -> (english, spanish) of a String Catalog; a missing language is None."""
     out = {}
     for key, entry in json.loads(text)["strings"].items():
         loc = entry.get("localizations", {})
-        en = loc.get("en", {}).get("stringUnit", {}).get("value")
-        es = loc.get("es", {}).get("stringUnit", {}).get("value")
-        if en and es:
-            out[key] = (en, es)
+        out[key] = tuple(loc.get(lang, {}).get("stringUnit", {}).get("value") or None
+                         for lang in ("en", "es"))
     return out
 
 
@@ -67,7 +66,10 @@ def enum_cases(swift, name):
 
 
 def word(words, key):
+    """A title in both languages; a key missing, or missing a language, stops the tool."""
+    assert key in words, f"{key} is not in the catalog"
     en, es = words[key]
+    assert en and es, f"{key} lacks English or Spanish"
     return {"en": en, "es": es}
 
 
@@ -103,6 +105,8 @@ def main(repo, commit):
         show(repo, commit, f"{KIT}/L10n.swift"))}
     command_titles = {kinds[case]: word(kit_words, swift_keys[name])
                       for case, name in re.findall(r"\.(\w+): L10n\.(\w+)", board)}
+    assert set(command_titles) == set(kinds.values()) - UNTITLED_KINDS, \
+        "a command kind without a title"
 
     data = {
         "source": f"tickr-ios at {commit}",

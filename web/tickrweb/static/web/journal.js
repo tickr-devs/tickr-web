@@ -1,5 +1,7 @@
 // tickr.bot journal lines (GET /events, day-events-v1), shared by the Overview and the Bot page:
 // each event worded as the apps' journal, its group for the Bot page's filter, and its reason.
+// The Bot page also names fences and commands by the apps' titles, and lists the day's refused
+// signals (GET /skipped, skipped-v1) grouped as the apps group them.
 // An event of a kind this page does not know has no line and is left out, never shown as its code.
 // The reason is the bot's cause in the page's language, from the sentences the page holds (the
 // apps' own, tickrweb/reason_words.json): every part must have a sentence with all its values, or the bot's own words
@@ -102,6 +104,15 @@
   // page does not know), the word "command" without the titles (the Overview).
   const command = (e, words, reasons) => (reasons ? commandTitle(e.subject, reasons) ?? reasons.other.command : words['j-command']);
 
+  // The title a fence or command event's cause starts with, as part() writes it (a fence keyed by
+  // its symbol); null for other events.
+  const titleOf = (e, reasons) => {
+    if (!reasons || typeof e.subject !== 'string' || !e.subject) return null;
+    if (e.kind === 'fence-set' || e.kind === 'fence-cleared') return fenceTitle(e.subject, reasons);
+    if (e.kind === 'command-done' || e.kind === 'command-refused') return commandTitle(e.subject, reasons);
+    return null;
+  };
+
   // One part of a cause, as the apps' ApiText.prosePart: a fence it names reads as the fence's
   // title, a list of commands as their titles, a command's step as the command's title and what
   // the step did, a fence's own cause as the fence's title and that cause. Null when a part has
@@ -143,8 +154,10 @@
 
   // The day's lines into `list`, newest first, and the card's note into `empty`. opts: words,
   // locale; most (lines shown, null for all); group (only that group, null for all);
-  // reasons (views._reason_words: {code: [{names, text}]} in the page's language, to show each
-  // event's cause under its line; null for none). Returns the count of known lines per group and
+  // reasons (views._reason_words in the page's language: prose, refusals, gates, fence_reasons as
+  // {code: [{names, text}]}, refusal_titles, fence_titles, command_titles as {code: text}, other
+  // as {refusal, fence, command}; with it a fence and a command are named by their titles and
+  // each event's cause shows under its line; null for neither). Returns the count of known lines per group and
   // in all, for the filter's counts (null when the day cannot be read or none of its events is
   // known), and how many lines are hidden.
   const fill = (list, empty, doc, opts) => {
@@ -167,9 +180,9 @@
       const x = document.createElement('span');
       x.textContent = text;
       let said = opts.reasons ? why(e, opts.reasons, opts.locale) : null;
-      // A cause that starts with the line's own title says the rest only (as the apps join them).
-      const lead = text.split(SEP).pop();
-      if (said && lead && said.startsWith(`${lead}${DETAIL_SEP}`)) said = said.slice(lead.length + DETAIL_SEP.length);
+      // A cause that starts with the title it names on the line says the rest only (as the apps).
+      const lead = said ? titleOf(e, opts.reasons) : null;
+      if (lead && said.startsWith(`${lead}${DETAIL_SEP}`)) said = said.slice(lead.length + DETAIL_SEP.length);
       if (said) {
         const w = document.createElement('small');
         w.className = 'why';
@@ -216,9 +229,12 @@
   };
 
   // The day's refused signals (GET /skipped, skipped-v1), as the apps group them: a signal joins its
-  // symbol's previous group when it had the same strategy and refusal code; newest group first.
+  // symbol's previous group when it had the same strategy and refusal code, in time order; the
+  // group refused last first.
   const refusedGroups = (doc) => {
-    const signals = (doc && Array.isArray(doc.signals) ? doc.signals : []).filter((x) => x && x.admission === 'refused');
+    const time = (x) => Date.parse(x.at);
+    const signals = (doc && Array.isArray(doc.signals) ? doc.signals : [])
+      .filter((x) => x && x.admission === 'refused').sort((a, b) => time(a) - time(b));
     const groups = [];
     const last = new Map();
     const key = (x) => `${x.strategy && x.strategy.name}@${x.strategy && x.strategy.version}|${x.refusal && x.refusal.code}`;
@@ -227,7 +243,7 @@
       if (i !== undefined && key(groups[i][groups[i].length - 1]) === key(x)) groups[i].push(x);
       else { groups.push([x]); last.set(x.symbol, groups.length - 1); }
     }
-    return groups.reverse();
+    return groups.reverse().sort((a, b) => time(b[b.length - 1]) - time(a[a.length - 1]));
   };
 
   // The refused signals into `list` and the note into `empty`: per group its latest time, symbol

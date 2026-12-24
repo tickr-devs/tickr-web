@@ -1,8 +1,10 @@
 // tickr.bot Bot page, live (views.bot sets data-bot-api only for an admin when the site knows the bot's
 // API origin). Sign-in, the socket and its rules are the shared live.js; this file watches /status
-// and /account and fills the cards, and /events for the Journal card: every line of the day
-// (journal.js) with the bot's reason in the page's language, filtered by group. Words come from the
-// page's <template data-words>, the reason sentences from the page's #reason-words.
+// and /account and fills the cards, /events for the Journal card (every line of the day, from
+// journal.js, with the bot's reason in the page's language, filtered by group) and /skipped for its
+// Not taken filter (the day's refused signals, grouped). Words come from the page's
+// <template data-words>; the reason sentences and the titles of refusals, fences and commands come
+// from the page's #reason-words.
 (function () {
   const box = document.querySelector('[data-bot-api]');
   if (!box || !window.TickrLive || !window.TickrJournal) return;
