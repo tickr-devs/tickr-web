@@ -2,11 +2,13 @@
 
 import re
 import time
+from datetime import timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
 from allauth.mfa.models import Authenticator
+from allauth.mfa.recovery_codes.internal.auth import RecoveryCodes
 from allauth.mfa.totp.internal.auth import (
     TOTP,
     format_hotp_value,
@@ -19,6 +21,7 @@ from django.core.management import call_command
 from django.test import Client, override_settings
 from django.utils import timezone, translation
 
+from tickrweb import views
 from tickrweb.models import Subscriber
 from tickrweb.templatetags.devices import device_name
 
@@ -230,6 +233,29 @@ def test_the_bot_page_reads_the_bot_only_with_its_api_configured_and_only_for_an
         assert b"data-bot-api" not in member.get("/app/bot").content
 
 
+def test_the_bot_page_tiles_explain_their_numbers_and_never_guess():
+    owner = _owner_client("en")
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        html = owner.get("/app/bot").content.decode()
+    # day.js loads before bot.js (bot.js returns without window.TickrDay).
+    assert html.index("web/day.js") < html.index("web/bot.js")
+    for part in ('data-f="net-sub"', 'data-f="trades-sub"', 'data-f="open-sub"',
+                 'data-f="used-sub"', 'data-f="used-bar"'):
+        assert part in html
+    heads = html.split('<table class="tb', 1)[1].split("</thead>")[0]
+    assert heads.count("<th>") + heads.count("<th ") == 8  # heads[1..7] index these columns
+    # Every stop state the Open tile counts as in force has a word of its own on the page.
+    assert 'data-k="verified"' in html and 'data-k="watched"' in html
+    js = (BASE / "tickrweb/static/web/bot.js").read_text()
+    # The net is never the gross; unknown fees read as —; the percent and meter need both numbers.
+    assert "const net = s.result_today_net_usd;" in js and "?? s.result_today_gross_usd" not in js
+    assert "fees === null || fees === undefined ? '—'" in js
+    assert "const known = Number.isFinite(loss) && loss > 0 && Number.isFinite(used);" in js
+    assert "f('used').textContent = known ?" in js and "f('used-bar').style.width = known ?" in js
+    # Won and lost split by the sign of each closed trade's gross result.
+    assert "Number(t.result_gross_usd) > 0" in js and "Number(t.result_gross_usd) < 0" in js
+
+
 def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
     static = BASE / "tickrweb" / "static" / "web"
     js = (static / "live.js").read_text()
@@ -246,11 +272,16 @@ def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
         assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
     overview = (static / "overview.js").read_text()
     mark = "{ watch: 'onboarding', path: '/account/onboarding' }"
-    assert f"watches: ['status', 'account', 'events', 'broker', {mark}]" in overview
+    assert f"WATCHES = ['status', 'account', 'events', 'broker', {mark}, 'jobs'];" in overview
+    assert "watches: WATCHES.slice()" in overview  # and each open position's bars (rewatch)
+    # The Today ring: equal counts draw equal arcs, only a real overflow shortens the larger one.
+    assert "const room = PERCENT - gaps;" in overview
+    assert "(won / n) * room" in overview and "(lost / n) * room" in overview
+    assert "if (over > 0 && w >= l) w -= over;" in overview
     # The tour's only write: the account's mark, once, when the account has none.
     sent = "if (marked === false) live.send('POST', '/account/onboarding/tour-seen', {})"
     assert overview.count("live.send(") == 1 and sent in overview
-    assert "watches: ['status', 'account']" in (static / "settings.js").read_text()
+    assert "watches: ['status', 'account', 'jobs']" in (static / "settings.js").read_text()
     # The only write: sign-out, after a hold, once.
     devices = (static / "devices.js").read_text()
     assert devices.count("live.send('DELETE'") == 1 and devices.count("b-held") == 2
@@ -308,8 +339,19 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
         html = owner.get("/app").content.decode()
         assert 'data-bot-api="https://api.tickr.bot"' in html
         assert html.index("web/live.js") < html.index("web/overview.js")
+        assert html.index("web/day.js") < html.index("web/overview.js")
         assert "data-journal hidden" in html  # shown by overview.js once the day's events came
         assert "data-positions hidden" in html and "data-limit hidden" in html
+        # Today: net after fees in the ring, beside it the closed result, the fees and the open
+        # positions at the broker; the tour's example day is drawn with the same parts.
+        for part in ('data-f="won-arc"', 'data-f="lost-arc"', 'data-f="gross"', 'data-f="fees"',
+                     'data-f="open"', 'class="opcs" data-f="pos-rows"', 'class="ogauge"',
+                     'class="oday" data-f="day" hidden', 'data-f="seg-pre"', 'data-f="leg-aft"'):
+            assert part in html, part
+        demo = html.split("data-demo hidden>")[1]
+        for part in ('class="oring"', 'class="osplit num"', 'class="opc pos"', 'class="ogauge"',
+                     'class="oday"', 'class="ospark"'):
+            assert part in demo, part
         # The Broker card (GET /broker) links to the Broker page and is shown by overview.js.
         card = html.split("<section class=\"card\" data-broker hidden>")[1].split("</section>")[0]
         assert 'href="/app/broker"' in card
@@ -319,6 +361,27 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
         assert b"data-bot-api" not in member.get("/app").content
     own = (BASE / "tickrweb" / "static" / "web" / "overview.js").read_text()
     assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
+    # Unknown fees or an unread broker read as —, never as zero; a trade closed flat is neither
+    # won nor lost.
+    assert "fees === null || fees === undefined ? '—'" in own
+    assert "open.textContent = signed(unreal);" in own
+    assert "Number(t.result_gross_usd) > 0" in own and "Number(t.result_gross_usd) < 0" in own
+    # The day's hours come from GET /jobs and each open position's minute bars from GET /bars of
+    # that day; the chart hides while the day is unknown, and the bars watches follow the positions.
+    assert "'jobs'];" in own
+    assert "if (!ss) { day.hidden = true; return; }" in own
+    assert "const follow = window.TickrDay.follower(live, WATCHES);" in own
+    day = (BASE / "tickrweb" / "static" / "web" / "day.js").read_text()
+    assert "path: `/bars?symbol=${encodeURIComponent(sym)}&date=${ss.day}`" in day
+    assert "live.rewatch(" in day and "if (key === watched) return;" in day
+    # A day that is not a date reads no bars, the follower sends only when a bars watch changes,
+    # and a refused rewatch goes back to the last set the bot accepted instead of failing.
+    assert "/^\\d{4}-\\d{2}-\\d{2}$/.test(ss.day)" in day
+    assert "const key = extra.map((w) => w.path).join('|');" in day
+    live = (BASE / "tickrweb/static/web/live.js").read_text()
+    back = "if (accepted && set !== accepted) { options.watches = accepted; sendWatches(ws);"
+    assert "if (frame.id !== latest) return;" in live
+    assert back in live
     # An unreadable /broker is said, never shown as no key; an unknown key state claims nothing.
     assert "if (envs === null) said = 'brk-unreadable';" in own
     assert "&& doc.environments.every(readableEnv) ? doc.environments : null;" in own
@@ -375,6 +438,34 @@ def test_the_daily_loss_limit_in_force_is_one_rule_for_every_page():
     assert "value: now === null ? '—' : now" in (static / "settings.js").read_text()
 
 
+def test_settings_show_the_use_of_each_limit_and_the_trading_day_from_the_bot():
+    owner = _owner_client("en")
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        html = owner.get("/app/settings").content.decode()
+    assert 'class="card sday" data-f="day" hidden' in html and "template data-icons" in html
+    js = (BASE / "tickrweb" / "static" / "web" / "settings.js").read_text()
+    # The day hides without a session or its entry and flat times; a use it cannot measure is
+    # left out, never shown as zero.
+    hide = "if (!ss || !Number.isFinite(entry) || !Number.isFinite(flat)) { card.hidden = true;"
+    assert hide in js
+    assert "if (!Number.isFinite(limit) || limit <= 0 || !Number.isFinite(used)) return null;" in js
+    # The marks are drawn only inside the day, with the last entry no later than the flat time.
+    assert "if (!(a <= entry && entry <= flat && flat <= z)) { card.hidden = true; return; }" in js
+    # A blank, missing or negative loss, share count or price is unmeasured (limits.js), on every
+    # page.
+    limits = (BASE / "tickrweb" / "static" / "web" / "limits.js").read_text()
+    assert "return Number.isFinite(n) && n >= 0 ? n : null;" in limits
+    assert "window.TickrLimits = { inForce, amount };" in limits
+    assert "const finite = (v) => window.TickrLimits.amount(v) ?? NaN;" in js
+    for page in ("overview.js", "bot.js"):
+        own = (BASE / "tickrweb" / "static" / "web" / page).read_text()
+        assert "const used = window.TickrLimits.amount(raw) ?? NaN;" in own
+        assert "raw === null || raw === undefined ? NaN : Number(raw)" not in own
+    # One open position reads in the singular (Spanish agrees in number).
+    assert "words[s.positions.length === 1 ? 'open-now-one' : 'open-now']" in js
+    assert 'data-k="open-now-one"' in html
+
+
 def test_the_frame_shows_the_bot_capsule_only_where_the_page_reads_the_bot():
     owner = _owner_client("en")
     with override_settings(BOT_API_ORIGIN=""):
@@ -426,4 +517,86 @@ def test_broker_cards_show_three_steps_lit_from_the_bot_and_devices_get_tones():
     assert "|| typeof env.real_money !== 'boolean') continue;" in js
     assert 'data-k="step-done"' in page and 'data-k="step-todo"' in page
     assert "k('icon').dataset.tone = iconKey(d);" in (root / "static/web/devices.js").read_text()
+
+
+def test_security_sums_up_how_the_account_is_protected():
+    html = _owner_client("en").get("/account/2fa/").content.decode()
+    hero = html.split('class="card shero')[1].split("</section>")[0]
+    # One passkey, no authenticator app, no recovery codes: protected with a passkey, one mark lit.
+    assert "Your account is protected with a passkey" in hero and "1 passkey" in hero
+    assert "authenticator app off" in hero and "recovery code" not in hero
+    assert hero.count('class="on"') == 1
+
+
+def _security_hero(client):
+    html = client.get("/account/2fa/").content.decode()
+    return html.split('class="card shero')[1].split("</section>")[0]
+
+
+def test_security_summary_is_well_protected_with_every_factor_and_amber_without_a_passkey():
+    client = _owner_client("en")
+    user = get_user_model().objects.get(email="owner@example.com")
+    TOTP.activate(user, generate_totp_secret())
+    RecoveryCodes.activate(user)
+    hero = _security_hero(client)
+    assert "Your account is well protected" in hero and "authenticator app on" in hero
+    assert re.search(r"\d+ recovery codes left", hero)
+    assert hero.count('class="on"') == 3 and not hero.startswith(" weak")
+    # Without a passkey: amber, the passkey mark dark, the other two still lit.
+    Authenticator.objects.filter(user=user, type=Authenticator.Type.WEBAUTHN).delete()
+    hero = _security_hero(client)
+    assert hero.startswith(" weak") and "Add a passkey to protect your account" in hero
+    assert "0 passkeys" in hero and hero.count('class="on"') == 2
+
+
+def test_security_summary_counts_in_spanish_plurals():
+    client = _owner_client("es")
+    user = get_user_model().objects.get(email="owner@example.com")
+    Authenticator.objects.create(
+        user=user, type=Authenticator.Type.WEBAUTHN, data={"name": "iPhone"}
+    )
+    TOTP.activate(user, generate_totp_secret())
+    RecoveryCodes.activate(user)
+    hero = _security_hero(client)
+    assert "2 llaves de acceso" in hero and "Su cuenta está bien protegida" in hero
+    assert re.search(r"Quedan \d+ códigos de recuperación", hero)
+
+
+def _tiles(html):
+    tiles = html.split('class="bstats ptiles"')[1].split("</div>\n</div>")[0]
+    pairs = re.findall(r'<span class="lbl">([^<]+)</span><b class="num[^"]*">(\d+)</b>', tiles)
+    return {label: int(n) for label, n in pairs}
+
+
+def test_people_and_early_access_count_what_their_lists_hold():
+    owner = _owner_client("en")
+    users = get_user_model().objects
+    emails = ("week@example.com", "old@example.com", "never1@example.com", "never2@example.com",
+              "never3@example.com", "gone@example.com")
+    for email in emails:
+        call_command("invite", email)
+    now = timezone.now()
+    users.filter(email="week@example.com").update(last_login=now - timedelta(days=1))
+    users.filter(email="old@example.com").update(
+        last_login=now - timedelta(days=views.RECENT_DAYS + 1)
+    )
+    users.filter(email__startswith="never").update(last_login=None)
+    users.filter(email="gone@example.com").update(is_active=False)
+    html = owner.get("/app/people").content.decode()
+    # Active: the owner and week (this week), old (before it), three never; gone is inactive.
+    assert _tiles(html) == {
+        "Accounts": 6, "Admins": 1, "Signed in this week": 2, "Never signed in": 3,
+    }
+    assert '<span class="av" aria-hidden="true">O</span>owner@example.com' in html
+    for email in ("wait1@example.com", "wait2@example.com"):
+        Subscriber.objects.create(email=email, lang="en", signed_up_at=now)
+    for email in ("week@example.com", "old@example.com", "never1@example.com"):
+        Subscriber.objects.create(email=email, lang="en", signed_up_at=now, confirmed_at=now)
+    html = owner.get("/app/early-access").content.decode()
+    # Eva confirmed without an account, two waiting, three with an account: 6 in all.
+    assert _tiles(html) == {
+        "Sign-ups": 6, "Confirmed, not invited yet": 1, "Waiting for confirmation": 2,
+        "With an account": 3,
+    }
+    assert '<span class="av" aria-hidden="true">E</span>eva@example.com' in html
 

@@ -12,7 +12,9 @@
     'risk.planned_loss_usd': ['risk.planned_loss_percent', 'planned_loss_usd'],
   };
   const setting = (status, key) => (status.protection_in_force || []).find((x) => x && x.key === key) || null;
-  // A non-blank text or a number that reads as a finite amount of zero or more, else null.
+  // A non-blank text or a number that reads as a finite amount of zero or more, else null (a
+  // blank is never 0, a negative amount is unreadable). The pages read a loss, a share count or a
+  // price with it too.
   const amount = (raw) => {
     const ok = (typeof raw === 'string' && raw.trim() !== '') || typeof raw === 'number';
     const n = ok ? Number(raw) : NaN;
@@ -41,5 +43,5 @@
     const now = limits && Object.hasOwn(limits, field) ? amount(limits[field]) : null;
     return { setting: s, usd, follows, pctSetting: p, pct, inForce: now };
   };
-  window.TickrLimits = { inForce };
+  window.TickrLimits = { inForce, amount };
 })();

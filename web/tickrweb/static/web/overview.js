@@ -1,16 +1,28 @@
 // tickr.bot Overview, live (views.cabinet sets data-bot-api only for an admin when the site knows the
-// bot's API origin; board Site2Overview). Sign-in and the socket are the shared live.js. This file
-// watches /status for the Today card (state, environment, net after fees, trades, open positions),
-// the Open positions card (with the broker's unrealized result from /account) and the daily loss
-// ring, /events for the Journal card: the newest lines (the shared journal.js). /broker (broker-v1)
-// fills the Broker card: per environment its key's state, and for real money whether live trading
-// is on. Words come from the card's <template data-words>.
+// bot's API origin; board PSiteLook). Sign-in and the socket are the shared live.js. This file
+// watches /status for the Today card (state, environment, net after fees in the ring of won and lost
+// trades, the result before fees, the fees), /account for the open positions at the broker, /jobs
+// for the day's chart and sessions bar and, per open position, /bars for its card's minute line
+// (the shared day.js); the daily loss gauge, /events for the Journal card (the shared journal.js),
+// and /broker (broker-v1) for the Broker card: per environment its key's state, and for real money
+// whether live trading is on. Words come from the card's <template data-words>.
 (function () {
   const box = document.querySelector('[data-bot-api]');
-  if (!box || !window.TickrLive || !window.TickrJournal) return;
+  if (!box || !window.TickrLive || !window.TickrJournal || !window.TickrDay) return;
   const PERCENT = 100;
   const SMALL_PRICE = 1; // prices below $1 show 4 decimals, others 2 (as the apps)
   const LINES = 6; // journal lines shown, newest first (board Site2Overview)
+  const RING_GAP = 2; // Today ring: gap between the won and lost arcs, in hundredths of the circle
+  const VIEW_W = 1000; // the day chart's drawing width (viewBox units; the chart stretches to its card)
+  const VIEW_H = 120; // the day chart's drawing height (viewBox units)
+  const EDGE = 8; // the day chart: room left above and below the line, in viewBox units
+  const MIN_ARC = 3; // Today ring: the shortest arc drawn for a count above zero, in hundredths
+  const LINE_PAD = 6; // a position's stop line: margin at each end, as a share (1/6) of its span
+  // The apps' titles of fences and commands (views.cabinet, always on the live Overview), so a line
+  // names them.
+  const titlesEl = document.getElementById('reason-words');
+  if (!titlesEl) return;
+  const titles = JSON.parse(titlesEl.textContent);
   const journal = document.querySelector('[data-journal]');
   const positions = document.querySelector('[data-positions]');
   const lim = document.querySelector('[data-limit]');
@@ -19,13 +31,15 @@
   const locale = `${base}-US`; // US formats in both languages, as the apps
   const f = (name) => box.querySelector(`[data-f="${name}"]`);
   let words = {};
+  let seen = {}; // the socket's last answers, for the cards that draw from several watches
 
   const money = (v) => {
     if (v === null || v === undefined) return '—';
     const n = Number(v);
     const abs = Math.abs(n).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    return `${n < 0 ? '−' : ''}$${abs}`;
+    return `${n < 0 ? '−\u2060' : ''}$${abs}`; // the word joiner keeps the sign on the amount's line
   };
+  const signed = (v) => (v !== null && v !== undefined && Number(v) > 0 ? `+${money(v)}` : money(v)); // a result: gains carry +
   const price = (v) => {
     const n = Number(v);
     return `$${n.toFixed(n < SMALL_PRICE ? 4 : 2)}`;
@@ -37,7 +51,7 @@
 
   const fillJournal = (doc) => {
     window.TickrJournal.fill(journal.querySelector('[data-f="journal"]'), journal.querySelector('[data-f="journal-empty"]'),
-      doc, { words, locale, most: LINES, group: null, reasons: null });
+      doc, { words, locale, most: LINES, group: null, reasons: titles, why: false });
     journal.hidden = false;
   };
 
@@ -48,8 +62,118 @@
     if (text !== undefined) e.textContent = text;
     return e;
   };
-  // Open positions: symbol, its stop's state, size and prices, and the broker's unrealized result
-  // (GET /account) when the broker reported the symbol; — otherwise.
+  // Today: net after fees in the ring, which shows the day's closed trades as won (green) and lost
+  // (pink) shares; beside it the closed result before fees, the fees, and what the open positions
+  // stand at with the broker (GET /account), which is not in the day's result until they close.
+  // A trade that closed flat counts as neither. Unknown amounts read as —, never as zero.
+  const fillToday = (s, account) => {
+    const net = s.result_today_net_usd; // null when the fees are not known: shown as —, never the gross
+    const netEl = f('net');
+    netEl.textContent = signed(net);
+    tone(netEl, net);
+    const won = s.trades_today.filter((t) => Number(t.result_gross_usd) > 0).length;
+    const lost = s.trades_today.filter((t) => Number(t.result_gross_usd) < 0).length;
+    const n = s.trades_today.length;
+    f('net-note').textContent = n === 0 ? words['net-none']
+      : fill(words[n === 1 ? 'net-line-one' : 'net-line'], { trades: n, won, lost });
+    const arc = (name, share, from) => {
+      const a = f(name);
+      a.style.strokeDasharray = `${share} ${PERCENT}`;
+      a.style.strokeDashoffset = `${-from}`;
+      a.style.visibility = share > 0 ? '' : 'hidden'; // a round cap paints a dot even for an empty dash
+    };
+    // The arcs share the ring less the gaps between them (two when both show), each by its count's
+    // share of all trades (flat ones leave room empty). An arc with a count above zero keeps at
+    // least MIN_ARC, and only a real overflow comes out of the larger arc, so equal counts draw
+    // equal arcs and a single won or lost trade among many still shows.
+    const both = won > 0 && lost > 0;
+    const gaps = both ? 2 * RING_GAP : 0;
+    const room = PERCENT - gaps;
+    let w = won ? Math.max(MIN_ARC, (won / n) * room) : 0;
+    let l = lost ? Math.max(MIN_ARC, (lost / n) * room) : 0;
+    const over = w + l + gaps - PERCENT;
+    if (over > 0 && w >= l) w -= over;
+    else if (over > 0) l -= over;
+    arc('won-arc', w, 0);
+    arc('lost-arc', l, w + (both ? RING_GAP : 0));
+    const gross = f('gross');
+    gross.textContent = signed(s.result_today_gross_usd);
+    tone(gross, s.result_today_gross_usd);
+    const fees = s.fees_today_usd;
+    f('fees').textContent = fees === null || fees === undefined ? '—' : money(-Number(fees)); // a cost: the bot reports it as a positive amount
+    const open = f('open');
+    const unreal = account ? account.unrealized_pl_usd : null;
+    open.textContent = signed(unreal);
+    tone(open, unreal);
+    const safe = s.positions.filter((p) => p.stop.state === 'verified' || p.stop.state === 'watched').length;
+    f('guard').textContent = s.positions.length === 0 ? words['guard-none']
+      : fill(words.guard, { open: s.positions.length, safe });
+  };
+  const clock = (ms) => new Date(ms).toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/New_York' });
+  const session = () => window.TickrDay.session(seen.jobs);
+  // The day under the Today numbers: the closed result before fees as a step line over the bot's
+  // day (each closed trade adds its gross result when it closed), the day's sessions as a bar
+  // under it on the same time axis, with the bot's now, and which stop protects in each session.
+  // A half day has no after-hours part. Hidden while the bot's day is unknown.
+  const fillDay = (s) => {
+    const day = f('day');
+    const ss = session();
+    if (!ss) { day.hidden = true; return; }
+    const [a, ro, rc, z] = ss.t;
+    const span = z - a;
+    const x = (ms) => Math.min(1, Math.max(0, (ms - a) / span));
+    const pct = (v) => `${v * PERCENT}%`;
+    f('seg-pre').style.flexGrow = String(ro - a);
+    f('seg-reg').style.flexGrow = String(rc - ro);
+    f('seg-aft').style.flexGrow = String(z - rc);
+    f('seg-aft').hidden = z === rc;
+    f('leg-aft').hidden = z === rc;
+    const now = live.now();
+    const mark = f('now');
+    mark.style.left = pct(x(now));
+    mark.hidden = now < a || now > z;
+    const ticks = [[a, clock(a)], [ro, clock(ro)]];
+    if (z > rc) ticks.push([rc, clock(rc)]);
+    ticks.push([z, fill(words.close, { time: clock(z) })]);
+    f('ticks').replaceChildren(...ticks.map(([ms, text]) => {
+      const t = el('span', '', text);
+      t.style.left = pct(x(ms));
+      return t;
+    }));
+    const closed = s.trades_today.filter((t) => Number.isFinite(Date.parse(t.closed_at)) && Number.isFinite(Number(t.result_gross_usd)))
+      .sort((p, q) => Date.parse(p.closed_at) - Date.parse(q.closed_at));
+    const end = Math.max(a, Math.min(now, z));
+    let sum = 0;
+    const pts = [[a, 0]];
+    closed.forEach((t) => {
+      const at = Math.min(Date.parse(t.closed_at), end);
+      pts.push([at, sum]);
+      sum += Number(t.result_gross_usd);
+      pts.push([at, sum]);
+    });
+    pts.push([end, sum]);
+    const vals = pts.map((p) => p[1]);
+    const lo = Math.min(0, ...vals);
+    const hi = Math.max(0, ...vals);
+    const y = (v) => VIEW_H - EDGE - (hi === lo ? 0 : (v - lo) / (hi - lo)) * (VIEW_H - 2 * EDGE);
+    const d = pts.map(([ms, v], i) => `${i ? 'L' : 'M'}${(x(ms) * VIEW_W).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+    f('curve').setAttribute('d', d);
+    f('area').setAttribute('d', `${d} L${(x(end) * VIEW_W).toFixed(1)} ${y(0).toFixed(1)} Z`); // between the line and zero
+    const zero = f('zero');
+    zero.setAttribute('y1', y(0).toFixed(1));
+    zero.setAttribute('y2', y(0).toFixed(1));
+    day.querySelector('.ocurve').classList.toggle('neg', sum < 0);
+    day.hidden = false;
+  };
+  const tone = (node, v) => {
+    const n = v === null || v === undefined ? NaN : Number(v);
+    node.classList.toggle('neg', n < 0);
+    node.classList.toggle('pos', n > 0);
+  };
+  // Open positions, one card each: symbol and the broker's unrealized result (GET /account), the
+  // stop's state and price, and a line from the stop to the last price with the entry marked, so
+  // the room left above the stop shows at a glance. What the broker did not report reads as —
+  // and draws no line.
   const fillPositions = (s, account) => {
     const most = limit(s, 'risk.max_open_positions');
     positions.querySelector('[data-f="pos-title"]').textContent = most !== null
@@ -57,20 +181,45 @@
       : fill(words['pos-title'], { open: s.positions.length });
     const held = account ? new Map(account.positions.map((p) => [p.symbol, p])) : new Map();
     positions.querySelector('[data-f="pos-rows"]').replaceChildren(...s.positions.map((p) => {
-      const row = el('div', 'dpos');
+      const b = held.get(p.symbol);
+      const pl = b ? b.unrealized_pl_usd : null;
+      const card = el('div', 'opc');
+      tone(card, pl);
+      const head = el('div', 'h');
+      head.append(el('b', 'sym', p.symbol), el('span', 'pl num', signed(pl)));
       const chip = el('span', `badge ${p.stop.state === 'verified' ? 'green' : 'amber'}`,
         words[`stop-${p.stop.state}`] || words['stop-unknown']); // a state from a newer bot reads as unknown
-      const line = p.stop.price !== null
-        ? fill(words['pos-line'], { qty: p.quantity, entry: price(p.entry_price), stop: price(p.stop.price) })
-        : fill(words['pos-line-nostop'], { qty: p.quantity, entry: price(p.entry_price) });
-      const b = held.get(p.symbol);
-      const pnl = el('span', 'pnl num', b ? money(b.unrealized_pl_usd) : '—');
-      if (b) {
-        pnl.classList.toggle('neg', Number(b.unrealized_pl_usd) < 0);
-        pnl.classList.toggle('pos', Number(b.unrealized_pl_usd) > 0);
+      const mid = el('div', 'm');
+      mid.append(chip);
+      if (p.stop.price !== null) mid.append(el('span', 'num dim', fill(words['pos-stop'], { stop: price(p.stop.price) })));
+      card.append(head, mid);
+      const chart = window.TickrDay.spark(seen[window.TickrDay.bars(p.symbol)], p, 'ospark');
+      if (chart) card.append(chart);
+      const stop = p.stop.price === null ? NaN : Number(p.stop.price);
+      const entry = Number(p.entry_price);
+      const last = b && b.last_price !== null && b.last_price !== undefined ? Number(b.last_price) : NaN;
+      if (Number.isFinite(stop) && Number.isFinite(last) && Number.isFinite(entry)) {
+        // The line spans from the lowest to the highest of stop, entry and last price (a price
+        // below the stop starts it), with a margin of the same share at both ends so no mark sits
+        // on the edge.
+        const lo = Math.min(stop, last, entry);
+        const hi = Math.max(stop, last, entry);
+        const pad = (hi - lo) / LINE_PAD || entry / PERCENT;
+        const at = (v) => `${((v - lo + pad) / (hi - lo + 2 * pad)) * PERCENT}%`;
+        const line = el('div', 'oline');
+        line.setAttribute('aria-hidden', 'true');
+        const room = el('b');
+        room.style.left = at(Math.min(stop, last));
+        room.style.right = `calc(100% - ${at(Math.max(stop, last))})`;
+        const mark = (v, cls) => { const m = el('i', cls); m.style.left = at(v); return m; };
+        line.append(room, mark(stop, 'st'), mark(entry, 'en'), mark(last, 'nw'));
+        card.append(line);
       }
-      row.append(el('b', 'sym', p.symbol), chip, el('span', 'num dim', line), pnl);
-      return row;
+      const foot = el('div', 'f num');
+      foot.append(el('span', '', fill(words['pos-at'], { qty: p.quantity, entry: price(p.entry_price) })),
+        el('span', '', Number.isFinite(last) ? fill(words.now, { price: price(last) }) : ''));
+      card.append(foot);
+      return card;
     }));
     positions.querySelector('[data-f="flat"]').hidden = s.positions.length > 0;
     positions.hidden = false;
@@ -86,7 +235,7 @@
     const text = lim.querySelector('[data-f="ring-text"]');
     const note = lim.querySelector('[data-f="used-note"]');
     const raw = s.realized_loss_today_usd;
-    const used = raw === null || raw === undefined ? NaN : Number(raw);
+    const used = window.TickrLimits.amount(raw) ?? NaN; // blank, missing or negative: unknown
     const share = Number.isFinite(loss) && loss > 0 && Number.isFinite(used)
       ? Math.min(PERCENT, Math.max(0, used / loss * PERCENT)) : null;
     ring.style.strokeDasharray = `${share ?? 0} ${PERCENT}`;
@@ -153,6 +302,14 @@
   });
 
   const render = (docs, watch) => {
+    seen = docs;
+    if (watch === 'jobs' || watch.startsWith(window.TickrDay.bars(''))) {
+      if (docs.status && docs.status.status) {
+        if (watch === 'jobs') { follow(docs.status.status, docs.jobs); fillDay(docs.status.status); }
+        else fillPositions(docs.status.status, docs.account ? docs.account.account : null);
+      }
+      return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
+    }
     if (watch === 'onboarding') {
       tellTour(docs.onboarding);
       return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
@@ -167,6 +324,7 @@
     }
     if (watch === 'account') {
       if (docs.status && docs.status.status) {
+        fillToday(docs.status.status, docs.account ? docs.account.account : null);
         fillPositions(docs.status.status, docs.account ? docs.account.account : null);
         fillLimit(docs.status.status, docs.account || null);
       }
@@ -184,12 +342,9 @@
     env.textContent = words[`env-${s.environment}`] || s.environment;
     env.className = `badge ${s.environment === 'production' ? 'amber' : 'blue'}`;
     env.hidden = false;
-    const net = s.result_today_net_usd; // null when the fees are not known: shown as —, never the gross
-    const netEl = f('net');
-    netEl.textContent = money(net);
-    netEl.classList.toggle('neg', net !== null && Number(net) < 0);
-    netEl.classList.toggle('flat', net === null || Number(net) === 0);
-    f('net-note').textContent = fill(words[s.trades_today.length === 1 ? 'net-line-one' : 'net-line'], { trades: s.trades_today.length, open: s.positions.length });
+    fillToday(s, docs.account ? docs.account.account : null);
+    fillDay(s);
+    follow(s, docs.jobs);
     fillPositions(s, docs.account ? docs.account.account : null);
     fillLimit(s, docs.account || null);
     return true;
@@ -198,8 +353,10 @@
   // The pill and badge sit in the card header, outside [data-live], and the Journal, Open positions
   // and Daily loss limit are cards of their own: hide them all when the session ends.
   box.addEventListener('tickr:signin', () => { f('state').hidden = true; f('env').hidden = true; journal.hidden = true; positions.hidden = true; lim.hidden = true; brk.hidden = true; });
-  const live = window.TickrLive.start(box, {
-    watches: ['status', 'account', 'events', 'broker', { watch: 'onboarding', path: '/account/onboarding' }], render,
-  });
+  const WATCHES = ['status', 'account', 'events', 'broker', { watch: 'onboarding', path: '/account/onboarding' }, 'jobs'];
+  const live = window.TickrLive.start(box, { watches: WATCHES.slice(), render });
+  // Each open position's minute bars of the bot's day (GET /bars), watched while it is open.
+  const follow = window.TickrDay.follower(live, WATCHES);
+  box.addEventListener('tickr:beat', () => { if (seen.status && seen.status.status) fillDay(seen.status.status); });
   ({ words } = live);
 })();
