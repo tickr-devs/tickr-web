@@ -389,7 +389,8 @@ def test_the_frame_shows_the_bot_capsule_only_where_the_page_reads_the_bot():
     js = (BASE / "tickrweb" / "static" / "web" / "live.js").read_text()
     # Its own /status watch only when the page has none; its doc never reaches the page's render.
     assert "if (cap && !watches.some((w) => w.path === '/status'))" in js
-    assert js.index("if (frame.watch === CAP) { paintCap(") < js.index("options.render(docs, frame.watch)")
+    own = js.index("if (frame.watch === CAP) { paintCap(")
+    assert own < js.index("options.render(docs, frame.watch)")
     # Cleared when the bot stops answering or the session ends.
     assert "const fallen = () => { down.hidden = false; paintCap(null); };" in js
     assert "drop();\n      paintCap(null);" in js
@@ -403,6 +404,7 @@ def test_the_phone_tab_bar_marks_the_page_and_more_for_the_menus_pages():
         assert tabs.count('aria-current="page"') == 1, path
     for path in ("/app/broker", "/account/2fa/", "/account/sessions/", "/app/people"):
         tabs = owner.get(path).content.decode().split('<nav class="tabs"')[1].split("</nav>")[0]
-        assert 'data-more aria-current="page">' in tabs and tabs.count('aria-current="page"') == 1, path
+        assert 'data-more aria-current="page">' in tabs, path
+        assert tabs.count('aria-current="page"') == 1, path
     css = (BASE / "tickrweb" / "static" / "web" / "app.css").read_text()
     assert "html:not(.js) .tabs [data-more]{display:none}" in css  # More needs app.js
