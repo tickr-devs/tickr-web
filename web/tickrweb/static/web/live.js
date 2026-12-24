@@ -104,7 +104,13 @@
 
     // A watch is a name read at /<name>, or { watch, path } for a path a name cannot spell. The
     // set is sent whole: the bot keeps a watch whose name and path are unchanged and ends the rest.
+    // The last set the bot accepted: a refused rewatch goes back to it, so only the page's base
+    // watches can fail the socket (a refused minute-bars watch draws no line, it does not take the
+    // page down).
+    let accepted = null;
+    let pending = null;
     const sendWatches = (ws) => {
+      pending = options.watches;
       const watches = options.watches.map((w) => (typeof w === 'string'
         ? { watch: w, path: `/${w}`, have: null } : { watch: w.watch, path: w.path, have: null }));
       if (cap && !watches.some((w) => w.path === '/status')) watches.push({ watch: CAP, path: '/status', have: null });
@@ -168,7 +174,12 @@
           waiting.delete(frame.id);
           return;
         }
-        if (frame.type === 'reply' && frame.id === 'w1' && frame.status !== OK) { fail(); return; }
+        if (frame.type === 'reply' && frame.id === 'w1' && frame.status === OK) accepted = pending;
+        if (frame.type === 'reply' && frame.id === 'w1' && frame.status !== OK) {
+          if (accepted && pending !== accepted) { options.watches = accepted; sendWatches(ws); return; }
+          fail();
+          return;
+        }
         if (frame.type === 'beat' && typeof frame.server_now === 'string') {
           const at = Date.parse(frame.server_now);
           if (Number.isFinite(at)) skew = at - Date.now();

@@ -1,10 +1,12 @@
 // tickr.bot Overview, live (views.cabinet sets data-bot-api only for an admin when the site knows the
 // bot's API origin; board Site2Overview). Sign-in and the socket are the shared live.js. This file
-// watches /status for the Today card (state, environment, net after fees, trades, open positions),
-// the Open positions card (with the broker's unrealized result from /account) and the daily loss
-// ring, /events for the Journal card: the newest lines (the shared journal.js). /broker (broker-v1)
-// fills the Broker card: per environment its key's state, and for real money whether live trading
-// is on. Words come from the card's <template data-words>.
+// watches /status for the Today card (state, environment, net after fees, the won/lost ring, open
+// positions), the Open positions card (with last prices and the unrealized result from /account)
+// and the daily loss gauge, /events for the Journal card: the newest lines (the shared journal.js).
+// /broker (broker-v1) fills the Broker card: per environment its key's state, and for real money
+// whether live trading is on. /jobs gives the trading day's hours for the day chart and sessions
+// bar, and each open position adds a /bars watch of that day for its minute line (rewatch).
+// Words come from the card's <template data-words>.
 (function () {
   const box = document.querySelector('[data-bot-api]');
   if (!box || !window.TickrLive || !window.TickrJournal) return;
@@ -79,15 +81,18 @@
       a.style.strokeDashoffset = `${-from}`;
       a.style.visibility = share > 0 ? '' : 'hidden'; // a round cap paints a dot even for an empty dash
     };
-    // Each arc with a count above zero keeps at least MIN_ARC; with both, the two gaps between
-    // them come out of the larger arc, so a single won or lost trade among many still shows.
+    // The arcs share the ring less the gaps between them (two when both show), each by its count's
+    // share of all trades (flat ones leave room empty). An arc with a count above zero keeps at
+    // least MIN_ARC, and only a real overflow comes out of the larger arc, so equal counts draw
+    // equal arcs and a single won or lost trade among many still shows.
     const both = won > 0 && lost > 0;
     const gaps = both ? 2 * RING_GAP : 0;
-    let w = won ? Math.max(MIN_ARC, (won / n) * PERCENT) : 0;
-    let l = lost ? Math.max(MIN_ARC, (lost / n) * PERCENT) : 0;
+    const room = PERCENT - gaps;
+    let w = won ? Math.max(MIN_ARC, (won / n) * room) : 0;
+    let l = lost ? Math.max(MIN_ARC, (lost / n) * room) : 0;
     const over = w + l + gaps - PERCENT;
-    if (both && w >= l) w -= Math.max(gaps, over);
-    else if (both) l -= Math.max(gaps, over);
+    if (over > 0 && w >= l) w -= over;
+    else if (over > 0) l -= over;
     arc('won-arc', w, 0);
     arc('lost-arc', l, w + (both ? RING_GAP : 0));
     const gross = f('gross');
@@ -116,7 +121,7 @@
   const session = () => {
     const j = seen.jobs;
     const ss = j && typeof j === 'object' && j.session && typeof j.session === 'object' ? j.session : null;
-    if (!ss || typeof ss.day !== 'string') return null;
+    if (!ss || typeof ss.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ss.day)) return null; // a day that is not a date reads no bars
     const t = HOURS.map((k) => Date.parse(ss[k]));
     return t.every(Number.isFinite) && t[0] < t[1] && t[1] < t[2] && t[2] <= t[3] ? { day: ss.day, t } : null;
   };
