@@ -30,7 +30,13 @@
 <div><dt><i class="c-fee"></i>{% translate "Fees" %}</dt><dd data-f="fees">—</dd></div>
 <div><dt><i class="c-open"></i>{% translate "Open, at the broker" %}</dt><dd data-f="open">—</dd></div>
 </dl>
-<p class="note" data-f="guard"></p></div>
+<p class="note" data-f="guard"></p>
+<div class="oday" data-f="day" hidden>
+<svg class="ocurve" viewBox="0 0 1000 120" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="ocg" x1="0" x2="0" y1="0" y2="1"><stop class="s0" offset="0"/><stop class="s1" offset="1"/></linearGradient></defs><line class="zero" x1="0" x2="1000" data-f="zero"/><path class="area" data-f="area"/><path class="ln" data-f="curve"/></svg>
+<div class="obar" aria-hidden="true"><i class="pre" data-f="seg-pre"></i><i class="reg" data-f="seg-reg"></i><i class="aft" data-f="seg-aft"></i><span class="now" data-f="now"></span></div>
+<div class="oticks num" data-f="ticks" aria-hidden="true"></div>
+<p class="olegend" data-f="legend"><span><i class="c-won"></i>{% translate "Closed result through the day, before fees" %}</span><span><i class="pre"></i>{% translate "Pre-market · stop watched by the bot" %}</span><span><i class="reg"></i>{% translate "Regular session · stop at the broker" %}</span><span data-f="leg-aft"><i class="aft"></i>{% translate "After hours · stop watched by the bot" %}</span></p>
+</div></div>
 </div></div>
 <p class="ban error" data-down role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "Your bot does not answer right now. The page tries again in a minute." %}</span></p>
 <template data-words>
@@ -38,7 +44,7 @@
 <span data-k="env-sandbox">{% translate "Paper trading" %}</span><span data-k="env-production">{% translate "Live trading" %}</span><span data-k="env-demo">{% translate "Demo" %}</span>
 <span data-k="net-line-one">{% translate "1 trade · {won} won · {lost} lost" %}</span><span data-k="net-line">{% translate "{trades} trades · {won} won · {lost} lost" %}</span><span data-k="net-none">{% translate "No trades yet today" %}</span>
 <span data-k="guard">{% translate "{open} open · {safe} with a stop in force" %}</span><span data-k="guard-none">{% translate "No open positions" %}</span>
-<span data-k="now">{% translate "now {price}" %}</span><span data-k="pos-at">{% translate "{qty} sh @ {entry}" %}</span><span data-k="used-line">{% translate "{used} of {limit} used" %}</span><span data-k="no-limit">{% translate "No daily loss limit is in force." %}</span>
+<span data-k="now">{% translate "now {price}" %}</span><span data-k="close">{% translate "{time} close" %}</span><span data-k="pos-at">{% translate "{qty} sh @ {entry}" %}</span><span data-k="used-line">{% translate "{used} of {limit} used" %}</span><span data-k="no-limit">{% translate "No daily loss limit is in force." %}</span>
 <span data-k="stop-verified">{% translate "Stop at broker" %}</span><span data-k="stop-watched">{% translate "Watched by the bot" %}</span><span data-k="stop-pending">{% translate "Stop being placed" %}</span><span data-k="stop-missing">{% translate "No stop" %}</span><span data-k="stop-unknown">{% translate "Stop unknown" %}</span>
 <span data-k="pos-title">{% translate "Open positions · {open}" %}</span><span data-k="pos-title-of">{% translate "Open positions · {open} of {most}" %}</span><span data-k="pos-stop">{% translate "stop {stop}" %}</span>
 {% include "app/journal_words.html" %}

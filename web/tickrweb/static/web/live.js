@@ -19,6 +19,9 @@
 // - brokerGrant(request) runs the fresh passkey check for one broker-key step at tickr-auth
 //   (POST /passkey/challenge with purpose broker-key, then POST /broker/grant) and resolves to the
 //   grant; nothing of it is kept.
+// - rewatch(watches) replaces the page's watches while it runs; now() is the bot's time as the
+//   socket's beats tell it, for a page that marks "now" on the bot's day; each beat is also a
+//   "tickr:beat" event on the box.
 // - The side bar's state capsule ([data-cap], app/shell.html) shows the bot's state and trading mode
 //   from GET /status: from the page's own "status" watch, or a watch of its own ("cap") that the
 //   page's render never sees.
@@ -96,6 +99,17 @@
       signin.hidden = false;
     };
 
+    // A watch is a name read at /<name>, or { watch, path } for a path a name cannot spell. The
+    // set is sent whole: the bot keeps a watch whose name and path are unchanged and ends the rest.
+    const sendWatches = (ws) => {
+      const watches = options.watches.map((w) => (typeof w === 'string'
+        ? { watch: w, path: `/${w}`, have: null } : { watch: w.watch, path: w.path, have: null }));
+      if (cap && !watches.some((w) => w.path === '/status')) watches.push({ watch: CAP, path: '/status', have: null });
+      ws.send(JSON.stringify({ type: 'watch', id: 'w1', watches }));
+    };
+    let docsNow = null; // the open socket's answers, so rewatch() drops those of ended watches
+    let skew = 0; // the bot's clock minus this browser's, from the socket's beats
+
     function open() {
       if (document.hidden || socket) return; // opened when the tab shows (visibilitychange)
       clearTimeout(timer);
@@ -103,6 +117,7 @@
       socket = ws;
       const opened = Date.now();
       const docs = {}; // the last answer of each watch
+      docsNow = docs;
       const waiting = new Map(); // this socket's requests from send(); its end answers only these
       waitingOn.set(ws, waiting);
       let heardDoc = false;
@@ -132,11 +147,7 @@
       heard();
       ws.addEventListener('close', (e) => ended(e.code));
       ws.addEventListener('open', () => {
-        // A watch is a name read at /<name>, or { watch, path } for a path a name cannot spell.
-        const watches = options.watches.map((w) => (typeof w === 'string'
-          ? { watch: w, path: `/${w}`, have: null } : { watch: w.watch, path: w.path, have: null }));
-        if (cap && !watches.some((w) => w.path === '/status')) watches.push({ watch: CAP, path: '/status', have: null });
-        ws.send(JSON.stringify({ type: 'watch', id: 'w1', watches }));
+        sendWatches(ws);
         if (active) {
           ws.send(JSON.stringify({ type: 'request', id: 'a1', method: 'POST', path: '/web/session/active', key: null, body: null }));
         }
@@ -155,6 +166,11 @@
           return;
         }
         if (frame.type === 'reply' && frame.id === 'w1' && frame.status !== OK) { fail(); return; }
+        if (frame.type === 'beat' && typeof frame.server_now === 'string') {
+          const at = Date.parse(frame.server_now);
+          if (Number.isFinite(at)) skew = at - Date.now();
+          box.dispatchEvent(new CustomEvent('tickr:beat')); // a page that marks the bot's now moves it
+        }
         if (frame.type !== 'doc') return;
         if (frame.watch === CAP) { paintCap(frame.status === OK ? frame.body : null); return; }
         docs[frame.watch] = frame.status === OK ? frame.body : null;
@@ -267,7 +283,17 @@
         throw failed(x);
       }
     };
-    return { words, send, ask, brokerGrant };
+    // A page whose watches follow its data (the Overview's minute bars per open position) names
+    // the new set; an open socket gets it at once, a later one when it opens.
+    const rewatch = (watches) => {
+      options.watches = watches;
+      const names = new Set(watches.map((w) => (typeof w === 'string' ? w : w.watch)));
+      if (docsNow) Object.keys(docsNow).forEach((k) => { if (!names.has(k)) delete docsNow[k]; });
+      if (socket && socket.readyState === WebSocket.OPEN) sendWatches(socket);
+    };
+    // The bot's time as its beats tell it (this browser's clock until the first beat).
+    const now = () => Date.now() + skew;
+    return { words, send, ask, brokerGrant, rewatch, now };
   }
 
   window.TickrLive = { start };

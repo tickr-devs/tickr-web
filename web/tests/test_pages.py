@@ -246,7 +246,8 @@ def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
         assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
     overview = (static / "overview.js").read_text()
     mark = "{ watch: 'onboarding', path: '/account/onboarding' }"
-    assert f"watches: ['status', 'account', 'events', 'broker', {mark}]" in overview
+    assert f"WATCHES = ['status', 'account', 'events', 'broker', {mark}, 'jobs'];" in overview
+    assert "watches: WATCHES.slice()" in overview  # and each open position's bars (rewatch)
     # The tour's only write: the account's mark, once, when the account has none.
     sent = "if (marked === false) live.send('POST', '/account/onboarding/tour-seen', {})"
     assert overview.count("live.send(") == 1 and sent in overview
@@ -313,10 +314,12 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
         # Today: net after fees in the ring, beside it the closed result, the fees and the open
         # positions at the broker; the tour's example day is drawn with the same parts.
         for part in ('data-f="won-arc"', 'data-f="lost-arc"', 'data-f="gross"', 'data-f="fees"',
-                     'data-f="open"', 'class="opcs" data-f="pos-rows"', 'class="ogauge"'):
+                     'data-f="open"', 'class="opcs" data-f="pos-rows"', 'class="ogauge"',
+                     'class="oday" data-f="day" hidden', 'data-f="seg-pre"', 'data-f="leg-aft"'):
             assert part in html, part
         demo = html.split("data-demo hidden>")[1]
-        for part in ('class="oring"', 'class="osplit num"', 'class="opc pos"', 'class="ogauge"'):
+        for part in ('class="oring"', 'class="osplit num"', 'class="opc pos"', 'class="ogauge"',
+                     'class="oday"', 'class="ospark"'):
             assert part in demo, part
         # The Broker card (GET /broker) links to the Broker page and is shown by overview.js.
         card = html.split("<section class=\"card\" data-broker hidden>")[1].split("</section>")[0]
@@ -332,6 +335,11 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
     assert "fees === null || fees === undefined ? '—'" in own
     assert "open.textContent = signed(unreal);" in own
     assert "Number(t.result_gross_usd) > 0" in own and "Number(t.result_gross_usd) < 0" in own
+    # The day's hours come from GET /jobs and each open position's minute bars from GET /bars of
+    # that day; the chart hides while the day is unknown, and the bars watches follow the positions.
+    assert "'jobs'];" in own
+    assert "path: `/bars?symbol=${encodeURIComponent(sym)}&date=${day}`" in own
+    assert "if (!ss) { day.hidden = true; return; }" in own and "live.rewatch(" in own
     # An unreadable /broker is said, never shown as no key; an unknown key state claims nothing.
     assert "if (envs === null) said = 'brk-unreadable';" in own
     assert "&& doc.environments.every(readableEnv) ? doc.environments : null;" in own

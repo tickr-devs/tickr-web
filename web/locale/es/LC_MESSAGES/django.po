@@ -2026,3 +2026,21 @@ msgstr "120 acc. @ $7.41"
 
 msgid "now $7.38"
 msgstr "ahora $7.38"
+
+msgid "Closed result through the day, before fees"
+msgstr "Resultado cerrado durante el día, antes de comisiones"
+
+msgid "Pre-market · stop watched by the bot"
+msgstr "Preapertura · stop vigilado por el bot"
+
+msgid "Regular session · stop at the broker"
+msgstr "Sesión regular · stop en el bróker"
+
+msgid "After hours · stop watched by the bot"
+msgstr "Después del cierre · stop vigilado por el bot"
+
+msgid "{time} close"
+msgstr "cierre {time}"
+
+msgid "20:00 close"
+msgstr "cierre 20:00"
