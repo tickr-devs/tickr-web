@@ -1,6 +1,6 @@
 {% extends "app/shell.html" %}
 {% load i18n static %}
-{# Overview (SiteCabinet, "overview"). With the bot's API configured (views.cabinet, admins only) the Today, Open positions, Daily loss limit and Journal cards are read in the browser by web/overview.js; what is not built yet is marked In development, never shown as broken. #}
+{# Overview (SiteCabinet, "overview"). With the bot's API configured (views.cabinet, admins only) the Today, Open positions, Daily loss limit, Journal and Broker cards are read in the browser by web/overview.js; what is not built yet is marked In development, never shown as broken. #}
 {% block head_title %}{% translate "Overview" %}{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'web/tour.css' %}"><script src="{% static 'web/tour.js' %}" defer></script>{% endblock %}
 {% block content %}
@@ -34,6 +34,11 @@
 <span data-k="stop-verified">{% translate "Stop at broker" %}</span><span data-k="stop-watched">{% translate "Watched by the bot" %}</span><span data-k="stop-pending">{% translate "Stop being placed" %}</span><span data-k="stop-missing">{% translate "No stop" %}</span><span data-k="stop-unknown">{% translate "Stop unknown" %}</span>
 <span data-k="pos-title">{% translate "Open positions · {open}" %}</span><span data-k="pos-title-of">{% translate "Open positions · {open} of {most}" %}</span><span data-k="pos-line">{% translate "{qty} sh · {entry} → stop {stop}" %}</span><span data-k="pos-line-nostop">{% translate "{qty} sh · {entry}" %}</span>
 {% include "app/journal_words.html" %}
+<span data-k="brk-paper">{% translate "Paper key" %}</span><span data-k="brk-live">{% translate "Live key" %}</span><span data-k="brk-account">{% translate "Account" %}</span>
+<span data-k="brk-state-working">{% translate "Working" %}</span><span data-k="brk-state-checking">{% translate "Checking" %}</span><span data-k="brk-state-refused">{% translate "Refused" %}</span><span data-k="brk-none">{% translate "Not connected" %}</span><span data-k="brk-unknown">{% translate "Not known to this page" %}</span>
+<span data-k="brk-live-trading">{% translate "Live trading" %}</span><span data-k="brk-on">{% translate "On" context "live trading" %}</span><span data-k="brk-off">{% translate "Off" context "live trading" %}</span>
+<span data-k="brk-change">{% translate "Change" %}</span><span data-k="brk-under-way">{% translate "Under way" %}</span>
+<span data-k="brk-unreadable">{% translate "Your bot’s broker keys cannot be read right now." %}</span><span data-k="brk-empty">{% translate "Your bot reports no broker environments yet." %}</span>
 <span data-k="err-cancel">{% translate "Sign-in was cancelled. Try again." %}</span><span data-k="err-refused">{% translate "This passkey cannot open your bot." %}</span><span data-k="err-down">{% translate "Sign-in is not available right now. Try again later." %}</span>
 </template>
 {% url 'bot' as href %}{% translate "Bot" as label %}{% include "app/foot.html" with href=href label=label count=None %}
@@ -50,6 +55,11 @@
 <section class="card span2" data-journal hidden><div class="ch">{% translate "Journal" as t %}{% include "app/label.html" with text=t %}<span class="pill on"><span class="dot"></span>{% translate "Live" %}</span></div>
 <ol class="djr num" data-f="journal" aria-live="polite"></ol>
 <p class="dim" data-f="journal-empty" hidden></p>
+</section>
+<section class="card" data-broker hidden>{% translate "Broker" as t %}{% include "app/label.html" with text=t %}
+<dl class="kv" data-f="broker-rows"></dl>
+<p class="dim" data-f="broker-note" hidden></p>
+{% url 'broker' as href %}{% translate "Broker" as label %}{% include "app/foot.html" with href=href label=label count=None %}
 </section>
 {% else %}
 <section class="card span2"><div class="ch">{% translate "Bot" as t %}{% include "app/label.html" with text=t %}{% include "app/dev.html" %}</div>

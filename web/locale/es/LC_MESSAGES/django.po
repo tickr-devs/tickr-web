@@ -1944,3 +1944,13 @@ msgstr "Nada de este tipo hoy."
 
 msgid "Show all {count}"
 msgstr "Ver los {count}"
+
+msgctxt "live trading"
+msgid "Off"
+msgstr "Desactivado"
+
+msgid "Under way"
+msgstr "En curso"
+
+msgid "Your bot’s broker keys cannot be read right now."
+msgstr "Las claves del bróker de su bot no se pueden leer ahora mismo."
