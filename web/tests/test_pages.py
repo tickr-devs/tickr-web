@@ -408,3 +408,13 @@ def test_the_phone_tab_bar_marks_the_page_and_more_for_the_menus_pages():
         assert tabs.count('aria-current="page"') == 1, path
     css = (BASE / "tickrweb" / "static" / "web" / "app.css").read_text()
     assert "html:not(.js) .tabs [data-more]{display:none}" in css  # More needs app.js
+
+
+def test_security_sums_up_how_the_account_is_protected():
+    html = _owner_client("en").get("/account/2fa/").content.decode()
+    hero = html.split('class="card shero')[1].split("</section>")[0]
+    # One passkey, no authenticator app, no recovery codes: protected with a passkey, one mark lit.
+    assert "Your account is protected with a passkey" in hero and "1 passkey" in hero
+    assert "authenticator app off" in hero and "recovery code" not in hero
+    assert hero.count('class="on"') == 1
+
