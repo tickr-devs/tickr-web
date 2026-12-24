@@ -1,12 +1,15 @@
 // tickr.bot Bot page, live (views.bot sets data-bot-api only for an admin when the site knows the bot's
 // API origin). Sign-in, the socket and its rules are the shared live.js; this file watches /status
-// and /account and fills the cards, and /events for the Journal card: every line of the day
-// (journal.js) with the bot's reason in the page's language, filtered by group. Words come from the
-// page's <template data-words>, the reason sentences from the page's #reason-words.
+// and /account and fills the cards, /events for the Journal card (every line of the day, from
+// journal.js, with the bot's reason in the page's language, filtered by group) and /skipped for its
+// Not taken filter (the day's refused signals, grouped). Words come from the page's
+// <template data-words>; the reason sentences and the titles of refusals, fences and commands come
+// from the page's #reason-words.
 (function () {
   const box = document.querySelector('[data-bot-api]');
   if (!box || !window.TickrLive || !window.TickrJournal) return;
   const LINES = 20; // journal lines shown before "Show all"
+  const SKIPPED = 'skipped'; // the filter of the signals not taken (GET /skipped)
   const journal = document.querySelector('[data-journal]');
   const reasonsEl = document.getElementById('reason-words');
   const reasons = reasonsEl ? JSON.parse(reasonsEl.textContent) : null; // null: the bot's own words
@@ -89,15 +92,31 @@
     f('read').textContent = s.freshness.last_broker_read_at ? `${words.read} ${time(s.freshness.last_broker_read_at)}` : '';
   };
 
-  // The Journal card: the group picked in the filter and whether every line was asked for.
-  let events = null;
+  // The Journal card: the day's events (all, or one group) or its signals not taken, and whether
+  // every line was asked for. Each filter button shows its count, whichever is picked.
+  let events; // undefined until /events answered, then its document or null
+  let skipped; // undefined until /skipped answered, then its document or null
   let group = null;
   let all = false;
   const fillJournal = () => {
     const j = (name) => journal.querySelector(`[data-f="${name}"]`);
-    const { counts, more } = window.TickrJournal.fill(j('journal'), j('journal-empty'), events,
-      { words, locale, most: all ? null : LINES, group, reasons });
-    journal.querySelectorAll('[data-n]').forEach((n) => { n.textContent = counts ? String(counts[n.dataset.n]) : ''; });
+    const T = window.TickrJournal;
+    const opts = { words, locale, most: all ? null : LINES, group, reasons };
+    const aside = () => [document.createElement('ol'), document.createElement('p')];
+    const refusedHere = group === SKIPPED;
+    const ev = T.fill(...(refusedHere ? aside() : [j('journal'), j('journal-empty')]), events, opts);
+    const sk = skipped === undefined ? { count: null, more: 0 }
+      : T.fillRefused(...(refusedHere ? [j('journal'), j('journal-empty')] : aside()), skipped, opts);
+    if (refusedHere ? skipped === undefined : events === undefined) {
+      // No answer to the picked watch yet: nothing is said until it comes.
+      j('journal').replaceChildren();
+      j('journal-empty').hidden = true;
+    }
+    journal.querySelectorAll('[data-n]').forEach((n) => {
+      const v = n.dataset.n === SKIPPED ? sk.count : ev.counts && ev.counts[n.dataset.n];
+      n.textContent = v === null || v === undefined ? '' : String(v);
+    });
+    const more = refusedHere ? sk.more : ev.more;
     const btn = j('journal-more');
     btn.textContent = words['j-more'].replace('{count}', String(more + LINES));
     btn.hidden = more <= 0;
@@ -115,13 +134,14 @@
   // The bot wrote no status, or not a readable one: the bot does not answer (said once its status
   // came; an account answer before it waits).
   ({ words } = window.TickrLive.start(box, {
-    watches: ['status', 'account', 'events'],
+    watches: ['status', 'account', 'events', 'skipped'],
     render: (docs, watch) => {
       if (!docs.status || !docs.status.status) return watch === 'status' ? false : null;
       render(docs.status, docs.account);
-      // Until the day's events came, the card says nothing; then they, or that they can't be read.
-      if ('events' in docs) {
-        events = docs.events;
+      // Until an answer came, the card says nothing of it; then its lines, or that it can't be read.
+      if ('events' in docs || 'skipped' in docs) {
+        events = 'events' in docs ? docs.events : undefined;
+        skipped = 'skipped' in docs ? docs.skipped : undefined;
         fillJournal();
       }
       return true;

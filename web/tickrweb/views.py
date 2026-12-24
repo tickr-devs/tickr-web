@@ -90,13 +90,21 @@ REASON_WORDS = Path(__file__).with_name("reason_words.json")  # web/tools/reason
 
 @cache
 def _reason_words(lang):
-    """The sentences for the bot's cause codes in one language (English for a language they lack):
-    {code: [{"names": [...], "text": "..."}]}, each code's shapes in the bot's order."""
-    codes = json.loads(REASON_WORDS.read_text(encoding="utf-8"))["codes"]
-    return {
-        code: [{"names": s["names"], "text": s.get(lang) or s["en"]} for s in shapes]
-        for code, shapes in codes.items()
-    }
+    """The apps' words for the bot's codes in one language (English for a language they lack):
+    sentences as {code: [{"names": [...], "text": "..."}]}, each code's shapes in the bot's order,
+    and titles as {code: "..."}."""
+    data = json.loads(REASON_WORDS.read_text(encoding="utf-8"))
+
+    def text(word):
+        return word.get(lang) or word["en"]
+
+    out = {}
+    for part in ("prose", "refusals", "gates", "fence_reasons"):
+        out[part] = {code: [{"names": s["names"], "text": text(s)} for s in shapes]
+                     for code, shapes in data[part].items()}
+    for part in ("refusal_titles", "fence_titles", "command_titles", "other"):
+        out[part] = {code: text(word) for code, word in data[part].items()}
+    return out
 
 
 @login_required

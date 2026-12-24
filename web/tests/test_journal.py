@@ -17,25 +17,43 @@ STATIC = Path(__file__).resolve().parents[1] / "tickrweb" / "static" / "web"
 PARAM = re.compile(r"\{(\w+)(?:#[^}]*)?\}")
 
 
+SENTENCES = ("prose", "refusals", "gates", "fence_reasons")
+TITLES = ("refusal_titles", "fence_titles", "command_titles", "other")
+
+
 def test_every_sentence_names_exactly_its_values_in_both_languages():
     data = json.loads(REASON_WORDS.read_text(encoding="utf-8"))
-    assert data["source"].startswith("tickr-ios apps/scripts/kit_reason_strings.py at ")
-    assert data["codes"]
-    for code, shapes in data["codes"].items():
-        assert shapes, code
-        for s in shapes:
-            assert s["en"] and s["es"], code
-            assert list(dict.fromkeys(PARAM.findall(s["en"]))) == s["names"], code
-            assert set(PARAM.findall(s["es"])) == set(s["names"]), code
+    assert data["source"].startswith("tickr-ios at ")
+    for part in SENTENCES:
+        assert data[part], part
+        for code, shapes in data[part].items():
+            assert shapes, code
+            for s in shapes:
+                assert s["en"] and s["es"], code
+                assert list(dict.fromkeys(PARAM.findall(s["en"]))) == s["names"], code
+                assert set(PARAM.findall(s["es"])) == set(s["names"]), code
+    for part in TITLES:
+        assert data[part], part
+        for code, word in data[part].items():
+            assert word["en"] and word["es"], code
+    assert set(data["other"]) == {"refusal", "fence", "command"}
+    # Every refusal code whose rule is the owner's limit (journal.js) has a title.
+    js = (STATIC / "journal.js").read_text()
+    owner = re.search(r"OWNER_LIMITS = \[([^\]]+)\]", js).group(1)
+    for code in re.findall(r"'([A-Z_]+)'", owner):
+        assert code in data["refusal_titles"], code
 
 
 def test_the_page_gets_the_sentences_of_its_own_language():
-    data = json.loads(REASON_WORDS.read_text(encoding="utf-8"))["codes"]
-    code, shapes = next(iter(data.items()))
-    assert _reason_words("es")[code][0]["text"] == shapes[0]["es"]
-    assert _reason_words("en")[code][0]["text"] == shapes[0]["en"]
+    data = json.loads(REASON_WORDS.read_text(encoding="utf-8"))
+    code, shapes = next(iter(data["prose"].items()))
+    assert _reason_words("es")["prose"][code][0]["text"] == shapes[0]["es"]
+    assert _reason_words("en")["prose"][code][0]["text"] == shapes[0]["en"]
+    assert _reason_words("es")["fence_titles"]["market_feed_down"] == (
+        data["fence_titles"]["market_feed_down"]["es"])
     # A language the list lacks reads English, never a code.
-    assert _reason_words("de")[code][0]["text"] == shapes[0]["en"]
+    assert _reason_words("de")["prose"][code][0]["text"] == shapes[0]["en"]
+    assert _reason_words("de")["other"]["refusal"] == data["other"]["refusal"]["en"]
 
 
 @pytest.mark.parametrize("lang", ["en", "es"])
@@ -50,10 +68,11 @@ def test_the_live_bot_page_carries_the_journal_and_its_reasons(lang):
     assert shipped == _reason_words(lang)
     # One filter button pressed, and the group words of journal.js on the others.
     seg = html.split('data-f="jfilter"')[1].split("</div>")[0]
-    assert seg.count('aria-pressed="true"') == 1 and seg.count('aria-pressed="false"') == 3
-    for group in ("entry", "exit", "check"):
+    assert seg.count('aria-pressed="true"') == 1 and seg.count('aria-pressed="false"') == 4
+    for group in ("entry", "exit", "check", "skipped"):
         assert f'data-g="{group}"' in html
-    assert 'data-k="j-more"' in html and 'data-k="j-none-here"' in html
+    for key in ("j-more", "j-none-here", "j-your-limit", "j-bot-rule", "j-none-refused"):
+        assert f'data-k="{key}"' in html, key
 
 
 def test_without_the_api_the_page_ships_no_sentences():
@@ -66,7 +85,7 @@ def test_the_journal_reads_events_and_writes_only_text():
     js = (STATIC / "journal.js").read_text()
     bot = (STATIC / "bot.js").read_text()
     assert "innerHTML" not in js and "innerHTML" not in bot
-    assert "watches: ['status', 'account', 'events']" in bot
+    assert "watches: ['status', 'account', 'events', 'skipped']" in bot
     # The groups the filter offers are the groups journal.js gives each line.
     groups = set(re.findall(r"'(entry|exit|check)'\]", js))
     assert groups == {"entry", "exit", "check"}

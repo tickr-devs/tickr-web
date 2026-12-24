@@ -1,5 +1,889 @@
 {
- "codes": {
+ "command_titles": {
+  "cancel-own-orders": {
+   "en": "Cancel own orders",
+   "es": "Cancelar órdenes propias"
+  },
+  "choose-account": {
+   "en": "Change broker account",
+   "es": "Cambiar la cuenta del bróker"
+  },
+  "emergency": {
+   "en": "Emergency stop",
+   "es": "Parada de emergencia"
+  },
+  "entry-stop-off": {
+   "en": "Resume entries",
+   "es": "Reanudar entradas"
+  },
+  "entry-stop-on": {
+   "en": "Pause entries",
+   "es": "Pausar entradas"
+  },
+  "flatten": {
+   "en": "Close all",
+   "es": "Cerrar todo"
+  },
+  "live-off": {
+   "en": "Turn off live trading",
+   "es": "Desactivar trading real"
+  },
+  "live-on": {
+   "en": "Turn on live trading",
+   "es": "Activar trading real"
+  },
+  "sold-by-hand": {
+   "en": "Sold by hand",
+   "es": "Vendido a mano"
+  },
+  "stop-bot": {
+   "en": "Stop bot",
+   "es": "Detener bot"
+  }
+ },
+ "fence_reasons": {
+  "account_change_pending": [
+   {
+    "en": "The {broker} account changes when the bot restarts: no new entry until then",
+    "es": "La cuenta de {broker} cambia cuando el bot se reinicie: sin nuevas entradas hasta entonces",
+    "names": [
+     "broker"
+    ]
+   }
+  ],
+  "account_chosen_missing": [
+   {
+    "en": "The chosen {broker} account is not listed for this key: no new entry until you choose an account in Settings",
+    "es": "La cuenta de {broker} elegida no aparece para esta clave: sin nuevas entradas hasta que elijas una cuenta en Ajustes",
+    "names": [
+     "broker"
+    ]
+   }
+  ],
+  "broker_fill_contradicts": [
+   {
+    "en": "The broker shows {filled} filled of {quantity} for an order of {sent} {symbol}: nothing recorded; shares may be held without a stop: check it in the {broker} app",
+    "es": "El bróker muestra {filled} {filled#ejecutada|ejecutadas} de {quantity} para una orden de {sent} {symbol}: no se registra nada; puede haber acciones sin stop: revísala en la app de {broker}",
+    "names": [
+     "filled",
+     "quantity",
+     "sent",
+     "symbol",
+     "broker"
+    ]
+   }
+  ],
+  "cancel_crashed": [
+   {
+    "en": "The bot stopped during a cancel",
+    "es": "El bot se detuvo durante una cancelación",
+    "names": []
+   }
+  ],
+  "cancel_failed": [
+   {
+    "en": "The order is still working after every cancel",
+    "es": "La orden sigue activa tras cada cancelación",
+    "names": []
+   }
+  ],
+  "cancel_not_sent": [
+   {
+    "en": "No cancel could be sent for {seconds} s (request budget)",
+    "es": "No se pudo enviar ninguna cancelación durante {seconds} s (cupo de solicitudes)",
+    "names": [
+     "seconds"
+    ]
+   }
+  ],
+  "cancel_outcome_unknown": [
+   {
+    "en": "A cancel's outcome is unclear; waiting for the order's detail",
+    "es": "El resultado de una cancelación no está claro; esperando el detalle de la orden",
+    "names": []
+   }
+  ],
+  "close_not_sent": [
+   {
+    "en": "Close of {quantity} of {expected} {symbol} not sent outside the regular session; the stop stays. Close it in the {broker} app, or clear this in the next regular session and the bot sends the close",
+    "es": "El cierre de {quantity} de {expected} {symbol} no se envió fuera de la sesión regular; el stop se queda. Ciérrala en la app de {broker}, o quita esto en la próxima sesión regular y el bot envía el cierre",
+    "names": [
+     "quantity",
+     "expected",
+     "symbol",
+     "broker"
+    ]
+   }
+  ],
+  "close_selling": [
+   {
+    "en": "A close is selling {selling} of {expected} {expected#share|shares}",
+    "es": "Un cierre está vendiendo {selling} de {expected} {expected#acción|acciones}",
+    "names": [
+     "selling",
+     "expected"
+    ]
+   }
+  ],
+  "crashed_during_send": [
+   {
+    "en": "The bot stopped during a send",
+    "es": "El bot se detuvo durante un envío",
+    "names": []
+   }
+  ],
+  "detail_budget": [
+   {
+    "en": "Order detail reads refused by the request budget",
+    "es": "Lecturas de detalle de órdenes rechazadas por el cupo de solicitudes",
+    "names": []
+   }
+  ],
+  "detail_unreadable": [
+   {
+    "en": "The order's detail has been unreadable for {seconds} s; its state is unknown: check it in the {broker} app",
+    "es": "El detalle de la orden lleva {seconds} s ilegible; su estado es desconocido: revísala en la app de {broker}",
+    "names": [
+     "seconds",
+     "broker"
+    ]
+   }
+  ],
+  "disk_low": [
+   {
+    "en": "Less than {mb} MB free on the data disk; no new entry until there is room",
+    "es": "Menos de {mb} MB libres en el disco de datos; sin nuevas entradas hasta que haya espacio",
+    "names": [
+     "mb"
+    ]
+   }
+  ],
+  "disk_unknown": [
+   {
+    "en": "Free space on the data disk unreadable; no new entry until it reads",
+    "es": "Espacio libre del disco de datos ilegible; sin nuevas entradas hasta que se pueda leer",
+    "names": []
+   }
+  ],
+  "exit_not_filled": [
+   {
+    "en": "Closing order {order} for {quantity} {symbol} not filled in {seconds} s (filled {filled}, {state}); nothing more is sent: check the {broker} app (trading halt? no buyers?)",
+    "es": "La orden de cierre {order} de {quantity} {symbol} no se ejecutó en {seconds} s (ejecutadas {filled}, {state}); no se envía nada más: revisa la app de {broker} (¿suspensión de cotización? ¿sin compradores?)",
+    "names": [
+     "order",
+     "quantity",
+     "symbol",
+     "seconds",
+     "filled",
+     "state",
+     "broker"
+    ]
+   }
+  ],
+  "exit_refused_no_stop": [
+   {
+    "en": "The close was refused and there is NO broker stop: close the position in the {broker} app",
+    "es": "Se rechazó el cierre y NO hay stop en el bróker: cierra la posición en la app de {broker}",
+    "names": [
+     "broker"
+    ]
+   }
+  ],
+  "exit_refused_stop_again": [
+   {
+    "en": "The close was refused; the stop is placed again, please look",
+    "es": "Se rechazó el cierre; el stop se vuelve a colocar, revísalo",
+    "names": []
+   }
+  ],
+  "extended_exit_ended": [
+   {
+    "en": "{broker} refused or ended the close of {quantity} {symbol} without a fill; it is offered again every {seconds} s until the position is closed",
+    "es": "{broker} rechazó o terminó el cierre de {quantity} {symbol} sin ejecución; se ofrece de nuevo cada {seconds} s hasta cerrar la posición",
+    "names": [
+     "broker",
+     "quantity",
+     "symbol",
+     "seconds"
+    ]
+   }
+  ],
+  "extended_exit_slow": [
+   {
+    "en": "The close of {quantity} {symbol} is not filled after {attempts} {attempts#attempt|attempts}; it is offered again every {seconds} s until the position is closed",
+    "es": "El cierre de {quantity} {symbol} no se ejecutó tras {attempts} {attempts#intento|intentos}; se ofrece de nuevo cada {seconds} s hasta cerrar la posición",
+    "names": [
+     "quantity",
+     "symbol",
+     "attempts",
+     "seconds"
+    ]
+   }
+  ],
+  "foreign_order": [
+   {
+    "en": "An open order not in the bot's records",
+    "es": "Una orden abierta que no está en los registros del bot",
+    "names": []
+   }
+  ],
+  "foreign_position": [
+   {
+    "en": "A position this bot did not open",
+    "es": "Una posición que este bot no abrió",
+    "names": []
+   }
+  ],
+  "given_up_order_filled": [
+   {
+    "en": "An order given up on turned out filled",
+    "es": "Una orden abandonada resultó ejecutada",
+    "names": []
+   }
+  ],
+  "held_after_replace": [
+   {
+    "en": "Stop and close on hold after an unconfirmed stop move: check the {broker} app",
+    "es": "Stop y cierre en espera tras un movimiento de stop sin confirmar: revisa la app de {broker}",
+    "names": [
+     "broker"
+    ]
+   }
+  ],
+  "held_outside_sessions": [
+   {
+    "en": "{quantity} {symbol} is held while no session is open: {broker} takes no order now, so it is sold when the next session opens",
+    "es": "{quantity} {symbol} se mantiene sin ninguna sesión abierta: {broker} no acepta órdenes ahora, así que se vende al abrir la próxima sesión",
+    "names": [
+     "quantity",
+     "symbol",
+     "broker"
+    ]
+   }
+  ],
+  "held_untracked_sell": [
+   {
+    "en": "Stop and close on hold: an untracked sell order {orders} rests in {symbol} after an unconfirmed stop move; resolve it in the {broker} app",
+    "es": "Stop y cierre en espera: una orden de venta sin seguimiento {orders} queda en {symbol} tras un movimiento de stop sin confirmar; resuélvela en la app de {broker}",
+    "names": [
+     "orders",
+     "symbol",
+     "broker"
+    ]
+   }
+  ],
+  "limit_changed_at_broker": [
+   {
+    "en": "The order was changed at the broker to {quantity} {quantity#share|shares} at limit {price} (sent {sent} at {sent_price}): it does not count until it matches",
+    "es": "La orden se cambió en el bróker a {quantity} {quantity#acción|acciones} con límite {price} (enviada {sent} a {sent_price}): no cuenta hasta que coincida",
+    "names": [
+     "quantity",
+     "price",
+     "sent",
+     "sent_price"
+    ]
+   }
+  ],
+  "market_feed_down": [
+   {
+    "en": "The market data stream is not connected; no new entry until it is back",
+    "es": "El flujo de datos del mercado no está conectado; sin nuevas entradas hasta que vuelva",
+    "names": []
+   }
+  ],
+  "open_orders_read_failed": [
+   {
+    "en": "The broker's open orders could not be read",
+    "es": "No se pudieron leer las órdenes abiertas del bróker",
+    "names": []
+   }
+  ],
+  "operator_command": [
+   {
+    "en": "Entries paused by you",
+    "es": "Entradas pausadas por ti",
+    "names": []
+   }
+  ],
+  "operator_emergency": [
+   {
+    "en": "Stopped by an operator emergency command",
+    "es": "Detenido por un comando de emergencia del operador",
+    "names": []
+   }
+  ],
+  "order_missing": [
+   {
+    "en": "An accepted order is not found at the broker",
+    "es": "No se encuentra en el bróker una orden aceptada",
+    "names": []
+   }
+  ],
+  "order_not_listed": [
+   {
+    "en": "An order last seen working is missing from the broker's open orders: it does not count until its detail is read",
+    "es": "Una orden vista activa por última vez no aparece en las órdenes abiertas del bróker: no cuenta hasta leer su detalle",
+    "names": []
+   }
+  ],
+  "pause_unknown": [
+   {
+    "en": "Whether new entries were paused before could not be read; no new entry until you resume",
+    "es": "No se pudo leer si las entradas estaban en pausa; sin nuevas entradas hasta que las reanudes",
+    "names": []
+   }
+  ],
+  "positions_read_failed": [
+   {
+    "en": "The broker's positions could not be read",
+    "es": "No se pudieron leer las posiciones del bróker",
+    "names": []
+   }
+  ],
+  "quantity_changed_at_broker": [
+   {
+    "en": "The order was changed at the broker to {quantity} {quantity#share|shares} (sent {sent}): it does not count until it matches",
+    "es": "La orden se cambió en el bróker a {quantity} {quantity#acción|acciones} (enviada {sent}): no cuenta hasta que coincida",
+    "names": [
+     "quantity",
+     "sent"
+    ]
+   }
+  ],
+  "quantity_mismatch": [
+   {
+    "en": "The broker holds {held} {held#share|shares}, the order detail says {expected}",
+    "es": "El bróker tiene {held} {held#acción|acciones}, el detalle de la orden dice {expected}",
+    "names": [
+     "held",
+     "expected"
+    ]
+   }
+  ],
+  "replace_unresolved": [
+   {
+    "en": "Stop move to {stop_price} not confirmed: please look",
+    "es": "Movimiento del stop a {stop_price} sin confirmar: revísalo",
+    "names": [
+     "stop_price"
+    ]
+   }
+  ],
+  "send_outcome_unknown": [
+   {
+    "en": "The send's outcome is unknown",
+    "es": "Se desconoce el resultado del envío",
+    "names": []
+   }
+  ],
+  "shutting_down": [
+   {
+    "en": "No new entry until it starts again",
+    "es": "Sin nuevas entradas hasta que vuelva a arrancar",
+    "names": []
+   }
+  ],
+  "startup_reconcile_pending": [
+   {
+    "en": "Startup reconciliation is still running",
+    "es": "La conciliación de inicio sigue en curso",
+    "names": []
+   }
+  ],
+  "status_unmapped": [
+   {
+    "en": "The broker reports an order status the bot does not know",
+    "es": "El bróker reporta un estado de orden que el bot no conoce",
+    "names": []
+   }
+  ],
+  "stop_cancel_unconfirmed": [
+   {
+    "en": "The stop's cancel was sent and its detail has been unreadable for {seconds} s: the stop may be gone and nothing is sold; check the position in the {broker} app",
+    "es": "Se envió la cancelación del stop y su detalle lleva {seconds} s ilegible: puede que el stop ya no exista y no se vende nada; revisa la posición en la app de {broker}",
+    "names": [
+     "seconds",
+     "broker"
+    ]
+   }
+  ],
+  "stop_changed_at_broker": [
+   {
+    "en": "The stop was changed at the broker to {quantity} {quantity#share|shares} at {price} (sent {sent} at {sent_price}): it does not count as protection until it matches",
+    "es": "El stop se cambió en el bróker a {quantity} {quantity#acción|acciones} a {price} (enviado {sent} a {sent_price}): no cuenta como protección hasta que coincida",
+    "names": [
+     "quantity",
+     "price",
+     "sent",
+     "sent_price"
+    ]
+   }
+  ],
+  "stop_covers_part": [
+   {
+    "en": "The verified stop covers {verified} of {expected} {expected#share|shares}",
+    "es": "El stop verificado cubre {verified} de {expected} {expected#acción|acciones}",
+    "names": [
+     "verified",
+     "expected"
+    ]
+   }
+  ],
+  "stop_rejected_exiting": [
+   {
+    "en": "The protective stop was refused after retries: closing the position",
+    "es": "El stop de protección se rechazó tras los reintentos: cerrando la posición",
+    "names": []
+   }
+  ],
+  "stops_over_position": [
+   {
+    "en": "Stops cover {covered} {covered#share|shares}, the broker holds {held}",
+    "es": "Los stops cubren {covered} {covered#acción|acciones}, el bróker tiene {held}",
+    "names": [
+     "covered",
+     "held"
+    ]
+   }
+  ],
+  "stops_refused": [
+   {
+    "en": "{broker} did not confirm stops on {trades} {trades#trade|trades} in a row",
+    "es": "{broker} no confirmó los stops de {trades} {trades#operación seguida|operaciones seguidas}",
+    "names": [
+     "broker",
+     "trades"
+    ]
+   }
+  ],
+  "unprotected_close_by_hand": [
+   {
+    "en": "No verified stop for {seconds} s and the close was refused: close the position in the {broker} app",
+    "es": "Sin stop verificado durante {seconds} s y se rechazó el cierre: cierra la posición en la app de {broker}",
+    "names": [
+     "seconds",
+     "broker"
+    ]
+   }
+  ],
+  "unprotected_exiting": [
+   {
+    "en": "No verified stop for {seconds} s: closing the position",
+    "es": "Sin stop verificado durante {seconds} s: cerrando la posición",
+    "names": [
+     "seconds"
+    ]
+   }
+  ],
+  "unprotected_stop_unreadable": [
+   {
+    "en": "No verified stop for {seconds} s and a stop's detail cannot be read: that stop is kept and nothing is sold; close the position in the {broker} app",
+    "es": "Sin stop verificado durante {seconds} s y no se puede leer el detalle de un stop: ese stop se mantiene y no se vende nada; cierra la posición en la app de {broker}",
+    "names": [
+     "seconds",
+     "broker"
+    ]
+   }
+  ],
+  "watch_blind": [
+   {
+    "en": "The bot-watched stop for {symbol} has no usable quotes: closing the position",
+    "es": "El stop vigilado por el bot para {symbol} no tiene cotizaciones útiles: cerrando la posición",
+    "names": [
+     "symbol"
+    ]
+   }
+  ],
+  "watchdog_extended_record_unreadable": [
+   {
+    "en": "The watchdog's extended-hours restart record is unreadable; no new entry until you clear this (tickr clear-fence watchdog-started)",
+    "es": "El registro de reinicio en horario extendido del vigilante es ilegible; sin nuevas entradas hasta que quites esto (tickr clear-fence watchdog-started)",
+    "names": []
+   }
+  ],
+  "watchdog_record_unreadable": [
+   {
+    "en": "The watchdog's restart record is unreadable; no new entry until you clear this (tickr clear-fence watchdog-started)",
+    "es": "El registro de reinicio del vigilante es ilegible; sin nuevas entradas hasta que quites esto (tickr clear-fence watchdog-started)",
+    "names": []
+   }
+  ],
+  "watchdog_started": [
+   {
+    "en": "The watchdog started the bot at {time} for a resting entry; no new entry until you clear this (tickr clear-fence watchdog-started)",
+    "es": "El vigilante inició el bot a las {time} por una entrada pendiente; sin nuevas entradas hasta que quites esto (tickr clear-fence watchdog-started)",
+    "names": [
+     "time"
+    ]
+   }
+  ],
+  "watchdog_started_unprotected": [
+   {
+    "en": "The watchdog started the bot at {time} for a position without a broker stop; no new entry until you clear this (tickr clear-fence watchdog-started)",
+    "es": "El vigilante inició el bot a las {time} por una posición sin stop en el bróker; sin nuevas entradas hasta que quites esto (tickr clear-fence watchdog-started)",
+    "names": [
+     "time"
+    ]
+   }
+  ],
+  "working_not_in_records": [
+   {
+    "en": "An order works at the broker but not in the bot's records",
+    "es": "Una orden está activa en el bróker pero no en los registros del bot",
+    "names": []
+   }
+  ]
+ },
+ "fence_titles": {
+  "account_changing": {
+   "en": "The broker account is changing",
+   "es": "La cuenta del bróker está cambiando"
+  },
+  "broker_account": {
+   "en": "The chosen broker account is missing",
+   "es": "Falta la cuenta del bróker elegida"
+  },
+  "broker_read_failed": {
+   "en": "Broker read failed",
+   "es": "Falló la lectura del bróker"
+  },
+  "cancel_failed": {
+   "en": "A cancel failed",
+   "es": "Falló una cancelación"
+  },
+  "cancel_not_sent": {
+   "en": "Cancels held back by the request budget",
+   "es": "Cancelaciones retenidas por el cupo de solicitudes"
+  },
+  "cancel_unknown": {
+   "en": "A cancel's outcome is unknown",
+   "es": "Se desconoce el resultado de una cancelación"
+  },
+  "closing": {
+   "en": "A position is being closed",
+   "es": "Se está cerrando una posición"
+  },
+  "detail_budget": {
+   "en": "Order detail request budget used up",
+   "es": "Cupo de solicitudes de detalle de órdenes agotado"
+  },
+  "detail_unreadable": {
+   "en": "An order's detail cannot be read",
+   "es": "No se puede leer el detalle de una orden"
+  },
+  "disk_low": {
+   "en": "The data disk is nearly full",
+   "es": "El disco de datos está casi lleno"
+  },
+  "entry_stop": {
+   "en": "Entries paused by you",
+   "es": "Entradas pausadas por ti"
+  },
+  "exit_not_filled": {
+   "en": "A closing order is not filled in time",
+   "es": "Una orden de cierre no se ejecuta a tiempo"
+  },
+  "exit_refused": {
+   "en": "An exit was refused",
+   "es": "Se rechazó una salida"
+  },
+  "extended_exit_slow": {
+   "en": "An extended-hours close is not filled yet",
+   "es": "Un cierre en horario extendido aún no se ejecuta"
+  },
+  "foreign_order": {
+   "en": "An order the bot did not send",
+   "es": "Una orden que el bot no envió"
+  },
+  "foreign_position": {
+   "en": "A position the bot did not open",
+   "es": "Una posición que el bot no abrió"
+  },
+  "held_outside_sessions": {
+   "en": "A position waits for the next trading session",
+   "es": "Una posición espera a la próxima sesión de negociación"
+  },
+  "market_closed": {
+   "en": "The market is closed",
+   "es": "Mercado cerrado"
+  },
+  "market_feed_down": {
+   "en": "The market data feed is down",
+   "es": "El flujo de datos del mercado está caído"
+  },
+  "order_conflict": {
+   "en": "The broker shows an order other than the one sent",
+   "es": "El bróker muestra una orden distinta de la enviada"
+  },
+  "order_missing": {
+   "en": "An order is missing at the broker",
+   "es": "Falta una orden en el bróker"
+  },
+  "over_protected": {
+   "en": "A position has more than one stop",
+   "es": "Una posición tiene más de un stop"
+  },
+  "quantity_mismatch": {
+   "en": "Quantities differ from the broker's",
+   "es": "Las cantidades difieren de las del bróker"
+  },
+  "replace_unresolved": {
+   "en": "A stop change is not confirmed",
+   "es": "Un cambio de stop no está confirmado"
+  },
+  "resurrected": {
+   "en": "A closed order came back",
+   "es": "Una orden cerrada volvió"
+  },
+  "shutting_down": {
+   "en": "The bot is shutting down",
+   "es": "El bot se está apagando"
+  },
+  "startup_reconcile": {
+   "en": "Startup reconciliation not finished",
+   "es": "Conciliación de inicio sin terminar"
+  },
+  "status_unknown": {
+   "en": "An order's status is unknown",
+   "es": "Se desconoce el estado de una orden"
+  },
+  "stop_held": {
+   "en": "No stop and no close sent",
+   "es": "Sin stop y sin cierre enviado"
+  },
+  "stop_rejected": {
+   "en": "The broker rejected a stop",
+   "es": "El bróker rechazó un stop"
+  },
+  "stops_refused": {
+   "en": "The broker did not confirm stops several times in a row",
+   "es": "El bróker no confirmó los stops varias veces seguidas"
+  },
+  "unknown_order": {
+   "en": "An order's outcome is unknown",
+   "es": "Se desconoce el resultado de una orden"
+  },
+  "unprotected": {
+   "en": "A position has no verified stop",
+   "es": "Una posición no tiene stop verificado"
+  },
+  "unprotected_timeout": {
+   "en": "A position stayed unprotected too long",
+   "es": "Una posición estuvo sin protección demasiado tiempo"
+  },
+  "watch_blind": {
+   "en": "A bot-watched stop lost its quotes",
+   "es": "Un stop vigilado por el bot perdió sus cotizaciones"
+  },
+  "watchdog_started": {
+   "en": "Started by the watchdog: entries wait for you",
+   "es": "Iniciado por el vigilante: las entradas te esperan"
+  }
+ },
+ "gates": {
+  "authorization_digest_mismatch": [
+   {
+    "en": "The owner authorization does not match the current configuration",
+    "es": "La autorización del propietario no coincide con la configuración actual",
+    "names": []
+   }
+  ],
+  "authorization_file_missing": [
+   {
+    "en": "Owner authorization file not found: {file}",
+    "es": "No se encontró el archivo de autorización del propietario: {file}",
+    "names": [
+     "file"
+    ]
+   }
+  ],
+  "authorization_file_not_set": [
+   {
+    "en": "Owner authorization required, but no authorization file is set",
+    "es": "Se requiere la autorización del propietario, pero no hay un archivo de autorización configurado",
+    "names": []
+   }
+  ],
+  "authorization_keys_wrong": [
+   {
+    "en": "The owner authorization file must have exactly: {keys}",
+    "es": "El archivo de autorización del propietario debe tener exactamente: {keys}",
+    "names": [
+     "keys"
+    ]
+   }
+  ],
+  "authorization_no_revision": [
+   {
+    "en": "The owner authorization has no revision number",
+    "es": "La autorización del propietario no tiene número de revisión",
+    "names": []
+   }
+  ],
+  "authorization_not_checked": [
+   {
+    "en": "The owner authorization could not be checked ({cause})",
+    "es": "No se pudo comprobar la autorización del propietario ({cause})",
+    "names": [
+     "cause"
+    ]
+   }
+  ],
+  "authorization_not_toml": [
+   {
+    "en": "The owner authorization file is not valid TOML",
+    "es": "El archivo de autorización del propietario no es TOML válido",
+    "names": []
+   }
+  ],
+  "authorization_other_environment": [
+   {
+    "en": "The owner authorization is for another environment",
+    "es": "La autorización del propietario es para otro entorno",
+    "names": []
+   }
+  ],
+  "authorization_other_key": [
+   {
+    "en": "The owner authorization is for another broker key",
+    "es": "La autorización del propietario es para otra clave del bróker",
+    "names": []
+   }
+  ],
+  "authorization_valid": [
+   {
+    "en": "Owner authorization valid",
+    "es": "Autorización del propietario válida",
+    "names": []
+   }
+  ],
+  "credential_state_malformed": [
+   {
+    "en": "The broker key's state is malformed",
+    "es": "El estado de la clave del bróker está mal formado",
+    "names": []
+   }
+  ],
+  "credential_state_missing": [
+   {
+    "en": "The broker key's state is not found",
+    "es": "No se encuentra el estado de la clave del bróker",
+    "names": []
+   }
+  ],
+  "credential_state_other_environment": [
+   {
+    "en": "The broker key's state is for another environment",
+    "es": "El estado de la clave del bróker es para otro entorno",
+    "names": []
+   }
+  ],
+  "credential_state_unreadable": [
+   {
+    "en": "The broker key's state cannot be read",
+    "es": "No se puede leer el estado de la clave del bróker",
+    "names": []
+   }
+  ],
+  "credentials_changing": [
+   {
+    "en": "The broker key is changing",
+    "es": "La clave del bróker está cambiando",
+    "names": []
+   }
+  ],
+  "generation_variable_missing": [
+   {
+    "en": "The broker key generation variable {variable} is not set",
+    "es": "La variable de generación de la clave del bróker {variable} no está definida",
+    "names": [
+     "variable"
+    ]
+   }
+  ],
+  "live_limits_changed": [
+   {
+    "en": "A money limit changed: confirm it to buy again",
+    "es": "Cambió un límite de dinero: confírmalo para volver a comprar",
+    "names": []
+   }
+  ],
+  "live_off": [
+   {
+    "en": "Live trading is off",
+    "es": "El trading real está desactivado",
+    "names": []
+   }
+  ],
+  "live_starting": [
+   {
+    "en": "Live trading starts once no paper trade is open",
+    "es": "El trading real empieza cuando no quede ninguna operación simulada abierta",
+    "names": []
+   }
+  ],
+  "live_turning_off": [
+   {
+    "en": "Live trading is being turned off",
+    "es": "El trading real se está desactivando",
+    "names": []
+   }
+  ],
+  "live_unreadable": [
+   {
+    "en": "The live trading switch cannot be read",
+    "es": "No se puede leer el interruptor del trading real",
+    "names": []
+   }
+  ],
+  "no_broker_key": [
+   {
+    "en": "No broker key is connected",
+    "es": "No hay ninguna clave del bróker conectada",
+    "names": []
+   }
+  ],
+  "restart_pending": [
+   {
+    "en": "Restart pending: broker key generation {generation} is committed, and the bot runs another",
+    "es": "Reinicio pendiente: la generación {generation} de la clave del bróker está confirmada y el bot ejecuta otra",
+    "names": [
+     "generation"
+    ]
+   }
+  ],
+  "trading_disabled": [
+   {
+    "en": "Trading is disabled for {environment}",
+    "es": "El trading está desactivado para {environment}",
+    "names": [
+     "environment"
+    ]
+   }
+  ],
+  "trading_enabled": [
+   {
+    "en": "Trading enabled by configuration",
+    "es": "Trading activado por la configuración",
+    "names": []
+   }
+  ]
+ },
+ "other": {
+  "command": {
+   "en": "Other command",
+   "es": "Otra orden"
+  },
+  "fence": {
+   "en": "Other block",
+   "es": "Otro bloqueo"
+  },
+  "refusal": {
+   "en": "Other reason",
+   "es": "Otro motivo"
+  }
+ },
+ "prose": {
   "account_authorized_environment": [
    {
     "en": "This environment trades under the owner's authorization, which names its key and account: the account changes with the key",
@@ -2340,5 +3224,578 @@
    }
   ]
  },
- "source": "tickr-ios apps/scripts/kit_reason_strings.py at 4167e27"
+ "refusal_titles": {
+  "AFTER_LAST_ENTRY": {
+   "en": "After the last entry time",
+   "es": "Después de la hora de la última entrada"
+  },
+  "BEFORE_FIRST_ENTRY": {
+   "en": "Before the first entry time",
+   "es": "Antes de la hora de la primera entrada"
+  },
+  "BROKER_READ_MISSING": {
+   "en": "No broker read yet",
+   "es": "Aún sin lectura del bróker"
+  },
+  "BROKER_READ_STALE": {
+   "en": "Broker read too old",
+   "es": "Lectura del bróker demasiado antigua"
+  },
+  "BUYING_POWER_SHORT": {
+   "en": "Not enough buying power",
+   "es": "Poder de compra insuficiente"
+  },
+  "BUYING_POWER_UNKNOWN": {
+   "en": "Buying power not read",
+   "es": "Poder de compra sin leer"
+  },
+  "CALENDAR_DAY_MISMATCH": {
+   "en": "Market calendar is for another day",
+   "es": "El calendario del mercado es de otro día"
+  },
+  "CALENDAR_UNKNOWN": {
+   "en": "Market calendar unknown",
+   "es": "Calendario del mercado desconocido"
+  },
+  "CLOCK_INVALID": {
+   "en": "Clock check failed",
+   "es": "Falló la comprobación del reloj"
+  },
+  "COUNT_INVALID": {
+   "en": "Position or order count invalid",
+   "es": "Conteo de posiciones u órdenes no válido"
+  },
+  "DAILY_CEILING": {
+   "en": "Daily loss limit reached",
+   "es": "Límite de pérdida diaria alcanzado"
+  },
+  "DAILY_MONEY_INVALID": {
+   "en": "Today's loss figures invalid",
+   "es": "Cifras de pérdida de hoy no válidas"
+  },
+  "DAILY_MONEY_UNKNOWN": {
+   "en": "Today's loss figures unknown",
+   "es": "Cifras de pérdida de hoy desconocidas"
+  },
+  "DECISION_INCOMPLETE": {
+   "en": "Signal missing prices or size",
+   "es": "A la señal le faltan precios o tamaño"
+  },
+  "DECISION_INVALID": {
+   "en": "Signal prices or size invalid",
+   "es": "Precios o tamaño de la señal no válidos"
+  },
+  "DECISION_NOT_ACTIVE": {
+   "en": "Signal from a strategy not in use",
+   "es": "Señal de una estrategia que no está en uso"
+  },
+  "DECISION_NOT_ENTER": {
+   "en": "Signal is not an entry",
+   "es": "La señal no es una entrada"
+  },
+  "ENGINE_REFUSED": {
+   "en": "Refused when opening the trade",
+   "es": "Rechazada al abrir la operación"
+  },
+  "ENTRY_BUDGET_UNAVAILABLE": {
+   "en": "No request budget for the entry",
+   "es": "Sin cupo de solicitudes para la entrada"
+  },
+  "ENTRY_STOP_SET": {
+   "en": "Entries paused by you",
+   "es": "Entradas pausadas por ti"
+  },
+  "EQUITY_UNKNOWN": {
+   "en": "Equity not read",
+   "es": "Capital no leído"
+  },
+  "FOREIGN_EXPOSURE": {
+   "en": "Someone else's position or order at the broker",
+   "es": "Posición u orden ajena en el bróker"
+  },
+  "GATE_CLOSED": {
+   "en": "Trading gate closed",
+   "es": "Trading cerrado"
+  },
+  "HALF_DAY": {
+   "en": "Half day: entries off",
+   "es": "Media jornada: entradas desactivadas"
+  },
+  "NOTIONAL_OVER_CAP": {
+   "en": "Position value over the cap",
+   "es": "Valor de la posición sobre el tope"
+  },
+  "ORDER_PRICES_INVALID": {
+   "en": "Order prices invalid",
+   "es": "Precios de la orden no válidos"
+  },
+  "ORDER_PRICES_MISSING": {
+   "en": "Order prices not computed",
+   "es": "Precios de la orden sin calcular"
+  },
+  "OUTSIDE_REGULAR_SESSION": {
+   "en": "Outside regular hours",
+   "es": "Fuera del horario regular"
+  },
+  "OWN_ORDER_WORKING": {
+   "en": "An order on this symbol is working",
+   "es": "Hay una orden activa en este símbolo"
+  },
+  "OWN_POSITION_OPEN": {
+   "en": "Already holding this symbol",
+   "es": "Ya hay posición en este símbolo"
+  },
+  "PLANNED_LOSS_OVER_LIMIT": {
+   "en": "Planned loss over the limit",
+   "es": "Pérdida planeada sobre el límite"
+  },
+  "POSITION_LIMIT_REACHED": {
+   "en": "All position slots taken",
+   "es": "Todos los cupos de posición ocupados"
+  },
+  "PRICE_OUTSIDE_WINDOW": {
+   "en": "Price left the entry window",
+   "es": "El precio salió de la ventana de entrada"
+  },
+  "QUANTITY_BELOW_ONE": {
+   "en": "Size under one share",
+   "es": "Tamaño menor a una acción"
+  },
+  "QUANTITY_NOT_WHOLE": {
+   "en": "Size not whole shares",
+   "es": "Tamaño sin acciones enteras"
+  },
+  "QUOTE_INVALID": {
+   "en": "Quote prices unusable",
+   "es": "Precios de la cotización no utilizables"
+  },
+  "QUOTE_MISSING": {
+   "en": "No quote",
+   "es": "Sin cotización"
+  },
+  "QUOTE_STALE": {
+   "en": "Quote too old",
+   "es": "Cotización vieja"
+  },
+  "QUOTE_SYMBOL_MISMATCH": {
+   "en": "Quote for another symbol",
+   "es": "Cotización de otro símbolo"
+  },
+  "QUOTE_TIME_INVALID": {
+   "en": "Quote time invalid",
+   "es": "Hora de la cotización no válida"
+  },
+  "RECONCILIATION_NOT_DONE": {
+   "en": "Not yet reconciled with the broker",
+   "es": "Aún no conciliado con el bróker"
+  },
+  "SESSION_TIMES_INVALID": {
+   "en": "Session hours invalid",
+   "es": "Horario de la sesión no válido"
+  },
+  "SETUP_INVALIDATED": {
+   "en": "Setup no longer valid",
+   "es": "El setup ya no es válido"
+  },
+  "SPREAD_TOO_WIDE": {
+   "en": "Spread too wide",
+   "es": "Spread demasiado amplio"
+  },
+  "STOP_BUDGET_UNAVAILABLE": {
+   "en": "No request budget for the stop",
+   "es": "Sin cupo de solicitudes para el stop"
+  },
+  "STOP_OUT_STREAK": {
+   "en": "Too many stop-outs in a row today",
+   "es": "Demasiados stops ejecutados seguidos hoy"
+  },
+  "STRATEGY_NOT_EXTENDED": {
+   "en": "Strategy may not enter outside regular hours",
+   "es": "La estrategia no puede entrar fuera del horario regular"
+  },
+  "SYMBOL_COOLDOWN": {
+   "en": "Pause after a loss",
+   "es": "Pausa tras una pérdida"
+  },
+  "UNRESOLVED_EXPOSURE": {
+   "en": "Unresolved exposure",
+   "es": "Exposición sin resolver"
+  },
+  "WEEKLY_CEILING": {
+   "en": "Weekly loss limit reached",
+   "es": "Límite de pérdida semanal alcanzado"
+  },
+  "WEEKLY_MONEY_INVALID": {
+   "en": "This week's loss figures invalid",
+   "es": "Cifras de pérdida de la semana no válidas"
+  },
+  "WEEKLY_MONEY_UNKNOWN": {
+   "en": "This week's loss figures unknown",
+   "es": "Cifras de pérdida de la semana desconocidas"
+  },
+  "WORKING_ENTRY_LIMIT_REACHED": {
+   "en": "Too many entries working at once",
+   "es": "Demasiadas entradas activas a la vez"
+  }
+ },
+ "refusals": {
+  "AFTER_LAST_ENTRY": [
+   {
+    "en": "No new entries after {time}",
+    "es": "Sin nuevas entradas después de las {time}",
+    "names": [
+     "time"
+    ]
+   }
+  ],
+  "BROKER_READ_STALE": [
+   {
+    "en": "Last broker read {age} s ago, limit {limit} s",
+    "es": "Última lectura del bróker hace {age} s, límite {limit} s",
+    "names": [
+     "age",
+     "limit"
+    ]
+   }
+  ],
+  "BUYING_POWER_SHORT": [
+   {
+    "en": "Order value {value} USD over the free buying power {free} USD (buying power {buying_power}, open trades {committed})",
+    "es": "Valor de la orden {value} USD por encima del poder de compra libre {free} USD (poder de compra {buying_power}, operaciones abiertas {committed})",
+    "names": [
+     "value",
+     "free",
+     "buying_power",
+     "committed"
+    ]
+   }
+  ],
+  "BUYING_POWER_UNKNOWN": [
+   {
+    "en": "No balance read yet",
+    "es": "Aún no se ha leído el saldo",
+    "names": []
+   },
+   {
+    "en": "Balance read {age} s ago, limit {limit} s",
+    "es": "Saldo leído hace {age} s, límite {limit} s",
+    "names": [
+     "age",
+     "limit"
+    ]
+   }
+  ],
+  "CALENDAR_DAY_MISMATCH": [
+   {
+    "en": "The calendar's day {calendar_day} is not today ({today})",
+    "es": "El día del calendario {calendar_day} no es hoy ({today})",
+    "names": [
+     "calendar_day",
+     "today"
+    ]
+   }
+  ],
+  "CLOCK_INVALID": [
+   {
+    "en": "The last broker read is {seconds} s in the future",
+    "es": "La última lectura del bróker está {seconds} s en el futuro",
+    "names": [
+     "seconds"
+    ]
+   }
+  ],
+  "DAILY_CEILING": [
+   {
+    "en": "Room {room} USD is under the minimum {min_room} USD (limit {ceiling}, realized {realized}, reserved {reserved})",
+    "es": "El margen de {room} USD está por debajo del mínimo de {min_room} USD (límite {ceiling}, realizado {realized}, reservado {reserved})",
+    "names": [
+     "room",
+     "min_room",
+     "ceiling",
+     "realized",
+     "reserved"
+    ]
+   },
+   {
+    "en": "Realized {realized} + reserved {reserved} + this trade {new} = {total} USD, over the daily limit of {ceiling} USD",
+    "es": "Realizado {realized} + reservado {reserved} + esta operación {new} = {total} USD, por encima del límite diario de {ceiling} USD",
+    "names": [
+     "realized",
+     "reserved",
+     "new",
+     "total",
+     "ceiling"
+    ]
+   }
+  ],
+  "DECISION_INCOMPLETE": [
+   {
+    "en": "An entry without {fields}",
+    "es": "Una entrada sin {fields}",
+    "names": [
+     "fields"
+    ]
+   }
+  ],
+  "DECISION_INVALID": [
+   {
+    "en": "Needs 0 < stop {stop} < entry low {entry_low} ≤ entry high {entry_high}",
+    "es": "Necesita 0 < stop {stop} < entrada mínima {entry_low} ≤ entrada máxima {entry_high}",
+    "names": [
+     "stop",
+     "entry_low",
+     "entry_high"
+    ]
+   }
+  ],
+  "DECISION_NOT_ACTIVE": [
+   {
+    "en": "Decision from {strategy} {version}; the active strategy is {active}",
+    "es": "Decisión de {strategy} {version}; la estrategia activa es {active}",
+    "names": [
+     "strategy",
+     "version",
+     "active"
+    ]
+   }
+  ],
+  "DECISION_NOT_ENTER": [
+   {
+    "en": "The decision was {verdict}",
+    "es": "La decisión fue {verdict}",
+    "names": [
+     "verdict"
+    ]
+   }
+  ],
+  "ENTRY_STOP_SET": [
+   {
+    "en": "Entries paused by you",
+    "es": "Entradas pausadas por ti",
+    "names": []
+   }
+  ],
+  "EQUITY_UNKNOWN": [
+   {
+    "en": "No equity read yet",
+    "es": "Aún no se ha leído el capital",
+    "names": []
+   },
+   {
+    "en": "Equity read {age} s ago, limit {limit} s",
+    "es": "Capital leído hace {age} s, límite {limit} s",
+    "names": [
+     "age",
+     "limit"
+    ]
+   },
+   {
+    "en": "Equity figure {value} is not usable",
+    "es": "La cifra de capital {value} no es utilizable",
+    "names": [
+     "value"
+    ]
+   }
+  ],
+  "HALF_DAY": [
+   {
+    "en": "{day} is a half day",
+    "es": "{day} es media jornada",
+    "names": [
+     "day"
+    ]
+   }
+  ],
+  "NOTIONAL_OVER_CAP": [
+   {
+    "en": "Value {notional} USD over the cap of {cap} USD",
+    "es": "Valor de {notional} USD por encima del tope de {cap} USD",
+    "names": [
+     "notional",
+     "cap"
+    ]
+   }
+  ],
+  "ORDER_PRICES_INVALID": [
+   {
+    "en": "Limit {limit} outside the window {entry_low}–{entry_high}",
+    "es": "Límite {limit} fuera de la ventana {entry_low}–{entry_high}",
+    "names": [
+     "limit",
+     "entry_low",
+     "entry_high"
+    ]
+   },
+   {
+    "en": "Needs 0 < stop {stop} < limit {limit}",
+    "es": "Necesita 0 < stop {stop} < límite {limit}",
+    "names": [
+     "stop",
+     "limit"
+    ]
+   }
+  ],
+  "OUTSIDE_REGULAR_SESSION": [
+   {
+    "en": "Regular hours are {open}–{close} New York time",
+    "es": "El horario regular es {open}–{close}, hora de Nueva York",
+    "names": [
+     "open",
+     "close"
+    ]
+   }
+  ],
+  "OWN_ORDER_WORKING": [
+   {
+    "en": "Own orders working: {count}",
+    "es": "Órdenes propias activas: {count}",
+    "names": [
+     "count"
+    ]
+   }
+  ],
+  "OWN_POSITION_OPEN": [
+   {
+    "en": "Own positions open: {count}",
+    "es": "Posiciones propias abiertas: {count}",
+    "names": [
+     "count"
+    ]
+   }
+  ],
+  "PLANNED_LOSS_OVER_LIMIT": [
+   {
+    "en": "Planned loss {planned_loss} USD over the limit of {limit} USD",
+    "es": "Pérdida planeada de {planned_loss} USD por encima del límite de {limit} USD",
+    "names": [
+     "planned_loss",
+     "limit"
+    ]
+   }
+  ],
+  "POSITION_LIMIT_REACHED": [
+   {
+    "en": "{open} open, limit {limit}",
+    "es": "{open} {open#abierta|abiertas}, límite {limit}",
+    "names": [
+     "open",
+     "limit"
+    ]
+   }
+  ],
+  "PRICE_OUTSIDE_WINDOW": [
+   {
+    "en": "Ask {ask} outside the entry range {entry_low}–{limit}",
+    "es": "Ask {ask} fuera del rango de entrada {entry_low}–{limit}",
+    "names": [
+     "ask",
+     "entry_low",
+     "limit"
+    ]
+   }
+  ],
+  "QUANTITY_BELOW_ONE": [
+   {
+    "en": "Quantity {quantity} is under 1 (platform maximum {maximum})",
+    "es": "La cantidad {quantity} es menor que 1 (máximo de la plataforma {maximum})",
+    "names": [
+     "quantity",
+     "maximum"
+    ]
+   }
+  ],
+  "QUANTITY_NOT_WHOLE": [
+   {
+    "en": "Quantity {quantity} is not a whole number of shares",
+    "es": "La cantidad {quantity} no es un número entero de acciones",
+    "names": [
+     "quantity"
+    ]
+   }
+  ],
+  "QUOTE_INVALID": [
+   {
+    "en": "Bid {bid} / ask {ask} cannot be traded",
+    "es": "No se puede operar con bid {bid} / ask {ask}",
+    "names": [
+     "bid",
+     "ask"
+    ]
+   }
+  ],
+  "QUOTE_STALE": [
+   {
+    "en": "Quote {age} s old, limit {limit} s",
+    "es": "Cotización de hace {age} s, límite {limit} s",
+    "names": [
+     "age",
+     "limit"
+    ]
+   }
+  ],
+  "QUOTE_SYMBOL_MISMATCH": [
+   {
+    "en": "Quote for {quote_symbol}, decision for {symbol}",
+    "es": "Cotización de {quote_symbol}, decisión de {symbol}",
+    "names": [
+     "quote_symbol",
+     "symbol"
+    ]
+   }
+  ],
+  "QUOTE_TIME_INVALID": [
+   {
+    "en": "Quote time {seconds} s ahead of the clock, limit {limit} s",
+    "es": "Hora de cotización {seconds} s adelantada al reloj, límite {limit} s",
+    "names": [
+     "seconds",
+     "limit"
+    ]
+   }
+  ],
+  "STOP_OUT_STREAK": [
+   {
+    "en": "{count} {count#stop-out|stop-outs} in a row today, limit {limit}; no new entries today",
+    "es": "{count} {count#stop ejecutado|stops ejecutados seguidos} hoy, límite {limit}; sin nuevas entradas hoy",
+    "names": [
+     "count",
+     "limit"
+    ]
+   }
+  ],
+  "SYMBOL_COOLDOWN": [
+   {
+    "en": "{symbol} closed at a loss; no entry before {until}",
+    "es": "{symbol} cerró con pérdida; sin entradas antes de {until}",
+    "names": [
+     "symbol",
+     "until"
+    ]
+   }
+  ],
+  "WEEKLY_CEILING": [
+   {
+    "en": "This week {realized} + reserved {reserved} + this trade {new} = {total} USD, over the weekly limit of {ceiling} USD",
+    "es": "Esta semana {realized} + reservado {reserved} + esta operación {new} = {total} USD, por encima del límite semanal de {ceiling} USD",
+    "names": [
+     "realized",
+     "reserved",
+     "new",
+     "total",
+     "ceiling"
+    ]
+   }
+  ],
+  "WORKING_ENTRY_LIMIT_REACHED": [
+   {
+    "en": "{working} {working#entry|entries} working, limit {limit}",
+    "es": "{working} {working#entrada activa|entradas activas}, límite {limit}",
+    "names": [
+     "working",
+     "limit"
+    ]
+   }
+  ]
+ },
+ "source": "tickr-ios at 4167e27"
 }
