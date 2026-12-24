@@ -2057,3 +2057,6 @@ msgstr "{safe} con un stop vigente"
 msgctxt "price"
 msgid "Now"
 msgstr "Ahora"
+
+msgid "watched by the bot"
+msgstr "vigilado por el bot"

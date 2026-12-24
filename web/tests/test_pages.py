@@ -230,6 +230,29 @@ def test_the_bot_page_reads_the_bot_only_with_its_api_configured_and_only_for_an
         assert b"data-bot-api" not in member.get("/app/bot").content
 
 
+def test_the_bot_page_tiles_explain_their_numbers_and_never_guess():
+    owner = _owner_client("en")
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        html = owner.get("/app/bot").content.decode()
+    # day.js loads before bot.js (bot.js returns without window.TickrDay).
+    assert html.index("web/day.js") < html.index("web/bot.js")
+    for part in ('data-f="net-sub"', 'data-f="trades-sub"', 'data-f="open-sub"',
+                 'data-f="used-sub"', 'data-f="used-bar"'):
+        assert part in html
+    heads = html.split('<table class="tb', 1)[1].split("</thead>")[0]
+    assert heads.count("<th>") + heads.count("<th ") == 8  # heads[1..7] index these columns
+    # Every stop state the Open tile counts as in force has a word of its own on the page.
+    assert 'data-k="verified"' in html and 'data-k="watched"' in html
+    js = (BASE / "tickrweb/static/web/bot.js").read_text()
+    # The net is never the gross; unknown fees read as —; the percent and meter need both numbers.
+    assert "const net = s.result_today_net_usd;" in js and "?? s.result_today_gross_usd" not in js
+    assert "fees === null || fees === undefined ? '—'" in js
+    assert "const known = Number.isFinite(loss) && loss > 0 && Number.isFinite(used);" in js
+    assert "f('used').textContent = known ?" in js and "f('used-bar').style.width = known ?" in js
+    # Won and lost split by the sign of each closed trade's gross result.
+    assert "Number(t.result_gross_usd) > 0" in js and "Number(t.result_gross_usd) < 0" in js
+
+
 def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
     static = BASE / "tickrweb" / "static" / "web"
     js = (static / "live.js").read_text()
