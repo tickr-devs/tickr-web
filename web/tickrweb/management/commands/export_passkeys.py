@@ -1,6 +1,11 @@
-"""Write every account's passwordless login passkeys to a new JSON file, for tickr-auth's
+"""Write the owner's passwordless login passkeys to a new JSON file, for tickr-auth's
 `import-passkeys` (tickr-bot `src/tickr/auth/__main__.py`), so the owner keeps signing in with the
 passkeys he already has once sign-in moves to the bot API.
+
+Only the owner's keys are written: the site's one superuser, under the tickr-auth account id given
+with `--owner-account` (the id `add-account` gave the owner, the bot's grant `sub`), since the
+site's own primary keys are not tickr-auth's. No superuser, or more than one, stops the command.
+No address is needed, so none goes into the server's command history.
 
 Each entry is {account_id, credential_id, user_handle, public_key, sign_count, backup_eligible,
 passwordless}: bytes as unpadded base64url, `public_key` the COSE key the authenticator
@@ -21,6 +26,7 @@ import os
 from allauth.account.utils import user_pk_to_url_str
 from allauth.mfa.models import Authenticator
 from allauth.mfa.webauthn.internal.auth import WebAuthn
+from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from fido2 import cbor
 from fido2.webauthn import AuthenticatorData
@@ -32,12 +38,21 @@ def b64url(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
 
 
-def export_rows() -> tuple[list[dict], int, int]:
-    """One row per passwordless WebAuthn authenticator, ordered by account and creation, then
-    how many keys were left out as second factors and how many as undeclared."""
+def owner():
+    """The site's one superuser."""
+    found = list(get_user_model().objects.filter(is_superuser=True)[:2])
+    if len(found) != 1:
+        raise CommandError("the site needs exactly one superuser: the owner must be the only one")
+    return found[0]
+
+
+def export_rows(user, account_id: str) -> tuple[list[dict], int, int]:
+    """One row per passwordless WebAuthn authenticator of `user`, in creation order, under
+    tickr-auth's `account_id`, then how many keys were left out as second factors and how many
+    as undeclared."""
     rows, second_factor, undeclared = [], 0, 0
-    found = Authenticator.objects.filter(type=Authenticator.Type.WEBAUTHN).select_related("user")
-    for authenticator in found.order_by("user_id", "created_at", "id"):
+    found = Authenticator.objects.filter(type=Authenticator.Type.WEBAUTHN, user=user)
+    for authenticator in found.order_by("created_at", "id"):
         wrapped = WebAuthn(authenticator)
         if wrapped.is_passwordless is False:
             second_factor += 1  # a second factor only; tickr-auth signs in with login passkeys
@@ -50,9 +65,9 @@ def export_rows() -> tuple[list[dict], int, int]:
         if credential is None:
             raise CommandError(f"passkey {authenticator.pk} has no credential data")
         rows.append({
-            "account_id": str(authenticator.user.pk),
+            "account_id": account_id,
             "credential_id": b64url(credential.credential_id),
-            "user_handle": b64url(user_pk_to_url_str(authenticator.user).encode("utf8")),
+            "user_handle": b64url(user_pk_to_url_str(user).encode("utf8")),
             "public_key": b64url(cbor.encode(dict(credential.public_key))),
             "sign_count": data.counter,
             "backup_eligible": bool(data.flags & AuthenticatorData.FLAG.BE),
@@ -62,13 +77,17 @@ def export_rows() -> tuple[list[dict], int, int]:
 
 
 class Command(BaseCommand):
-    help = "Write the login passkeys to a new 0600 JSON file for tickr-auth import-passkeys."
+    help = "Write the owner's login passkeys to a new 0600 JSON file for tickr-auth."
 
     def add_arguments(self, parser):
         parser.add_argument("--out", required=True, help="A new file; never overwritten.")
+        parser.add_argument("--owner-account", required=True,
+                            help="The owner's tickr-auth account id (its add-account --id).")
 
-    def handle(self, *args, out, **options):
-        rows, second_factor, undeclared = export_rows()
+    def handle(self, *args, out, owner_account, **options):
+        if not owner_account.strip():
+            raise CommandError("--owner-account is empty")
+        rows, second_factor, undeclared = export_rows(owner(), owner_account)
         try:
             fd = os.open(out, os.O_CREAT | os.O_EXCL | os.O_WRONLY, EXPORT_FILE_MODE)
         except FileExistsError as error:

@@ -53,7 +53,7 @@ def registration(credential_id, *, resident, backed_up):
 
 @pytest.mark.django_db
 def test_login_passkeys_are_exported_for_tickr_auth(tmp_path, capsys):
-    owner = get_user_model().objects.create_user("owner", "owner@example.com")
+    owner = get_user_model().objects.create_superuser("owner", "owner@example.com")
     login_key, login = registration(b"login-key", resident=True, backed_up=True)
     WebAuthn.add(owner, "iPhone", login)
     _, second = registration(b"second-factor", resident=False, backed_up=False)
@@ -62,7 +62,10 @@ def test_login_passkeys_are_exported_for_tickr_auth(tmp_path, capsys):
     WebAuthn.add(owner, "Old browser", undeclared)
     Authenticator.objects.create(user=owner, type=Authenticator.Type.TOTP, data={})
     out = tmp_path / "passkeys.json"
-    call_command("export_passkeys", "--out", str(out))
+    # A member's key is not written: only the owner moves.
+    member = get_user_model().objects.create_user("member", "member@example.com")
+    WebAuthn.add(member, "Mac", registration(b"member-key", resident=True, backed_up=True)[1])
+    call_command("export_passkeys", "--out", str(out), "--owner-account", "1")
     rows = json.loads(out.read_text("ascii"))
     assert stat.S_IMODE(os.stat(out).st_mode) == 0o600
     assert len(rows) == 1  # the second-factor key, the undeclared key and the TOTP stay
@@ -71,7 +74,7 @@ def test_login_passkeys_are_exported_for_tickr_auth(tmp_path, capsys):
     row = rows[0]
     assert set(row) == {"account_id", "credential_id", "user_handle", "public_key",
                         "sign_count", "backup_eligible", "passwordless"}
-    assert row["account_id"] == str(owner.pk)
+    assert row["account_id"] == "1"  # tickr-auth's id, not the site's primary key
     assert unb64(row["credential_id"]) == b"login-key"
     # The user id this site gave the passkey at registration, which it returns at sign-in.
     assert unb64(row["user_handle"]) == get_adapter().get_public_key_credential_user_entity(
@@ -85,6 +88,18 @@ def test_login_passkeys_are_exported_for_tickr_auth(tmp_path, capsys):
 def test_an_existing_file_is_never_overwritten(tmp_path):
     out = tmp_path / "passkeys.json"
     out.write_text("keep")
+    get_user_model().objects.create_superuser("owner", "owner@example.com")
     with pytest.raises(CommandError, match="exists"):
-        call_command("export_passkeys", "--out", str(out))
+        call_command("export_passkeys", "--out", str(out), "--owner-account", "1")
     assert out.read_text() == "keep"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("superusers", [0, 2])
+def test_without_exactly_one_superuser_nothing_is_written(tmp_path, superusers):
+    for n in range(superusers):
+        get_user_model().objects.create_superuser(f"admin{n}", f"admin{n}@example.com")
+    out = tmp_path / "passkeys.json"
+    with pytest.raises(CommandError, match="the owner must be the only one"):
+        call_command("export_passkeys", "--out", str(out), "--owner-account", "1")
+    assert not out.exists()
