@@ -23,6 +23,7 @@ if [ -e "$out" ]; then
 fi
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(git -C "$here" rev-parse --show-toplevel)
+. "$here/ssm-wait.sh"
 infra="${TICKR_INFRA_DIR:-$repo/../tickr-infra}/ops/aws/web"
 if [ ! -d "$infra" ]; then
   echo "No tickr-infra clone at $infra: clone tickr-devs/tickr-infra next to this repo or set TICKR_INFRA_DIR." >&2
@@ -54,24 +55,43 @@ command_id=$(aws ssm send-command --instance-ids "$instance" \
   --document-name AWS-RunShellScript --comment "tickr-web export passkeys" \
   --parameters "commands=[\"echo $encoded | base64 -d | sh\"]" \
   --query Command.CommandId --output text)
-while :; do
-  sleep 3
-  status=$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" \
-    --query Status --output text 2>/dev/null || echo Pending)
-  case "$status" in Pending|InProgress|Delayed) ;; *) break ;; esac
-done
-aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" \
-  --query StandardErrorContent --output text >&2
+# The export takes seconds: read every 3 s, give up after 2 min.
+ssm_wait "$command_id" "$instance" 3 120
+status=$ssm_status
+if ! errors=$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" \
+    --query StandardErrorContent --output text); then
+  echo "Reading the command's messages failed; nothing saved." >&2
+  exit 1
+fi
+printf '%s\n' "$errors" >&2
 if [ "$status" != Success ]; then
   echo "export failed on the server ($status); nothing saved." >&2
   exit 1
 fi
-umask 077
-aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" \
-  --query StandardOutputContent --output text | sed -n '/^TICKR-PASSKEYS$/,$p' | sed '1d' > "$out"
-if ! python3 -c 'import json,sys; rows=json.load(open(sys.argv[1])); assert isinstance(rows, list) and rows' "$out" 2>/dev/null; then
-  rm -f -- "$out"
-  echo "the server's answer holds no passkeys; nothing saved." >&2
+if ! answer=$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" \
+    --query StandardOutputContent --output text); then
+  echo "Reading the command's output failed; nothing saved." >&2
   exit 1
 fi
+# python3 checks the answer and creates the file itself: O_EXCL refuses any existing name, a
+# dangling symlink included, and the file is 0600 from its first byte.
+printf '%s\n' "$answer" | python3 -c '
+import json, os, sys
+lines = sys.stdin.read().split("\n")
+if "TICKR-PASSKEYS" not in lines:
+    sys.exit("the server printed no passkeys (no marker line); nothing saved.")
+try:
+    rows = json.loads("\n".join(lines[lines.index("TICKR-PASSKEYS") + 1:]))
+except ValueError:
+    sys.exit("the server printed no complete passkey list; nothing saved.")
+if not isinstance(rows, list) or not rows:
+    sys.exit("the server holds no login passkeys of the owner; nothing saved.")
+try:
+    fd = os.open(sys.argv[1], os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+except FileExistsError:
+    sys.exit(sys.argv[1] + " exists; give a new file.")
+with os.fdopen(fd, "w", encoding="ascii") as out:
+    json.dump(rows, out, indent=1)
+    out.write("\n")
+' "$out"
 echo "saved $out (0600)"

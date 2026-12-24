@@ -95,11 +95,47 @@ def test_an_existing_file_is_never_overwritten(tmp_path):
 
 
 @pytest.mark.django_db
-@pytest.mark.parametrize("superusers", [0, 2])
-def test_without_exactly_one_superuser_nothing_is_written(tmp_path, superusers):
-    for n in range(superusers):
+@pytest.mark.parametrize("admins", [0, 2])
+def test_without_exactly_one_admin_nothing_is_written(tmp_path, admins):
+    for n in range(admins):
         get_user_model().objects.create_superuser(f"admin{n}", f"admin{n}@example.com")
     out = tmp_path / "passkeys.json"
     with pytest.raises(CommandError, match="the owner must be the only one"):
         call_command("export_passkeys", "--out", str(out), "--owner-account", "1")
+    assert not out.exists()
+
+
+@pytest.mark.django_db
+def test_the_owner_is_the_one_active_admin(tmp_path):
+    """A deactivated or non-staff superuser is not an admin: it neither blocks the owner nor is
+    taken for the owner."""
+    model = get_user_model()
+    owner = model.objects.create_superuser("owner", "owner@example.com")
+    WebAuthn.add(owner, "iPhone", registration(b"owner-key", resident=True, backed_up=True)[1])
+    gone = model.objects.create_superuser("gone", "gone@example.com", is_active=False)
+    WebAuthn.add(gone, "Mac", registration(b"gone-key", resident=True, backed_up=True)[1])
+    tool = model.objects.create_superuser("tool", "tool@example.com")
+    model.objects.filter(pk=tool.pk).update(is_staff=False)
+    out = tmp_path / "passkeys.json"
+    call_command("export_passkeys", "--out", str(out), "--owner-account", "1")
+    rows = json.loads(out.read_text("ascii"))
+    assert [unb64(row["credential_id"]) for row in rows] == [b"owner-key"]
+
+
+@pytest.mark.django_db
+def test_only_a_deactivated_superuser_is_no_owner(tmp_path):
+    get_user_model().objects.create_superuser("gone", "gone@example.com", is_active=False)
+    out = tmp_path / "passkeys.json"
+    with pytest.raises(CommandError, match="the owner must be the only one"):
+        call_command("export_passkeys", "--out", str(out), "--owner-account", "1")
+    assert not out.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("account", ["", " 1", "1\n", "a/b", "1 2"])
+def test_an_account_id_outside_its_alphabet_writes_nothing(tmp_path, account):
+    get_user_model().objects.create_superuser("owner", "owner@example.com")
+    out = tmp_path / "passkeys.json"
+    with pytest.raises(CommandError, match="only letters, digits"):
+        call_command("export_passkeys", "--out", str(out), "--owner-account", account)
     assert not out.exists()

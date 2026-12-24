@@ -2,9 +2,10 @@
 `import-passkeys` (tickr-bot `src/tickr/auth/__main__.py`), so the owner keeps signing in with the
 passkeys he already has once sign-in moves to the bot API.
 
-Only the owner's keys are written: the site's one superuser, under the tickr-auth account id given
-with `--owner-account` (the id `add-account` gave the owner, the bot's grant `sub`), since the
-site's own primary keys are not tickr-auth's. No superuser, or more than one, stops the command.
+Only the owner's keys are written: the site's one admin (active, staff and superuser), under
+the tickr-auth account id given with `--owner-account` (the id `add-account` gave the owner, the
+bot's grant `sub`, letters, digits, - and _ only), since the site's own primary keys are not
+tickr-auth's. No admin, or more than one, stops the command.
 No address is needed, so none goes into the server's command history.
 
 Each entry is {account_id, credential_id, user_handle, public_key, sign_count, backup_eligible,
@@ -22,16 +23,19 @@ credProps): tickr-auth cannot tell either from a login passkey, so neither is mo
 import base64
 import json
 import os
+import re
 
 from allauth.account.utils import user_pk_to_url_str
 from allauth.mfa.models import Authenticator
 from allauth.mfa.webauthn.internal.auth import WebAuthn
-from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand, CommandError
 from fido2 import cbor
 from fido2.webauthn import AuthenticatorData
 
+from tickrweb import roles
+
 EXPORT_FILE_MODE = 0o600  # public keys only, still the owner's account data
+ACCOUNT_ID = re.compile(r"[A-Za-z0-9_-]+")  # a tickr-auth account id, as add-account --id takes it
 
 
 def b64url(data: bytes) -> str:
@@ -39,10 +43,10 @@ def b64url(data: bytes) -> str:
 
 
 def owner():
-    """The site's one superuser."""
-    found = list(get_user_model().objects.filter(is_superuser=True)[:2])
+    """The site's one admin (active, staff and superuser, as the People page counts them)."""
+    found = list(roles.admins()[:2])
     if len(found) != 1:
-        raise CommandError("the site needs exactly one superuser: the owner must be the only one")
+        raise CommandError("the site needs exactly one admin: the owner must be the only one")
     return found[0]
 
 
@@ -85,8 +89,8 @@ class Command(BaseCommand):
                             help="The owner's tickr-auth account id (its add-account --id).")
 
     def handle(self, *args, out, owner_account, **options):
-        if not owner_account.strip():
-            raise CommandError("--owner-account is empty")
+        if not ACCOUNT_ID.fullmatch(owner_account):
+            raise CommandError("--owner-account may hold only letters, digits, - and _")
         rows, second_factor, undeclared = export_rows(owner(), owner_account)
         try:
             fd = os.open(out, os.O_CREAT | os.O_EXCL | os.O_WRONLY, EXPORT_FILE_MODE)

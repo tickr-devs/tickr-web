@@ -49,9 +49,10 @@ address and no password and sends no email. Its owner signs in at `/login` with 
 then adds a passkey under Security.
 
 `python manage.py export_passkeys --out <new file> --owner-account <tickr-auth id>` writes the
-owner's (the one superuser's) passwordless login passkeys, under the owner's tickr-auth account id, (public data only: credential id, public key, user handle, counter) to a new 0600 JSON
-file in the form tickr-bot's `python -m tickr.auth import-passkeys` reads, so moving sign-in to
-the bot API keeps the passkeys the owner already has. From the Mac,
+owner's (the one admin's) passwordless login passkeys under the owner's tickr-auth account id
+(public data only: credential id, public key, user handle, counter) to a new 0600 JSON file
+in the form tickr-bot's `python -m tickr.auth import-passkeys` reads, so moving sign-in to the bot
+API keeps the passkeys the owner already has. From the Mac,
 `web/deploy/export-passkeys.sh <tickr-auth id> <new local file>` runs it on the server over SSM and
 saves the file locally (0600) for the import on the bot server.
 
