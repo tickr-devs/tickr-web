@@ -82,12 +82,12 @@
       chip.className = `badge ${p.stop.state === 'verified' ? 'green' : 'amber'}`;
       const said = words[p.stop.state] || words.unknown; // a state from a newer bot reads as unknown
       chip.textContent = p.stop.price !== null ? `${price(p.stop.price)} · ${said}` : said;
-      const b = held.get(p.symbol);
-      const res = cell(b ? money(b.unrealized_pl_usd) : '—', 'num r');
-      if (b) sign(res, b.unrealized_pl_usd);
       // On a phone a row is a block: each value carries its column's name (app.css .tb td[data-l]).
-      const named = (text, col) => { const td = cell(text, 'num'); td.dataset.l = heads[col]; return td; };
-      tr.append(cell(sym), named(p.quantity, 1), named(price(p.entry_price), 2), cell(chip), named(time(p.opened_at), 4), res);
+      const named = (content, col, cls) => { const td = cell(content, cls); td.dataset.l = heads[col]; return td; };
+      const b = held.get(p.symbol);
+      const res = named(b ? money(b.unrealized_pl_usd) : '—', 5, 'num r');
+      if (b) sign(res, b.unrealized_pl_usd);
+      tr.append(cell(sym), named(p.quantity, 1, 'num'), named(price(p.entry_price), 2, 'num'), named(chip, 3), named(time(p.opened_at), 4, 'num'), res);
       return tr;
     });
     f('positions').replaceChildren(...rows);

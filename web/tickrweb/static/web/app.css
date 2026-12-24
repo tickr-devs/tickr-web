@@ -48,7 +48,7 @@ h1,h2,h3,p{margin:0}
 .num{font-variant-numeric:tabular-nums}
 .dim{color:var(--dim)}
 
-/* Card: mono label with the teal tick, rows, footer row */
+/* Card: label in the text face, in capitals, with the teal tick; rows; footer row */
 .card{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
 @media (prefers-color-scheme:light){.card{border-color:#E1E6F1;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,30,80,.05),0 10px 28px -8px rgba(40,60,150,.16)}}
 .ch{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px}

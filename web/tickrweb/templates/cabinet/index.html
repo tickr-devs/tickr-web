@@ -16,7 +16,6 @@
 <script src="{% static 'web/live.js' %}" defer></script>
 <script src="{% static 'web/limits.js' %}" defer></script>
 <script src="{% static 'web/journal.js' %}" defer></script>
-{% if reason_titles %}{{ reason_titles|json_script:"reason-words" }}{% endif %}
 <script src="{% static 'web/overview.js' %}" defer></script>
 <div data-signin hidden>
 <p class="devnote">{% include "icons/key.svg" %}<span>{% translate "Sign in to your bot with a passkey to see it here. This page only reads: control stays in the apps." %}</span></p>

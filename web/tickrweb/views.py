@@ -70,11 +70,6 @@ def cabinet(request):
             .count()
         )
         context["people_count"] = get_user_model().objects.filter(is_active=True).count()
-    if live:
-        # The journal card names fences and commands as the Bot page does; it shows no reasons.
-        words = _reason_words((get_language() or "en").split("-")[0])
-        titles = ("fence_titles", "command_titles", "other")
-        context["reason_titles"] = {k: words[k] for k in titles}
     return render(request, "cabinet/index.html", context)
 
 

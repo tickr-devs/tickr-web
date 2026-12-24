@@ -11,9 +11,6 @@
   const PERCENT = 100;
   const SMALL_PRICE = 1; // prices below $1 show 4 decimals, others 2 (as the apps)
   const LINES = 6; // journal lines shown, newest first (board Site2Overview)
-  // The apps' titles of fences and commands (views.cabinet), so a line names them; null: generic words.
-  const titlesEl = document.getElementById('reason-words');
-  const titles = titlesEl ? JSON.parse(titlesEl.textContent) : null;
   const journal = document.querySelector('[data-journal]');
   const positions = document.querySelector('[data-positions]');
   const lim = document.querySelector('[data-limit]');
@@ -40,7 +37,7 @@
 
   const fillJournal = (doc) => {
     window.TickrJournal.fill(journal.querySelector('[data-f="journal"]'), journal.querySelector('[data-f="journal-empty"]'),
-      doc, { words, locale, most: LINES, group: null, reasons: titles, why: false });
+      doc, { words, locale, most: LINES, group: null, reasons: null });
     journal.hidden = false;
   };
 
