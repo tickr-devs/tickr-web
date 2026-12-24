@@ -39,16 +39,16 @@ h1,h2,h3,p{margin:0}
 .wm .wl{fill:currentColor}.wm .wv{fill:var(--teal)}.wm .wd{fill:var(--wmdot)}
 
 /* Text */
-.lbl{font:600 11px/1.2 var(--mono);letter-spacing:.08em;color:var(--dim);text-transform:uppercase}
+.lbl{font:600 12px/1.2 var(--text);letter-spacing:.12em;color:var(--dim);text-transform:uppercase}
 .sh{display:flex;align-items:center;gap:8px;min-width:0}
 .tick{width:3px;height:11px;border-radius:2px;background:var(--teal);box-shadow:0 0 8px var(--teal);flex-shrink:0}
 .h1{font:700 28px/1.15 var(--text);letter-spacing:-.01em;overflow-wrap:anywhere}
 .lede{color:var(--mut);max-width:44em}
-.note{font:500 12px/1.45 var(--mono);color:var(--dim)}
-.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+.note{font:400 13px/1.45 var(--text);color:var(--dim)}
+.num{font-variant-numeric:tabular-nums}
 .dim{color:var(--dim)}
 
-/* Card: mono label with the teal tick, rows, footer row */
+/* Card: label in the text face, in capitals, with the teal tick; rows; footer row */
 .card{position:relative;display:flex;flex-direction:column;gap:10px;min-width:0;padding:14px 16px;border:1px solid var(--line);border-radius:18px;background:var(--card);overflow:hidden}
 @media (prefers-color-scheme:light){.card{border-color:#E1E6F1;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,30,80,.05),0 10px 28px -8px rgba(40,60,150,.16)}}
 .ch{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:24px}
@@ -59,7 +59,7 @@ h1,h2,h3,p{margin:0}
 .kv dd{margin:0;text-align:right;min-width:0;overflow-wrap:anywhere}
 .cfoot{display:flex;align-items:center;gap:8px;min-height:44px;margin:auto -16px -14px;padding:6px 12px 6px 16px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--tx);font:600 14px/1.25 var(--text);text-align:left;cursor:pointer;width:calc(100% + 32px)}
 .cfoot .sp{flex-grow:1;min-width:0}
-.cfoot .cn{font:600 11px/1 var(--mono);color:var(--mut);background:var(--deep);border:1px solid var(--line);border-radius:99px;padding:3px 8px}
+.cfoot .cn{font:600 12px/1 var(--text);color:var(--mut);background:var(--deep);border:1px solid var(--line);border-radius:99px;padding:3px 8px}
 .cfoot:disabled{cursor:default;color:var(--dim)}
 .cc{display:grid;place-items:center;flex-shrink:0;width:22px;height:22px;border-radius:99px;background:color-mix(in srgb,var(--blue) 14%,transparent);color:var(--blue2)}
 .cc svg{width:12px;height:12px}
@@ -94,11 +94,11 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--prim);ve
 .actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 
 /* Badges and the in-development mark */
-.badge{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;padding:4px 8px;border-radius:6px;border:1px solid color-mix(in srgb,var(--bc,var(--dim)) 45%,transparent);background:color-mix(in srgb,var(--bc,var(--dim)) 14%,transparent);color:var(--bc2,var(--mut));font:700 10.5px/1.2 var(--mono);letter-spacing:.6px;text-transform:uppercase;white-space:nowrap}
+.badge{display:inline-flex;align-items:center;gap:5px;flex-shrink:0;padding:4px 8px;border-radius:6px;border:1px solid color-mix(in srgb,var(--bc,var(--dim)) 45%,transparent);background:color-mix(in srgb,var(--bc,var(--dim)) 14%,transparent);color:var(--bc2,var(--mut));font:600 11.5px/1.2 var(--text);white-space:nowrap}
 .badge.blue{--bc:var(--blue);--bc2:var(--blue2)}.badge.teal{--bc:var(--teal);--bc2:var(--teal2)}.badge.amber{--bc:var(--amber);--bc2:var(--amber2)}.badge.green{--bc:var(--green);--bc2:var(--green2)}
 .dev{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;padding:4px 8px;border-radius:6px;border:1px dashed var(--violet);background:color-mix(in srgb,var(--violet) 8%,transparent);color:var(--violet2);font:700 10.5px/1.2 var(--mono);letter-spacing:.6px;text-transform:uppercase;white-space:nowrap}
 .dev svg{width:12px;height:12px}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:99px;border:1px solid color-mix(in srgb,currentColor 40%,transparent);background:color-mix(in srgb,currentColor 12%,transparent);font:700 10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;border-radius:99px;background:color-mix(in srgb,currentColor 13%,transparent);font:600 12px/1.2 var(--text);white-space:nowrap}
 .pill.off{color:var(--dim)}.pill.on{color:var(--green2)}
 .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex-shrink:0}
 .ghost{display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;border:1px dashed color-mix(in srgb,var(--violet) 45%,var(--line2));background:repeating-linear-gradient(45deg,color-mix(in srgb,var(--violet) 5%,transparent) 0 8px,transparent 8px 16px)}
@@ -111,7 +111,7 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--prim);ve
 .seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:3px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
 .seg button,.seg a{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:32px;padding:4px 10px;border:0;border-radius:9px;background:transparent;color:var(--mut);font:600 12.5px/1.15 var(--text);cursor:pointer}
 .seg [aria-pressed=true],.seg [aria-current=true]{background:var(--deep);color:var(--tx);box-shadow:0 1px 0 var(--line2)}
-.seg .n{font:600 11px var(--mono);color:var(--dim)}
+.seg .n{font:600 11.5px var(--text);font-variant-numeric:tabular-nums;color:var(--dim)}
 
 /* Banners (sign-in si-ban, Overview banner, messages) */
 .ban{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border-radius:14px;border:1px solid color-mix(in srgb,var(--bc,var(--green)) 40%,var(--line2));background:var(--card);--bc:var(--green);--bc2:var(--green2)}
@@ -129,7 +129,7 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--prim);ve
 /* Tables (devices, early access, people); on a phone each row becomes a block */
 .scroll{overflow-x:auto}
 .tb{width:100%;border-collapse:collapse;font-size:14px}
-.tb th{padding:4px 10px 8px;text-align:left;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.tb th{padding:4px 10px 8px;text-align:left;font:600 12.5px var(--text);color:var(--dim)}
 .tb td{padding:10px;border-top:1px solid var(--line);vertical-align:middle;overflow-wrap:anywhere}
 .tb td:first-child,.tb th:first-child{padding-left:0}
 .tb td:last-child,.tb th:last-child{padding-right:0;text-align:right}
@@ -187,7 +187,7 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--prim);ve
 .navi{display:flex;align-items:center;gap:10px;min-height:40px;padding:0 12px;border-radius:10px;color:var(--mut);font:500 14px/1.2 var(--text)}
 .navi svg{width:17px;height:17px;flex-shrink:0}
 .navi[aria-current=page]{background:var(--sel);color:var(--tx);font-weight:600}
-.navi .n{margin-left:auto;font:600 11px var(--mono);color:var(--dim)}
+.navi .n{margin-left:auto;font:600 12px var(--text);color:var(--dim)}
 .navi .dv{margin-left:auto;width:8px;height:8px;border-radius:2px;border:1px dashed var(--violet)}
 .ngrp{margin:16px 12px 6px}
 .me{display:flex;flex-direction:column;gap:10px;margin-top:auto;flex-shrink:0;padding:12px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
@@ -229,9 +229,11 @@ ul.errorlist{margin:6px 0 0;padding:0;list-style:none;font-size:13px;color:var(-
 .num.neg{color:var(--pink2)}.num.pos{color:var(--green2)}
 [data-bot-api] [hidden],.ph [hidden]{display:none}
 /* Bot page, live (board Site2Bot): four stat tiles, positions, the apps strip. */
-.bstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.bstack:not([hidden]){display:flex;flex-direction:column;gap:16px}
+.bstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 .bst{gap:6px}.bst b{font-size:28px;font-weight:700;letter-spacing:-.03em}.bst small{font-size:15px;font-weight:500;color:var(--dim)}
-.tw{overflow-x:auto}.tw .tb{min-width:640px}.tb th.r,.tb td.r{text-align:right}
+.tw{overflow-x:auto}.tw .tb{min-width:640px}
+@media (max-width:860px){.tw .tb{min-width:0}}.tb th.r,.tb td.r{text-align:right}
 .bctl{flex-direction:row;align-items:center;gap:16px;flex-wrap:wrap;margin-top:16px}.bctl>svg{width:22px;height:22px;color:var(--teal2);flex:none}
 .bctl .sp{flex:1;min-width:240px;display:flex;flex-direction:column}
 @media (max-width:980px){.bstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -340,7 +342,7 @@ html.ptr-swapped .shell .card{animation:none}
 @media (prefers-reduced-motion:reduce){.drow>summary .chev{transition:none}}
 .chx{display:flex;align-items:center;gap:8px}
 /* A journal list: time, tag in its tone (--k), text (Overview journal card, the tour's example day). */
-.djr{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;font-size:13px}
+.djr{display:flex;flex-direction:column;margin:0;padding:0;list-style:none;font:400 13px/1.5 var(--mono)}
 .djr li{display:flex;gap:10px;padding:6px 8px;border-radius:8px;min-width:0}
 .djr li:first-child{background:color-mix(in srgb,var(--teal) 8%,transparent)}
 .djr .t{flex:0 0 64px;color:var(--dim)}
@@ -350,7 +352,8 @@ html.ptr-swapped .shell .card{animation:none}
 /* The Overview's big number, position rows and loss ring (live cards and the tour's example day). */
 .dl{flex:1 1 260px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .dbig{font-size:52px;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--green2)}
-.dpos{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.dpos{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 0;border-top:1px solid var(--line);font-size:13px}
+.dpos .num.dim{font-family:var(--mono)}
 .dpos .sym{width:56px;font-size:16px;letter-spacing:-.02em}
 .dpos .pnl{margin-left:auto;font-size:16px;font-weight:700}
 .dlim{align-items:center;text-align:center}
@@ -363,13 +366,14 @@ html.ptr-swapped .shell .card{animation:none}
 .dbig.neg{color:var(--pink2)}.dbig.flat{color:var(--tx)}
 /* Settings rows (board Site2Settings): name and note on the left, the value or a Fixed chip on the right. */
 .srs{padding-top:4px;padding-bottom:4px}
-.srow{display:flex;gap:24px;align-items:center;justify-content:space-between;padding:18px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.srow{display:flex;gap:16px 24px;align-items:center;justify-content:space-between;padding:18px 0;border-top:1px solid var(--line)}
 .srow:first-child{border-top:0}
-.sl{flex:1 1 260px;display:flex;flex-direction:column;gap:2px}
+.sl{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:2px}
+.srow>:last-child{flex:none}
 .sl span{color:var(--dim);font-size:13px}
 .sl .tight{color:var(--teal2);font-size:12px}
 .sl .rule{color:var(--dim);font-size:12px}
-.srow .val{font:700 20px var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.02em;min-width:84px;text-align:right}
+.srow .val{font:700 20px var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-align:right}
 .lock{display:inline-flex;gap:6px;align-items:center;font:600 12px var(--text);padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--violet) 14%,transparent);color:var(--violet)}
 .lock svg{width:12px;height:12px}
 /* Broker (broker.html, board Site2Keys) */
@@ -389,8 +393,9 @@ html.ptr-swapped .shell .card{animation:none}
 .brk-choice{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;cursor:pointer;font-size:14px}
 .brk-choice input{accent-color:var(--prim)}
 /* A journal line's reason, under its text (Bot page). */
-.djr .why{display:block;margin-top:2px;color:var(--dim);font-size:12.5px}
+.djr .why{display:block;margin-top:3px;color:var(--mut);font:400 13.5px/1.45 var(--text)}
 .card>.seg,.card>.b-lnk{align-self:flex-start}
+.card>.seg{max-width:100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.card>.seg>*{flex:none}
 /* Whose rule refused a signal (Bot page, Not taken): the owner's limit in blue, a bot rule muted. */
 .djr .rtag{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;border:1px solid var(--line2);color:var(--mut);font-size:11.5px;font-weight:600;line-height:1.3;white-space:nowrap;vertical-align:1px}
 .djr .rtag.mine{border-color:color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue2);background:color-mix(in srgb,var(--blue) 10%,transparent)}

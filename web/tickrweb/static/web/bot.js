@@ -49,6 +49,7 @@
     return td;
   };
 
+  const heads = [...document.querySelectorAll('[data-live] thead th')].map((th) => th.textContent);
   const render = (st, ac) => {
     const s = st.status;
     const run = s.bot_state === 'running';
@@ -81,10 +82,12 @@
       chip.className = `badge ${p.stop.state === 'verified' ? 'green' : 'amber'}`;
       const said = words[p.stop.state] || words.unknown; // a state from a newer bot reads as unknown
       chip.textContent = p.stop.price !== null ? `${price(p.stop.price)} · ${said}` : said;
+      // On a phone a row is a block: each value carries its column's name (app.css .tb td[data-l]).
+      const named = (content, col, cls) => { const td = cell(content, cls); td.dataset.l = heads[col]; return td; };
       const b = held.get(p.symbol);
-      const res = cell(b ? money(b.unrealized_pl_usd) : '—', 'num r');
+      const res = named(b ? money(b.unrealized_pl_usd) : '—', 5, 'num r');
       if (b) sign(res, b.unrealized_pl_usd);
-      tr.append(cell(sym), cell(p.quantity, 'num'), cell(price(p.entry_price), 'num'), cell(chip), cell(time(p.opened_at), 'num'), res);
+      tr.append(cell(sym), named(p.quantity, 1, 'num'), named(price(p.entry_price), 2, 'num'), named(chip, 3), named(time(p.opened_at), 4, 'num'), res);
       return tr;
     });
     f('positions').replaceChildren(...rows);

@@ -41,7 +41,6 @@
 <span data-k="brk-unreadable">{% translate "Your bot’s broker keys cannot be read right now." %}</span><span data-k="brk-empty">{% translate "Your bot reports no broker environments yet." %}</span>
 <span data-k="err-cancel">{% translate "Sign-in was cancelled. Try again." %}</span><span data-k="err-refused">{% translate "This passkey cannot open your bot." %}</span><span data-k="err-down">{% translate "Sign-in is not available right now. Try again later." %}</span>
 </template>
-{% url 'bot' as href %}{% translate "Bot" as label %}{% include "app/foot.html" with href=href label=label count=None %}
 </section>
 <section class="card" data-positions hidden><div class="sh"><span class="tick"></span><h2 class="lbl" data-f="pos-title"></h2></div>
 <div data-f="pos-rows"></div>
