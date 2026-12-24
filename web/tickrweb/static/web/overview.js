@@ -2,9 +2,10 @@
 // bot's API origin; board Site2Overview). Sign-in and the socket are the shared live.js. This file
 // watches /status for the Today card (state, environment, net after fees, trades, open positions),
 // the Open positions card (with the broker's unrealized result from /account) and the daily loss
-// ring, and /events for the Journal card: the newest lines, worded as the apps' journal; an event of
-// a kind this page does not know is left out, never shown as its code. Words come from the card's
-// <template data-words>.
+// ring, /events for the Journal card: the newest lines, worded as the apps' journal; an event of
+// a kind this page does not know is left out, never shown as its code. /broker (broker-v1) fills the
+// Broker card: per environment its key's state, and for real money whether live trading is on.
+// Words come from the card's <template data-words>.
 (function () {
   const box = document.querySelector('[data-bot-api]');
   if (!box || !window.TickrLive) return;
@@ -15,6 +16,7 @@
   const journal = document.querySelector('[data-journal]');
   const positions = document.querySelector('[data-positions]');
   const lim = document.querySelector('[data-limit]');
+  const brk = document.querySelector('[data-broker]');
   const base = (document.documentElement.lang || 'en').split('-')[0];
   const locale = `${base}-US`; // US formats in both languages, as the apps
   const f = (name) => box.querySelector(`[data-f="${name}"]`);
@@ -157,6 +159,47 @@
     lim.hidden = false;
   };
 
+  // Broker: per environment (paper first) its key's state as GET /broker says, a change under way,
+  // a paper key's account, and for real money whether live trading is on. A state or a live flag
+  // this page cannot read claims nothing; an answer with an entry it cannot read is unreadable as a
+  // whole, never shown as fewer environments or as paper.
+  const readableEnv = (e) => e && typeof e === 'object' && typeof e.environment === 'string'
+    && typeof e.real_money === 'boolean';
+  const fillBroker = (doc) => {
+    const rows = brk.querySelector('[data-f="broker-rows"]');
+    const note = brk.querySelector('[data-f="broker-note"]');
+    const envs = doc && typeof doc === 'object' && !doc.cause && Array.isArray(doc.environments)
+      && doc.environments.every(readableEnv) ? doc.environments : null;
+    const row = (label, value) => {
+      const d = el('div');
+      d.append(el('dt', '', label), el('dd', '', value));
+      return d;
+    };
+    const keyState = (a) => {
+      if (!a) return words['brk-none'];
+      return (typeof a.state === 'string' && words[`brk-state-${a.state}`]) || words['brk-unknown'];
+    };
+    const shown = [];
+    (envs || []).slice().sort((x, y) => Number(x.real_money) - Number(y.real_money)).forEach((e) => {
+      const a = e.active && typeof e.active === 'object' ? e.active : null;
+      shown.push(row(e.real_money ? words['brk-live'] : words['brk-paper'], keyState(a)));
+      if (!e.real_money && a && typeof a.account_label === 'string' && a.account_label) shown.push(row(words['brk-account'], a.account_label));
+      if (e.change) shown.push(row(words['brk-change'], words['brk-under-way']));
+      if (e.real_money) {
+        const on = typeof e.live_on === 'boolean' ? words[e.live_on ? 'brk-on' : 'brk-off'] : words['brk-unknown'];
+        shown.push(row(words['brk-live-trading'], on));
+      }
+    });
+    rows.replaceChildren(...shown);
+    let said = null;
+    if (envs === null) said = 'brk-unreadable';
+    else if (envs.length === 0) said = 'brk-empty';
+    note.textContent = said ? words[said] : '';
+    note.hidden = said === null;
+    rows.hidden = shown.length === 0;
+    brk.hidden = false;
+  };
+
   // The first-run tour's mark is the account's (GET /account/onboarding): tell tour.js whether the
   // account has seen it, and when tour.js ends a tour, set the mark once on this socket.
   let marked = null; // the account's mark as last read: true seen, false not yet, null unknown
@@ -172,6 +215,10 @@
   const render = (docs, watch) => {
     if (watch === 'onboarding') {
       tellTour(docs.onboarding);
+      return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
+    }
+    if (watch === 'broker') {
+      fillBroker(docs.broker);
       return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
     }
     if (watch === 'events') {
@@ -210,9 +257,9 @@
 
   // The pill and badge sit in the card header, outside [data-live], and the Journal, Open positions
   // and Daily loss limit are cards of their own: hide them all when the session ends.
-  box.addEventListener('tickr:signin', () => { f('state').hidden = true; f('env').hidden = true; journal.hidden = true; positions.hidden = true; lim.hidden = true; });
+  box.addEventListener('tickr:signin', () => { f('state').hidden = true; f('env').hidden = true; journal.hidden = true; positions.hidden = true; lim.hidden = true; brk.hidden = true; });
   const live = window.TickrLive.start(box, {
-    watches: ['status', 'account', 'events', { watch: 'onboarding', path: '/account/onboarding' }], render,
+    watches: ['status', 'account', 'events', 'broker', { watch: 'onboarding', path: '/account/onboarding' }], render,
   });
   ({ words } = live);
 })();
