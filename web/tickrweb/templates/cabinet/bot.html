@@ -10,6 +10,7 @@
 <script src="{% static 'web/live.js' %}" defer></script>
 <script src="{% static 'web/limits.js' %}" defer></script>
 <script src="{% static 'web/journal.js' %}" defer></script>
+<script src="{% static 'web/day.js' %}" defer></script>
 <script src="{% static 'web/bot.js' %}" defer></script>
 {{ reason_words|json_script:"reason-words" }}
 <div data-bot-api="{{ bot_api }}">
@@ -21,14 +22,14 @@
 </section>
 <div class="bstack" data-live aria-busy="true" hidden>
 <div class="bstats">
-<div class="card bst"><span class="note">{% translate "Net today" %}</span><b class="num" data-f="net">—</b></div>
-<div class="card bst"><span class="note">{% translate "Trades" %}</span><b class="num" data-f="trades">—</b></div>
-<div class="card bst"><span class="note">{% translate "Open" context "positions" %}</span><b class="num"><span data-f="open">—</span> <small data-f="open-of"></small></b></div>
-<div class="card bst"><span class="note">{% translate "Loss limit used" %}</span><b class="num" data-f="used">—</b></div>
+<div class="card bst"><span class="lbl">{% translate "Net today" %}</span><b class="num" data-f="net">—</b><span class="note num" data-f="net-sub"></span></div>
+<div class="card bst"><span class="lbl">{% translate "Trades" %}</span><b class="num" data-f="trades">—</b><span class="note" data-f="trades-sub"></span></div>
+<div class="card bst"><span class="lbl">{% translate "Open" context "positions" %}</span><b class="num"><span data-f="open">—</span> <small data-f="open-of"></small></b><span class="note" data-f="open-sub"></span></div>
+<div class="card bst"><span class="lbl">{% translate "Loss limit used" %}</span><b class="num" data-f="used">—</b><span class="bmeter" aria-hidden="true"><i data-f="used-bar"></i></span><span class="note num" data-f="used-sub"></span></div>
 </div>
 <section class="card"><div class="ch">{% translate "Positions" as t %}{% include "app/label.html" with text=t %}</div>
 <div class="tw"><table class="tb">
-<thead><tr><th>{% translate "Symbol" %}</th><th>{% translate "Shares" %}</th><th>{% translate "Entry" %}</th><th>{% translate "Stop at broker" %}</th><th>{% translate "Since" %}</th><th class="r">{% translate "Result" %}</th></tr></thead>
+<thead><tr><th>{% translate "Symbol" %}</th><th>{% translate "Shares" %}</th><th>{% translate "Entry" %}</th><th>{% translate "Now" context "price" %}</th><th>{% translate "Stop at broker" %}</th><th>{% translate "Since" %}</th><th>{% translate "Today" %}</th><th class="r">{% translate "Result" %}</th></tr></thead>
 <tbody data-f="positions"></tbody></table></div><p class="note" data-f="flat" hidden>{% translate "No open positions." %}</p><p class="note" data-f="read"></p></section>
 <section class="card" data-journal><div class="ch">{% translate "Journal" as t %}{% include "app/label.html" with text=t %}<span class="note">{% translate "Every step today, with its reason" %}</span></div>
 <div class="seg" role="group" aria-label="{% translate "Show" context "journal filter" %}" data-f="jfilter">
@@ -44,7 +45,7 @@
 <span data-k="starting">{% translate "Starting" %}</span><span data-k="running">{% translate "Running" %}</span><span data-k="stopping">{% translate "Stopping" %}</span><span data-k="stopped">{% translate "Stopped" %}</span>
 <span data-k="env-sandbox">{% translate "Paper trading" %}</span><span data-k="env-production">{% translate "Live trading" %}</span><span data-k="env-demo">{% translate "Demo" %}</span>
 <span data-k="verified">{% translate "confirmed" %}</span><span data-k="pending">{% translate "placing" %}</span><span data-k="missing">{% translate "missing" %}</span><span data-k="unknown">{% translate "unknown" %}</span>
-<span data-k="of">{% translate "of" context "positions" %}</span><span data-k="read">{% translate "Broker read at" %}</span>
+<span data-k="of">{% translate "of" context "positions" %}</span><span data-k="net-sub">{% translate "{gross} before fees · {fees} fees" %}</span><span data-k="trades-sub">{% translate "{won} won · {lost} lost" %}</span><span data-k="open-sub">{% translate "{safe} with a stop in force" %}</span><span data-k="used-sub">{% translate "{used} of {limit} used" %}</span><span data-k="read">{% translate "Broker read at" %}</span>
 <span data-k="err-cancel">{% translate "Sign-in was cancelled. Try again." %}</span><span data-k="err-refused">{% translate "This passkey cannot open your bot." %}</span><span data-k="err-down">{% translate "Sign-in is not available right now. Try again later." %}</span>
 {% include "app/journal_words.html" %}
 </template>

@@ -338,8 +338,11 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
     # The day's hours come from GET /jobs and each open position's minute bars from GET /bars of
     # that day; the chart hides while the day is unknown, and the bars watches follow the positions.
     assert "'jobs'];" in own
-    assert "path: `/bars?symbol=${encodeURIComponent(sym)}&date=${day}`" in own
-    assert "if (!ss) { day.hidden = true; return; }" in own and "live.rewatch(" in own
+    assert "if (!ss) { day.hidden = true; return; }" in own
+    assert "const follow = window.TickrDay.follower(live, WATCHES);" in own
+    day = (BASE / "tickrweb" / "static" / "web" / "day.js").read_text()
+    assert "path: `/bars?symbol=${encodeURIComponent(sym)}&date=${ss.day}`" in day
+    assert "live.rewatch(" in day and "if (key === watched) return;" in day
     # An unreadable /broker is said, never shown as no key; an unknown key state claims nothing.
     assert "if (envs === null) said = 'brk-unreadable';" in own
     assert "&& doc.environments.every(readableEnv) ? doc.environments : null;" in own
