@@ -2082,3 +2082,6 @@ msgstr "Última entrada"
 msgctxt "trading day"
 msgid "Flat"
 msgstr "Sin posiciones"
+
+msgid "watched by the bot"
+msgstr "vigilado por el bot"

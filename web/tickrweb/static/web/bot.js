@@ -99,7 +99,7 @@
       const sym = document.createElement('b');
       sym.textContent = p.symbol;
       const chip = document.createElement('span');
-      chip.className = `badge ${p.stop.state === 'verified' ? 'green' : 'amber'}`;
+      chip.className = `badge ${p.stop.state === 'verified' || p.stop.state === 'watched' ? 'green' : 'amber'}`;
       const said = words[p.stop.state] || words.unknown; // a state from a newer bot reads as unknown
       chip.textContent = p.stop.price !== null ? `${price(p.stop.price)} · ${said}` : said;
       // On a phone a row is a block: each value carries its column's name (app.css .tb td[data-l]).
