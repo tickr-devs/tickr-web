@@ -85,7 +85,8 @@ def test_the_journal_reads_events_and_writes_only_text():
     js = (STATIC / "journal.js").read_text()
     bot = (STATIC / "bot.js").read_text()
     assert "innerHTML" not in js and "innerHTML" not in bot
-    assert "watches: ['status', 'account', 'events', 'skipped']" in bot
+    assert "WATCHES = ['status', 'account', 'events', 'skipped', 'jobs'];" in bot
+    assert "watches: WATCHES.slice()" in bot  # and each open position's bars (day.js)
     # The groups the filter offers are the groups journal.js gives each line.
     groups = set(re.findall(r"'(entry|exit|check)'\]", js))
     assert groups == {"entry", "exit", "check"}

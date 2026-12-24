@@ -9,7 +9,8 @@
 //   other end shows that the bot does not answer and tries again later.
 // - POST /web/session/active goes on the socket only when the owner opens the page, comes back to it
 //   or signs in, never on its own, so an open tab does not keep the session alive.
-// - A refused watch or a frame that is not JSON is a failure. A page's render(docs, watch) answers
+// - A refused first watch set or a frame that is not JSON is a failure (a refused later set goes
+//   back to the last accepted one). A page's render(docs, watch) answers
 //   true once it showed the answer, false when the bot's answer is not readable (the page then says
 //   the bot does not answer), anything else while it still waits for another watch.
 // - send(method, path, body) sends an owner's action (DELETE /devices, the tour's mark) on the same socket, after
@@ -19,6 +20,12 @@
 // - brokerGrant(request) runs the fresh passkey check for one broker-key step at tickr-auth
 //   (POST /passkey/challenge with purpose broker-key, then POST /broker/grant) and resolves to the
 //   grant; nothing of it is kept.
+// - rewatch(watches) replaces the page's watches while it runs; now() is the bot's time as the
+//   socket's beats tell it, for a page that marks "now" on the bot's day; each beat is also a
+//   "tickr:beat" event on the box.
+// - The side bar's state capsule ([data-cap], app/shell.html) shows the bot's state and trading mode
+//   from GET /status: from the page's own "status" watch, or a watch of its own ("cap") that the
+//   page's render never sees.
 // Words come from the page's <template data-words>; this file holds none.
 (function () {
   const CLIENT = 'tickr-web'; // tickr-auth [grant] web_clients: the site's client id
@@ -45,6 +52,22 @@
     };
   };
 
+  const CAP = 'cap'; // the capsule's own watch name, when the page does not watch /status
+  const cap = document.querySelector('[data-cap]');
+  const capWords = {};
+  if (cap) cap.querySelector('template[data-cap-words]').content.querySelectorAll('[data-k]')
+    .forEach((w) => { capWords[w.dataset.k] = w.textContent; });
+  // The capsule from a /status answer (status-response-v1); hidden while it holds no status.
+  const paintCap = (doc) => {
+    if (!cap) return;
+    const s = doc && typeof doc === 'object' ? doc.status : null;
+    if (!s || typeof s !== 'object') { cap.hidden = true; return; }
+    cap.querySelector('[data-cap-state]').textContent = capWords[s.bot_state] || capWords.unknown;
+    cap.querySelector('[data-cap-env]').textContent = capWords[`env-${s.environment}`] || s.environment;
+    cap.dataset.state = s.bot_state === 'running' ? 'on' : 'off';
+    cap.hidden = false;
+  };
+
   function start(box, options) {
     const api = box.dataset.botApi;
     const words = {};
@@ -68,14 +91,39 @@
       socket = null;
       if (old) old.close();
     };
-    const fallen = () => { down.hidden = false; };
+    // The side bar's capsule shows only a state the page holds now: cleared when the bot stops
+    // answering or the session ends, painted again by the next status.
+    const fallen = () => { down.hidden = false; paintCap(null); };
     const showSignin = () => {
       drop();
+      paintCap(null);
       box.dispatchEvent(new CustomEvent('tickr:signin')); // the page hides what it showed for the session
       down.hidden = true;
       live.hidden = true;
       signin.hidden = false;
     };
+
+    // A watch is a name read at /<name>, or { watch, path } for a path a name cannot spell. The
+    // set is sent whole: the bot keeps a watch whose name and path are unchanged and ends the rest.
+    // Each watch frame has its own id (w1, w2, ...) and the set sent under it. Only the reply to the
+    // latest frame counts: its OK makes that set the accepted one; a refusal goes back to the last
+    // accepted set, so only a refused first set fails the socket (a refused minute-bars watch draws
+    // no line, it does not take the page down). Replies to superseded frames are ignored.
+    let accepted = null;
+    let watchSeq = 0;
+    let latest = null;
+    const sentSets = new Map();
+    const sendWatches = (ws) => {
+      watchSeq += 1;
+      latest = `w${watchSeq}`;
+      sentSets.set(latest, options.watches);
+      const watches = options.watches.map((w) => (typeof w === 'string'
+        ? { watch: w, path: `/${w}`, have: null } : { watch: w.watch, path: w.path, have: null }));
+      if (cap && !watches.some((w) => w.path === '/status')) watches.push({ watch: CAP, path: '/status', have: null });
+      ws.send(JSON.stringify({ type: 'watch', id: latest, watches }));
+    };
+    let docsNow = null; // the open socket's answers, so rewatch() drops those of ended watches
+    let skew = 0; // the bot's clock minus this browser's, from the socket's beats
 
     function open() {
       if (document.hidden || socket) return; // opened when the tab shows (visibilitychange)
@@ -84,6 +132,7 @@
       socket = ws;
       const opened = Date.now();
       const docs = {}; // the last answer of each watch
+      docsNow = docs;
       const waiting = new Map(); // this socket's requests from send(); its end answers only these
       waitingOn.set(ws, waiting);
       let heardDoc = false;
@@ -113,10 +162,7 @@
       heard();
       ws.addEventListener('close', (e) => ended(e.code));
       ws.addEventListener('open', () => {
-        // A watch is a name read at /<name>, or { watch, path } for a path a name cannot spell.
-        const watches = options.watches.map((w) => (typeof w === 'string'
-          ? { watch: w, path: `/${w}`, have: null } : { watch: w.watch, path: w.path, have: null }));
-        ws.send(JSON.stringify({ type: 'watch', id: 'w1', watches }));
+        sendWatches(ws);
         if (active) {
           ws.send(JSON.stringify({ type: 'request', id: 'a1', method: 'POST', path: '/web/session/active', key: null, body: null }));
         }
@@ -134,9 +180,24 @@
           waiting.delete(frame.id);
           return;
         }
-        if (frame.type === 'reply' && frame.id === 'w1' && frame.status !== OK) { fail(); return; }
+        if (frame.type === 'reply' && sentSets.has(frame.id)) {
+          const set = sentSets.get(frame.id);
+          sentSets.delete(frame.id);
+          if (frame.id !== latest) return; // a superseded set: the latest frame's reply decides
+          if (frame.status === OK) { accepted = set; return; }
+          if (accepted && set !== accepted) { options.watches = accepted; sendWatches(ws); return; }
+          fail();
+          return;
+        }
+        if (frame.type === 'beat' && typeof frame.server_now === 'string') {
+          const at = Date.parse(frame.server_now);
+          if (Number.isFinite(at)) skew = at - Date.now();
+          box.dispatchEvent(new CustomEvent('tickr:beat')); // a page that marks the bot's now moves it
+        }
         if (frame.type !== 'doc') return;
+        if (frame.watch === CAP) { paintCap(frame.status === OK ? frame.body : null); return; }
         docs[frame.watch] = frame.status === OK ? frame.body : null;
+        if (frame.watch === 'status') paintCap(docs.status);
         const shown = options.render(docs, frame.watch); // true shown, false unreadable, else not yet
         if (shown === false) fallen();
         if (shown !== true) return;
@@ -245,7 +306,17 @@
         throw failed(x);
       }
     };
-    return { words, send, ask, brokerGrant };
+    // A page whose watches follow its data (the Overview's minute bars per open position) names
+    // the new set; an open socket gets it at once, a later one when it opens.
+    const rewatch = (watches) => {
+      options.watches = watches;
+      const names = new Set(watches.map((w) => (typeof w === 'string' ? w : w.watch)));
+      if (docsNow) Object.keys(docsNow).forEach((k) => { if (!names.has(k)) delete docsNow[k]; });
+      if (socket && socket.readyState === WebSocket.OPEN) sendWatches(socket);
+    };
+    // The bot's time as its beats tell it (this browser's clock until the first beat).
+    const now = () => Date.now() + skew;
+    return { words, send, ask, brokerGrant, rewatch, now };
   }
 
   window.TickrLive = { start };

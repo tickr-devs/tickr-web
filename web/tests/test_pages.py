@@ -230,6 +230,29 @@ def test_the_bot_page_reads_the_bot_only_with_its_api_configured_and_only_for_an
         assert b"data-bot-api" not in member.get("/app/bot").content
 
 
+def test_the_bot_page_tiles_explain_their_numbers_and_never_guess():
+    owner = _owner_client("en")
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        html = owner.get("/app/bot").content.decode()
+    # day.js loads before bot.js (bot.js returns without window.TickrDay).
+    assert html.index("web/day.js") < html.index("web/bot.js")
+    for part in ('data-f="net-sub"', 'data-f="trades-sub"', 'data-f="open-sub"',
+                 'data-f="used-sub"', 'data-f="used-bar"'):
+        assert part in html
+    heads = html.split('<table class="tb', 1)[1].split("</thead>")[0]
+    assert heads.count("<th>") + heads.count("<th ") == 8  # heads[1..7] index these columns
+    # Every stop state the Open tile counts as in force has a word of its own on the page.
+    assert 'data-k="verified"' in html and 'data-k="watched"' in html
+    js = (BASE / "tickrweb/static/web/bot.js").read_text()
+    # The net is never the gross; unknown fees read as —; the percent and meter need both numbers.
+    assert "const net = s.result_today_net_usd;" in js and "?? s.result_today_gross_usd" not in js
+    assert "fees === null || fees === undefined ? '—'" in js
+    assert "const known = Number.isFinite(loss) && loss > 0 && Number.isFinite(used);" in js
+    assert "f('used').textContent = known ?" in js and "f('used-bar').style.width = known ?" in js
+    # Won and lost split by the sign of each closed trade's gross result.
+    assert "Number(t.result_gross_usd) > 0" in js and "Number(t.result_gross_usd) < 0" in js
+
+
 def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
     static = BASE / "tickrweb" / "static" / "web"
     js = (static / "live.js").read_text()
@@ -246,7 +269,12 @@ def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
         assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
     overview = (static / "overview.js").read_text()
     mark = "{ watch: 'onboarding', path: '/account/onboarding' }"
-    assert f"watches: ['status', 'account', 'events', 'broker', {mark}]" in overview
+    assert f"WATCHES = ['status', 'account', 'events', 'broker', {mark}, 'jobs'];" in overview
+    assert "watches: WATCHES.slice()" in overview  # and each open position's bars (rewatch)
+    # The Today ring: equal counts draw equal arcs, only a real overflow shortens the larger one.
+    assert "const room = PERCENT - gaps;" in overview
+    assert "(won / n) * room" in overview and "(lost / n) * room" in overview
+    assert "if (over > 0 && w >= l) w -= over;" in overview
     # The tour's only write: the account's mark, once, when the account has none.
     sent = "if (marked === false) live.send('POST', '/account/onboarding/tour-seen', {})"
     assert overview.count("live.send(") == 1 and sent in overview
@@ -289,8 +317,8 @@ def test_the_settings_page_reads_the_bot_only_with_the_api_configured_and_only_f
         assert 'data-bot-api="https://api.tickr.bot"' in html
         assert html.index("web/live.js") < html.index("web/settings.js")
         assert 'aria-current="page"' in html.split("/app/settings")[1].split("</a>")[0]
-        # Read only: no form, no input, no button but the sign-in.
-        live = html.split("data-bot-api")[1]
+        # Read only: no form, no input, no button but the sign-in (the frame's tab bar follows).
+        live = html.split("data-bot-api")[1].split('<nav class="tabs"')[0]
         assert "<form" not in live and "<input" not in live and live.count("<button") == 1
         call_command("invite", "member@example.com")
         member = Client()
@@ -308,8 +336,19 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
         html = owner.get("/app").content.decode()
         assert 'data-bot-api="https://api.tickr.bot"' in html
         assert html.index("web/live.js") < html.index("web/overview.js")
+        assert html.index("web/day.js") < html.index("web/overview.js")
         assert "data-journal hidden" in html  # shown by overview.js once the day's events came
         assert "data-positions hidden" in html and "data-limit hidden" in html
+        # Today: net after fees in the ring, beside it the closed result, the fees and the open
+        # positions at the broker; the tour's example day is drawn with the same parts.
+        for part in ('data-f="won-arc"', 'data-f="lost-arc"', 'data-f="gross"', 'data-f="fees"',
+                     'data-f="open"', 'class="opcs" data-f="pos-rows"', 'class="ogauge"',
+                     'class="oday" data-f="day" hidden', 'data-f="seg-pre"', 'data-f="leg-aft"'):
+            assert part in html, part
+        demo = html.split("data-demo hidden>")[1]
+        for part in ('class="oring"', 'class="osplit num"', 'class="opc pos"', 'class="ogauge"',
+                     'class="oday"', 'class="ospark"'):
+            assert part in demo, part
         # The Broker card (GET /broker) links to the Broker page and is shown by overview.js.
         card = html.split("<section class=\"card\" data-broker hidden>")[1].split("</section>")[0]
         assert 'href="/app/broker"' in card
@@ -319,6 +358,27 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
         assert b"data-bot-api" not in member.get("/app").content
     own = (BASE / "tickrweb" / "static" / "web" / "overview.js").read_text()
     assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
+    # Unknown fees or an unread broker read as —, never as zero; a trade closed flat is neither
+    # won nor lost.
+    assert "fees === null || fees === undefined ? '—'" in own
+    assert "open.textContent = signed(unreal);" in own
+    assert "Number(t.result_gross_usd) > 0" in own and "Number(t.result_gross_usd) < 0" in own
+    # The day's hours come from GET /jobs and each open position's minute bars from GET /bars of
+    # that day; the chart hides while the day is unknown, and the bars watches follow the positions.
+    assert "'jobs'];" in own
+    assert "if (!ss) { day.hidden = true; return; }" in own
+    assert "const follow = window.TickrDay.follower(live, WATCHES);" in own
+    day = (BASE / "tickrweb" / "static" / "web" / "day.js").read_text()
+    assert "path: `/bars?symbol=${encodeURIComponent(sym)}&date=${ss.day}`" in day
+    assert "live.rewatch(" in day and "if (key === watched) return;" in day
+    # A day that is not a date reads no bars, the follower sends only when a bars watch changes,
+    # and a refused rewatch goes back to the last set the bot accepted instead of failing.
+    assert "/^\\d{4}-\\d{2}-\\d{2}$/.test(ss.day)" in day
+    assert "const key = extra.map((w) => w.path).join('|');" in day
+    live = (BASE / "tickrweb/static/web/live.js").read_text()
+    back = "if (accepted && set !== accepted) { options.watches = accepted; sendWatches(ws);"
+    assert "if (frame.id !== latest) return;" in live
+    assert back in live
     # An unreadable /broker is said, never shown as no key; an unknown key state claims nothing.
     assert "if (envs === null) said = 'brk-unreadable';" in own
     assert "&& doc.environments.every(readableEnv) ? doc.environments : null;" in own
@@ -373,3 +433,38 @@ def test_the_daily_loss_limit_in_force_is_one_rule_for_every_page():
         assert "limits_in_force" not in js.split("(function")[1]
     # Settings: while the amount is unknown a dash, never the dollar setting as the limit.
     assert "value: now === null ? '—' : now" in (static / "settings.js").read_text()
+
+
+def test_the_frame_shows_the_bot_capsule_only_where_the_page_reads_the_bot():
+    owner = _owner_client("en")
+    with override_settings(BOT_API_ORIGIN=""):
+        assert "data-cap" not in owner.get("/app").content.decode()
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        assert "data-cap hidden" in owner.get("/app").content.decode()
+        assert "data-cap" not in owner.get("/account/2fa/").content.decode()  # reads no bot
+        call_command("invite", "member@example.com")
+        member = Client()
+        member.force_login(get_user_model().objects.get(email="member@example.com"))
+        assert "data-cap" not in member.get("/app").content.decode()
+    js = (BASE / "tickrweb" / "static" / "web" / "live.js").read_text()
+    # Its own /status watch only when the page has none; its doc never reaches the page's render.
+    assert "if (cap && !watches.some((w) => w.path === '/status'))" in js
+    own = js.index("if (frame.watch === CAP) { paintCap(")
+    assert own < js.index("options.render(docs, frame.watch)")
+    # Cleared when the bot stops answering or the session ends.
+    assert "const fallen = () => { down.hidden = false; paintCap(null); };" in js
+    assert "drop();\n      paintCap(null);" in js
+
+
+def test_the_phone_tab_bar_marks_the_page_and_more_for_the_menus_pages():
+    owner = _owner_client("en")
+    for path in ("/app", "/app/bot", "/app/settings", "/app/apps"):
+        tabs = owner.get(path).content.decode().split('<nav class="tabs"')[1].split("</nav>")[0]
+        assert f'<a href="{path}" aria-current="page">' in tabs, path
+        assert tabs.count('aria-current="page"') == 1, path
+    for path in ("/app/broker", "/account/2fa/", "/account/sessions/", "/app/people"):
+        tabs = owner.get(path).content.decode().split('<nav class="tabs"')[1].split("</nav>")[0]
+        assert 'data-more aria-current="page">' in tabs, path
+        assert tabs.count('aria-current="page"') == 1, path
+    css = (BASE / "tickrweb" / "static" / "web" / "app.css").read_text()
+    assert "html:not(.js) .tabs [data-more]{display:none}" in css  # More needs app.js

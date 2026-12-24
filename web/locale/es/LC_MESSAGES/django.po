@@ -1962,3 +1962,97 @@ msgstr "Regla del bot"
 
 msgid "No signal was refused."
 msgstr "No se rechazó ninguna señal."
+
+msgid "More"
+msgstr "Más"
+
+msgid "Net after fees"
+msgstr "Neto tras comisiones"
+
+msgid "Closed, before fees"
+msgstr "Cerrado, antes de comisiones"
+
+msgid "Fees"
+msgstr "Comisiones"
+
+msgid "Open, at the broker"
+msgstr "Abierto, en el bróker"
+
+msgid "1 trade · {won} won · {lost} lost"
+msgstr "1 operación · {won} ganada · {lost} perdida"
+
+msgid "{trades} trades · {won} won · {lost} lost"
+msgstr "{trades} operaciones · {won} ganadas · {lost} perdidas"
+
+msgid "No trades yet today"
+msgstr "Aún no hay operaciones hoy"
+
+msgid "{open} open · {safe} with a stop in force"
+msgstr "{open} abiertas · {safe} con un stop vigente"
+
+msgid "No open positions"
+msgstr "No hay posiciones abiertas"
+
+msgid "now {price}"
+msgstr "ahora {price}"
+
+msgid "{qty} sh @ {entry}"
+msgstr "{qty} acc. @ {entry}"
+
+msgid "stop {stop}"
+msgstr "stop {stop}"
+
+msgid "3 trades · 2 won · 1 lost"
+msgstr "3 operaciones · 2 ganadas · 1 perdida"
+
+msgid "stop $23.62"
+msgstr "stop $23.62"
+
+msgid "40 sh @ $24.18"
+msgstr "40 acc. @ $24.18"
+
+msgid "now $24.71"
+msgstr "ahora $24.71"
+
+msgid "stop $7.18"
+msgstr "stop $7.18"
+
+msgid "120 sh @ $7.41"
+msgstr "120 acc. @ $7.41"
+
+msgid "now $7.38"
+msgstr "ahora $7.38"
+
+msgid "Closed result through the day, before fees"
+msgstr "Resultado cerrado durante el día, antes de comisiones"
+
+msgid "Pre-market · stop watched by the bot"
+msgstr "Preapertura · stop vigilado por el bot"
+
+msgid "Regular session · stop at the broker"
+msgstr "Sesión regular · stop en el bróker"
+
+msgid "After hours · stop watched by the bot"
+msgstr "Después del cierre · stop vigilado por el bot"
+
+msgid "{time} close"
+msgstr "cierre {time}"
+
+msgid "20:00 close"
+msgstr "cierre 20:00"
+
+msgid "{gross} before fees · {fees} fees"
+msgstr "{gross} antes de comisiones · {fees} comisiones"
+
+msgid "{won} won · {lost} lost"
+msgstr "{won} ganadas · {lost} perdidas"
+
+msgid "{safe} with a stop in force"
+msgstr "{safe} con un stop vigente"
+
+msgctxt "price"
+msgid "Now"
+msgstr "Ahora"
+
+msgid "watched by the bot"
+msgstr "vigilado por el bot"
