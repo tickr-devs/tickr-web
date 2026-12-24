@@ -397,7 +397,7 @@ html.ptr-swapped .shell .card{animation:none}
 .obar i[hidden]{display:none}
 .obar .now{position:absolute;top:-4px;width:3px;height:18px;margin-left:-1.5px;border-radius:2px;background:var(--tx);box-shadow:0 0 0 2px var(--card)}
 .obar .now[hidden]{display:none}
-.oday .pre{--seg:var(--violet)}.oday .reg{--seg:var(--teal)}.oday .aft{--seg:var(--blue)}
+:is(.oday,.sday) .pre{--seg:var(--violet)}:is(.oday,.sday) .reg{--seg:var(--teal)}:is(.oday,.sday) .aft{--seg:var(--blue)}
 .obar .pre,.obar .reg,.obar .aft{background:color-mix(in srgb,var(--seg) 55%,transparent)}
 .oticks{position:relative;height:14px;font-size:11px;color:var(--dim)}
 .oticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
@@ -449,6 +449,19 @@ html.ptr-swapped .shell .card{animation:none}
 .srow .val{font:700 20px var(--text);font-variant-numeric:tabular-nums;letter-spacing:-.02em;text-align:right}
 .lock{display:inline-flex;gap:6px;align-items:center;font:600 12px var(--text);padding:4px 10px;border-radius:99px;background:color-mix(in srgb,var(--violet) 14%,transparent);color:var(--violet)}
 .lock svg{width:12px;height:12px}
+/* Settings in the new look: the live cards stacked, each row's icon, its use now, the trading day. */
+.sgrid:not([hidden]){display:flex;flex-direction:column;gap:16px;margin-bottom:16px}
+.sic{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:11px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent)}
+.sic svg{width:18px;height:18px}
+.srow .val small{display:block;margin-top:4px;font:500 12px var(--text);color:var(--dim);letter-spacing:0}
+.smeter{display:block;height:6px;margin-top:8px;max-width:320px;border-radius:99px;background:var(--line);overflow:hidden}
+.smeter i{display:block;height:100%;border-radius:99px}
+.salw .lock{background:color-mix(in srgb,var(--green) 14%,transparent);color:var(--green2)}
+.sday .ch{flex-wrap:wrap}.sday .ch .note{margin-left:auto}
+.srs>.ch+.srow{border-top:0}
+.sday{gap:10px}
+.tl .mk{position:absolute;top:-5px;width:2px;height:20px;margin-left:-1px;border-radius:2px}
+.mk.le,.olegend i.le{background:var(--amber)}.mk.fl,.olegend i.fl{background:var(--pink)}
 /* Broker (broker.html, board Site2Keys) */
 .brk+.brk{margin-top:16px}
 .brk .kv>div[hidden]{display:none}

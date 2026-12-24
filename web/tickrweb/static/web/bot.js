@@ -88,7 +88,7 @@
     // — when the limit or the day's loss cannot be read.
     const loss = window.TickrLimits.inForce(s, ac || null, 'risk.max_daily_loss_usd').inForce;
     const raw = s.realized_loss_today_usd;
-    const used = raw === null || raw === undefined ? NaN : Number(raw);
+    const used = window.TickrLimits.amount(raw) ?? NaN; // blank, missing or negative: unknown
     const known = Number.isFinite(loss) && loss > 0 && Number.isFinite(used);
     f('used').textContent = known ? `${Math.round(used / loss * PERCENT)}%` : '—';
     f('used-bar').style.width = known ? `${Math.min(PERCENT, Math.max(0, used / loss * PERCENT))}%` : '0%';
