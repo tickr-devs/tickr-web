@@ -417,3 +417,20 @@ html:not(.js) .tabs [data-more]{display:none} /* More works through app.js only 
   .tabs [aria-current=page]{background:color-mix(in srgb,var(--teal) 13%,transparent);color:var(--teal2)}
   .tabs>a:focus-visible,.tabs>button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
 }
+/* Broker card (board PSiteLook): a key header, tinted amber for real money, and three steps lit as
+   far as the bot reports (key saved, account found, trading). */
+.brk-art{display:flex;align-items:center;gap:14px}
+.brk-art>.it{--itc:var(--teal);width:44px;height:44px;border-radius:13px}.brk-art>.it svg{width:20px;height:20px}
+.brk-real .brk-art>.it{--itc:var(--amber)}
+.brk-art .sp{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.brk-art .sp b{font:700 17px/1.3 var(--text)}.brk-art .sp small{color:var(--mut);font-size:13px}
+.bsteps{list-style:none;margin:16px 0 4px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.bsteps li{font-size:12px;color:var(--mut);padding-top:12px;position:relative}
+.bsteps li::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;border-radius:99px;background:var(--line)}
+.bsteps li.on{color:var(--tx)}.bsteps li.on::before{background:linear-gradient(90deg,var(--teal),var(--green))}
+/* Device rows on Apps (board PSiteLook): each kind of device in its own tone. */
+.drow .it[data-tone]{color:#fff}
+.drow .it[data-tone=phone]{background:var(--violet)}.drow .it[data-tone=laptop]{background:var(--blue)}
+.drow .it[data-tone=globe]{background:var(--teal)}.drow .it[data-tone=devices]{background:var(--tile-grey)}
+.dothers{margin:16px 0 12px}
+[data-f="envs"]~.devnote{margin-top:16px}

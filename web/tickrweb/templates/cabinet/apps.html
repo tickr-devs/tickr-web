@@ -23,7 +23,7 @@
 <div class="ch"><span class="lbl"><span data-f="count-word"></span></span></div>
 <div class="dlist" data-f="devices"></div>
 </section>
-<div data-f="others-box" hidden>{% translate "Sign out all other devices" as t %}{% translate "They must sign in again. This browser stays." as c %}{% include "app/action.html" with icon="icons/out.svg" title=t consequence=c tone="red" hold=hold_ms.devices_sign_out_others type="button" note_id="d-others-note" %}</div>
+<div class="dothers" data-f="others-box" hidden>{% translate "Sign out all other devices" as t %}{% translate "They must sign in again. This browser stays." as c %}{% include "app/action.html" with icon="icons/out.svg" title=t consequence=c tone="red" hold=hold_ms.devices_sign_out_others type="button" note_id="d-others-note" %}</div>
 <p class="note">{% translate "A signed-out device sees nothing more at once. Your stops stay at your broker." %}</p>
 </div>
 <p class="ban error" data-down role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "Your bot does not answer right now. The page tries again in a minute." %}</span></p>

@@ -408,3 +408,15 @@ def test_the_phone_tab_bar_marks_the_page_and_more_for_the_menus_pages():
         assert tabs.count('aria-current="page"') == 1, path
     css = (BASE / "tickrweb" / "static" / "web" / "app.css").read_text()
     assert "html:not(.js) .tabs [data-more]{display:none}" in css  # More needs app.js
+
+
+def test_broker_cards_show_three_steps_lit_from_the_bot_and_devices_get_tones():
+    root = BASE / "tickrweb"
+    page = (root / "templates/cabinet/broker.html").read_text()
+    for step in ("step-key", "step-account", "step-trading"):
+        assert f'data-e="{step}"' in page
+    js = (root / "static/web/broker.js").read_text()
+    # Real money counts as trading only once live trading is on in the app.
+    assert "state === 'working' && (!env.real_money || Boolean(env.live_on))" in js
+    assert "k('icon').dataset.tone = iconKey(d);" in (root / "static/web/devices.js").read_text()
+

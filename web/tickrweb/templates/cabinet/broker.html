@@ -1,6 +1,6 @@
 {% extends "app/shell.html" %}
 {% load i18n static %}
-{# Broker (board Site2Keys): the bot's broker key per environment, from GET /broker on the page's live socket (views.broker, admins only, web/broker.js). With the pinned worker key (settings.BROKER_WORKER_KEY_FILE) the page also adds, replaces and removes a key: sealed in the browser, each step confirmed with a fresh passkey and sent once as POST /broker/key. Live trading is only prepared here; it is switched on in the apps. #}
+{# Broker (board Site2Keys): the bot's broker key per environment (new look, board PSiteLook: a key header and three steps, key saved, account found, trading), from GET /broker on the page's live socket (views.broker, admins only, web/broker.js). With the pinned worker key (settings.BROKER_WORKER_KEY_FILE) the page also adds, replaces and removes a key: sealed in the browser, each step confirmed with a fresh passkey and sent once as POST /broker/key. Live trading is only prepared here; it is switched on in the apps. #}
 {% block head_title %}{% translate "Broker" %}{% endblock %}
 {% block content %}
 <div class="ph"><h1 class="h1">{% translate "Broker" %}</h1>{% if not bot_api %}{% include "app/dev.html" %}{% endif %}</div>
@@ -23,9 +23,9 @@
 <p class="ban error" data-down role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "Your bot does not answer right now. The page tries again in a minute." %}</span></p>
 <template data-env>
 <section class="card brk" data-env>
-<div class="ch"><span class="lbl" data-e="title"></span><span class="pill" data-e="state"></span></div>
+<div class="brk-art"><span class="it">{% include "icons/key.svg" %}</span><span class="sp"><b data-e="title"></b><small class="num" data-e="art-key"></small></span><span class="pill" data-e="state"></span></div>
+<ol class="bsteps" data-e="steps"><li data-e="step-key">{% translate "Key saved" %}</li><li data-e="step-account">{% translate "Account found" %}</li><li data-e="step-trading">{% translate "Trading" %}</li></ol>
 <dl class="kv" data-e="facts">
-<div data-e="key-row"><dt>{% translate "Key" %}</dt><dd class="num" data-e="key"></dd></div>
 <div data-e="account-row"><dt>{% translate "Account" %}</dt><dd data-e="account"></dd></div>
 <div data-e="checked-row"><dt>{% translate "Last check" %}</dt><dd class="num" data-e="checked"></dd></div>
 <div data-e="change-row"><dt>{% translate "Change" %}</dt><dd data-e="change"></dd></div>

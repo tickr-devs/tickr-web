@@ -69,17 +69,22 @@
     const a = env.active;
     const c = env.change;
     e(card, 'title').textContent = env.real_money ? words.real : words.paper;
+    card.el.classList.toggle('brk-real', Boolean(env.real_money));
     const state = a ? a.state : (c && c.kind === 'replace' ? 'checking' : 'none');
     const pill = e(card, 'state');
     pill.textContent = words[`state-${state}`] || words['state-unknown']; // a state this page has no word for claims nothing
     pill.classList.toggle('on', state === 'working');
     pill.classList.toggle('off', state !== 'working');
     const last4 = a ? a.key_last4 : (c && c.key_last4);
-    e(card, 'key-row').hidden = !last4;
-    e(card, 'key').textContent = last4 ? `•••• ${last4}` : '';
     const account = a ? a.account_label : (c && c.account_label);
     e(card, 'account-row').hidden = !account;
     e(card, 'account').textContent = account || '';
+    e(card, 'art-key').textContent = last4 ? `•••• ${last4}` : '';
+    // Three steps lit as far as the bot reports: a key saved, its account found, trading with it
+    // (for real money only once live trading is on in the app). The key's last four sit in the header.
+    e(card, 'step-key').classList.toggle('on', Boolean(last4));
+    e(card, 'step-account').classList.toggle('on', Boolean(account));
+    e(card, 'step-trading').classList.toggle('on', state === 'working' && (!env.real_money || Boolean(env.live_on)));
     e(card, 'checked-row').hidden = !(a && readable(a.checked_at));
     e(card, 'checked').textContent = a && readable(a.checked_at) ? `${date(a.checked_at)} ET` : '';
     e(card, 'change-row').hidden = !c;
