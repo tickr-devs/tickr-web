@@ -374,6 +374,31 @@ html.ptr-swapped .shell .card{animation:none}
 .c-won{background:var(--green)}.c-fee{background:var(--dim)}.c-open{background:var(--teal);opacity:.7}
 @media (prefers-reduced-motion:reduce){.oring .won,.oring .lost{transition:none}}
 @media (max-width:640px){.ohero{grid-template-columns:minmax(0,1fr);justify-items:center;gap:18px}.ox{width:100%}.osplit{justify-content:space-between}}
+/* The day under Today: closed result as a step line, the sessions bar on the same axis, ticks, legend. */
+.oday{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ocurve{display:block;width:100%;height:110px;overflow:visible}
+.ocurve .s0{stop-color:var(--green);stop-opacity:.28}.ocurve .s1{stop-color:var(--green);stop-opacity:0}
+.ocurve.neg .s0,.ocurve.neg .s1{stop-color:var(--pink)}
+.ocurve .zero{stroke:var(--dim);stroke-dasharray:4 5;opacity:.5;vector-effect:non-scaling-stroke}
+.ocurve .area{fill:url(#ocg)}
+.ocurve .ln{fill:none;stroke:var(--green);stroke-width:2.2;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.ocurve.neg .ln{stroke:var(--pink)}
+.obar{position:relative;display:flex;gap:2px;height:10px}
+.obar i{display:block;flex:1 1 0;min-width:0;height:100%}
+.obar i:first-child{border-radius:99px 0 0 99px}.obar i:last-of-type{border-radius:0 99px 99px 0}
+.obar i[hidden]{display:none}
+.obar .now{position:absolute;top:-4px;width:3px;height:18px;margin-left:-1.5px;border-radius:2px;background:var(--tx);box-shadow:0 0 0 2px var(--card)}
+.obar .now[hidden]{display:none}
+.oday .pre{--seg:var(--violet)}.oday .reg{--seg:var(--teal)}.oday .aft{--seg:var(--blue)}
+.obar .pre,.obar .reg,.obar .aft{background:color-mix(in srgb,var(--seg) 55%,transparent)}
+.oticks{position:relative;height:14px;font-size:11px;color:var(--dim)}
+.oticks span{position:absolute;top:0;transform:translateX(-50%);white-space:nowrap}
+.oticks span:first-child{transform:none}.oticks span:last-child{transform:translateX(-100%)}
+@media (max-width:640px){.oticks span:nth-child(3):not(:last-child){display:none}} /* the regular close: room for the day's close */
+.olegend{display:flex;flex-wrap:wrap;gap:6px 16px;margin:2px 0 0;font-size:12px;color:var(--mut)}
+.olegend i{display:inline-block;width:8px;height:8px;border-radius:99px;margin-right:6px;vertical-align:0;background:var(--seg)}
+.olegend .c-won{background:var(--green)}
+.olegend span[hidden]{display:none}
 .opcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:4px}
 .opc{display:flex;flex-direction:column;gap:10px;min-width:0;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--deep)}
 .opc.pos{border-color:color-mix(in srgb,var(--green) 35%,var(--line))}
@@ -386,6 +411,10 @@ html.ptr-swapped .shell .card{animation:none}
 .opc .m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12.5px}
 .opc .m .num{font-family:var(--mono)}
 .opc .f{display:flex;justify-content:space-between;gap:10px;white-space:nowrap;font:500 12px/1.2 var(--mono);color:var(--mut)}
+.ospark{display:block;width:100%;height:40px}
+.ospark .ln{fill:none;stroke:var(--dim);stroke-width:1.8;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.opc.pos .ospark .ln{stroke:var(--green)}.opc.neg .ospark .ln{stroke:var(--pink)}
+.ospark .en{stroke:var(--dim);stroke-dasharray:3 4;opacity:.6;vector-effect:non-scaling-stroke}
 /* Stop line: the stretch from the stop to the last price, the stop (pink), entry (dim) and price marks. */
 .oline{position:relative;height:6px;margin:4px 0;border-radius:99px;background:var(--line)}
 .oline b{position:absolute;top:0;bottom:0;border-radius:99px;background:color-mix(in srgb,var(--dim) 40%,transparent)}
