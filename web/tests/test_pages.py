@@ -343,6 +343,14 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
     day = (BASE / "tickrweb" / "static" / "web" / "day.js").read_text()
     assert "path: `/bars?symbol=${encodeURIComponent(sym)}&date=${ss.day}`" in day
     assert "live.rewatch(" in day and "if (key === watched) return;" in day
+    # A day that is not a date reads no bars, the follower sends only when a bars watch changes,
+    # and a refused rewatch goes back to the last set the bot accepted instead of failing.
+    assert "/^\\d{4}-\\d{2}-\\d{2}$/.test(ss.day)" in day
+    assert "const key = extra.map((w) => w.path).join('|');" in day
+    live = (BASE / "tickrweb/static/web/live.js").read_text()
+    back = "if (accepted && set !== accepted) { options.watches = accepted; sendWatches(ws);"
+    assert "if (frame.id !== latest) return;" in live
+    assert back in live
     # An unreadable /broker is said, never shown as no key; an unknown key state claims nothing.
     assert "if (envs === null) said = 'brk-unreadable';" in own
     assert "&& doc.environments.every(readableEnv) ? doc.environments : null;" in own
