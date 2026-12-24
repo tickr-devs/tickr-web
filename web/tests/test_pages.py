@@ -310,6 +310,14 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
         assert html.index("web/live.js") < html.index("web/overview.js")
         assert "data-journal hidden" in html  # shown by overview.js once the day's events came
         assert "data-positions hidden" in html and "data-limit hidden" in html
+        # Today: net after fees in the ring, beside it the closed result, the fees and the open
+        # positions at the broker; the tour's example day is drawn with the same parts.
+        for part in ('data-f="won-arc"', 'data-f="lost-arc"', 'data-f="gross"', 'data-f="fees"',
+                     'data-f="open"', 'class="opcs" data-f="pos-rows"', 'class="ogauge"'):
+            assert part in html, part
+        demo = html.split("data-demo hidden>")[1]
+        for part in ('class="oring"', 'class="osplit num"', 'class="opc pos"', 'class="ogauge"'):
+            assert part in demo, part
         # The Broker card (GET /broker) links to the Broker page and is shown by overview.js.
         card = html.split("<section class=\"card\" data-broker hidden>")[1].split("</section>")[0]
         assert 'href="/app/broker"' in card
@@ -319,6 +327,11 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
         assert b"data-bot-api" not in member.get("/app").content
     own = (BASE / "tickrweb" / "static" / "web" / "overview.js").read_text()
     assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
+    # Unknown fees or an unread broker read as —, never as zero; a trade closed flat is neither
+    # won nor lost.
+    assert "fees === null || fees === undefined ? '—'" in own
+    assert "open.textContent = signed(unreal);" in own
+    assert "Number(t.result_gross_usd) > 0" in own and "Number(t.result_gross_usd) < 0" in own
     # An unreadable /broker is said, never shown as no key; an unknown key state claims nothing.
     assert "if (envs === null) said = 'brk-unreadable';" in own
     assert "&& doc.environments.every(readableEnv) ? doc.environments : null;" in own

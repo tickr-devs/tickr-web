@@ -348,21 +348,58 @@ html.ptr-swapped .shell .card{animation:none}
 .djr .k{flex:0 0 112px;color:var(--k);font-weight:600}
 .djr li>span:last-child{min-width:0;color:var(--tx2);overflow-wrap:anywhere}
 @media (max-width:560px){.djr li{flex-wrap:wrap;gap:2px 10px}.djr li>span:last-child{flex-basis:100%}}
-/* The Overview's big number, position rows and loss ring (live cards and the tour's example day). */
-.dl{flex:1 1 260px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.dbig{font-size:52px;font-weight:700;letter-spacing:-.04em;line-height:1;color:var(--green2)}
-.dpos{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:12px 0;border-top:1px solid var(--line);font-size:13px}
-.dpos .num.dim{font-family:var(--mono)}
-.dpos .sym{width:56px;font-size:16px;letter-spacing:-.02em}
-.dpos .pnl{margin-left:auto;font-size:16px;font-weight:700}
+/* The Overview's Today ring and split, position cards and loss gauge (live cards and the tour's
+   example day; board PSiteLook). */
+.ohero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:center}
+.oring{position:relative;width:184px;height:184px;display:grid;place-items:center;flex:none}
+.oring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.oring circle{fill:none;stroke-width:9}
+.oring .tr{stroke:var(--line)}
+.oring .won,.oring .lost{stroke-linecap:round;stroke-dasharray:0 100;transition:stroke-dasharray .6s cubic-bezier(.2,.8,.2,1)}
+.oring .won{stroke:var(--green);filter:drop-shadow(0 0 6px color-mix(in srgb,var(--green) 60%,transparent))}
+.oring .lost{stroke:var(--pink);opacity:.8}
+.oring .in{position:relative;text-align:center;max-width:150px}
+.oring small{display:block;font:600 10.5px/1.2 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.oring b{display:block;margin-top:8px;font:700 30px/1 var(--mono);letter-spacing:-.02em;color:var(--tx)}
+.oring b.pos{color:var(--green2);text-shadow:0 0 22px color-mix(in srgb,var(--green) 40%,transparent)}
+.oring b.neg{color:var(--pink2)}
+.oring em{display:block;margin-top:8px;font:500 12px/1.3 var(--text);font-style:normal;color:var(--mut)}
+.ox{display:flex;flex-direction:column;gap:14px;min-width:0}
+.osplit{display:flex;flex-wrap:wrap;gap:14px 28px;margin:0}
+.osplit>div{display:flex;flex-direction:column;gap:6px}
+.osplit dt{font:500 12.5px/1.2 var(--text);color:var(--mut)}
+.osplit dd{margin:0;font:700 22px/1 var(--mono);letter-spacing:-.01em}
+.osplit .pos{color:var(--green2)}.osplit .neg{color:var(--pink2)}
+.osplit i{display:inline-block;width:8px;height:8px;border-radius:99px;margin-right:7px;vertical-align:1px}
+.c-won{background:var(--green)}.c-fee{background:var(--dim)}.c-open{background:var(--teal);opacity:.7}
+@media (prefers-reduced-motion:reduce){.oring .won,.oring .lost{transition:none}}
+@media (max-width:640px){.ohero{grid-template-columns:minmax(0,1fr);justify-items:center;gap:18px}.ox{width:100%}.osplit{justify-content:space-between}}
+.opcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:4px}
+.opc{display:flex;flex-direction:column;gap:10px;min-width:0;padding:14px;border-radius:16px;border:1px solid var(--line);background:var(--deep)}
+.opc.pos{border-color:color-mix(in srgb,var(--green) 35%,var(--line))}
+.opc.neg{border-color:color-mix(in srgb,var(--pink) 35%,var(--line))}
+.opc .h{display:flex;align-items:center;gap:8px}
+.opc .sym{font:700 16px/1 var(--mono)}
+.opc .pl{margin-left:auto;font:700 13px/1 var(--mono);padding:5px 8px;border-radius:8px;color:var(--tx2);background:color-mix(in srgb,var(--dim) 14%,transparent)}
+.opc.pos .pl{color:var(--green2);background:color-mix(in srgb,var(--green) 14%,transparent)}
+.opc.neg .pl{color:var(--pink2);background:color-mix(in srgb,var(--pink) 14%,transparent)}
+.opc .m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12.5px}
+.opc .m .num{font-family:var(--mono)}
+.opc .f{display:flex;justify-content:space-between;gap:10px;white-space:nowrap;font:500 12px/1.2 var(--mono);color:var(--mut)}
+/* Stop line: the stretch from the stop to the last price, the stop (pink), entry (dim) and price marks. */
+.oline{position:relative;height:6px;margin:4px 0;border-radius:99px;background:var(--line)}
+.oline b{position:absolute;top:0;bottom:0;border-radius:99px;background:color-mix(in srgb,var(--dim) 40%,transparent)}
+.opc.pos .oline b{background:color-mix(in srgb,var(--green) 45%,transparent)}
+.opc.neg .oline b{background:color-mix(in srgb,var(--pink) 45%,transparent)}
+.oline i{position:absolute;top:-3px;width:2px;height:12px;margin-left:-1px;border-radius:2px}
+.oline .st{background:var(--pink)}.oline .en{background:var(--dim)}.oline .nw{background:var(--tx)}
 .dlim{align-items:center;text-align:center}
 .dlim>.sh{align-self:flex-start}
-.dring{display:block;width:120px;height:120px}
-.dring circle{fill:none;stroke-width:10}
-.dring .tr{stroke:color-mix(in srgb,var(--dim) 22%,transparent)}
-.dring .fg{stroke:var(--teal);stroke-linecap:round;stroke-dasharray:22 100;transform:rotate(-90deg);transform-origin:center}
-.dring text{fill:var(--tx);font:700 22px var(--text)}
-.dbig.neg{color:var(--pink2)}.dbig.flat{color:var(--tx)}
+.ogauge{display:block;width:190px;height:112px}
+.ogauge path{fill:none;stroke-width:12;stroke-linecap:round}
+.ogauge .tr{stroke:var(--line)}
+.ogauge .fg{stroke:var(--teal);stroke-dasharray:0 100;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--teal) 55%,transparent))}
+.ogauge text{fill:var(--tx);font:700 30px var(--mono)}
 /* Settings rows (board Site2Settings): name and note on the left, the value or a Fixed chip on the right. */
 .srs{padding-top:4px;padding-bottom:4px}
 .srow{display:flex;gap:16px 24px;align-items:center;justify-content:space-between;padding:18px 0;border-top:1px solid var(--line)}
