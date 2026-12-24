@@ -9,7 +9,8 @@
 //   other end shows that the bot does not answer and tries again later.
 // - POST /web/session/active goes on the socket only when the owner opens the page, comes back to it
 //   or signs in, never on its own, so an open tab does not keep the session alive.
-// - A refused watch or a frame that is not JSON is a failure. A page's render(docs, watch) answers
+// - A refused first watch set or a frame that is not JSON is a failure (a refused later set goes
+//   back to the last accepted one). A page's render(docs, watch) answers
 //   true once it showed the answer, false when the bot's answer is not readable (the page then says
 //   the bot does not answer), anything else while it still waits for another watch.
 // - send(method, path, body) sends an owner's action (DELETE /devices, the tour's mark) on the same socket, after
@@ -104,17 +105,22 @@
 
     // A watch is a name read at /<name>, or { watch, path } for a path a name cannot spell. The
     // set is sent whole: the bot keeps a watch whose name and path are unchanged and ends the rest.
-    // The last set the bot accepted: a refused rewatch goes back to it, so only the page's base
-    // watches can fail the socket (a refused minute-bars watch draws no line, it does not take the
-    // page down).
+    // Each watch frame has its own id (w1, w2, ...) and the set sent under it. Only the reply to the
+    // latest frame counts: its OK makes that set the accepted one; a refusal goes back to the last
+    // accepted set, so only a refused first set fails the socket (a refused minute-bars watch draws
+    // no line, it does not take the page down). Replies to superseded frames are ignored.
     let accepted = null;
-    let pending = null;
+    let watchSeq = 0;
+    let latest = null;
+    const sentSets = new Map();
     const sendWatches = (ws) => {
-      pending = options.watches;
+      watchSeq += 1;
+      latest = `w${watchSeq}`;
+      sentSets.set(latest, options.watches);
       const watches = options.watches.map((w) => (typeof w === 'string'
         ? { watch: w, path: `/${w}`, have: null } : { watch: w.watch, path: w.path, have: null }));
       if (cap && !watches.some((w) => w.path === '/status')) watches.push({ watch: CAP, path: '/status', have: null });
-      ws.send(JSON.stringify({ type: 'watch', id: 'w1', watches }));
+      ws.send(JSON.stringify({ type: 'watch', id: latest, watches }));
     };
     let docsNow = null; // the open socket's answers, so rewatch() drops those of ended watches
     let skew = 0; // the bot's clock minus this browser's, from the socket's beats
@@ -174,9 +180,12 @@
           waiting.delete(frame.id);
           return;
         }
-        if (frame.type === 'reply' && frame.id === 'w1' && frame.status === OK) accepted = pending;
-        if (frame.type === 'reply' && frame.id === 'w1' && frame.status !== OK) {
-          if (accepted && pending !== accepted) { options.watches = accepted; sendWatches(ws); return; }
+        if (frame.type === 'reply' && sentSets.has(frame.id)) {
+          const set = sentSets.get(frame.id);
+          sentSets.delete(frame.id);
+          if (frame.id !== latest) return; // a superseded set: the latest frame's reply decides
+          if (frame.status === OK) { accepted = set; return; }
+          if (accepted && set !== accepted) { options.watches = accepted; sendWatches(ws); return; }
           fail();
           return;
         }

@@ -344,7 +344,8 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
     # bot accepted instead of failing the socket.
     assert "/^\\d{4}-\\d{2}-\\d{2}$/.test(ss.day)" in own
     live = (BASE / "tickrweb/static/web/live.js").read_text()
-    back = "if (accepted && pending !== accepted) { options.watches = accepted; sendWatches(ws);"
+    back = "if (accepted && set !== accepted) { options.watches = accepted; sendWatches(ws);"
+    assert "if (frame.id !== latest) return;" in live
     assert back in live
     # An unreadable /broker is said, never shown as no key; an unknown key state claims nothing.
     assert "if (envs === null) said = 'brk-unreadable';" in own

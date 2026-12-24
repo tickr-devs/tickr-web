@@ -387,7 +387,7 @@
   const WATCHES = ['status', 'account', 'events', 'broker', { watch: 'onboarding', path: '/account/onboarding' }, 'jobs'];
   // Each open position's minute bars of the bot's day (GET /bars), watched while it is open: the
   // set follows the positions in /status and the day in /jobs, and changes only when they do.
-  let watched = '';
+  let watched = 'null|'; // the base set's key (no day, no positions): the first status sends nothing
   const follow = (s) => {
     const day = session() ? session().day : null;
     const syms = day ? [...new Set(s.positions.map((p) => p.symbol))].sort() : [];
