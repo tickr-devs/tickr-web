@@ -58,7 +58,9 @@ def test_login_passkeys_are_exported_for_tickr_auth(tmp_path, capsys):
     WebAuthn.add(owner, "iPhone", login)
     _, second = registration(b"second-factor", resident=False, backed_up=False)
     WebAuthn.add(owner, "YubiKey", second)
-    _, undeclared = registration(b"no-cred-props", resident=None, backed_up=True)
+    synced_key, synced = registration(b"synced-no-cred-props", resident=None, backed_up=True)
+    WebAuthn.add(owner, "Safari", synced)
+    _, undeclared = registration(b"no-cred-props", resident=None, backed_up=False)
     WebAuthn.add(owner, "Old browser", undeclared)
     Authenticator.objects.create(user=owner, type=Authenticator.Type.TOTP, data={})
     out = tmp_path / "passkeys.json"
@@ -68,9 +70,16 @@ def test_login_passkeys_are_exported_for_tickr_auth(tmp_path, capsys):
     call_command("export_passkeys", "--out", str(out), "--owner-account", "1")
     rows = json.loads(out.read_text("ascii"))
     assert stat.S_IMODE(os.stat(out).st_mode) == 0o600
-    assert len(rows) == 1  # the second-factor key, the undeclared key and the TOTP stay
-    assert capsys.readouterr().out.splitlines()[1] == (
-        "left out: 1 second-factor keys, 1 keys whose browser did not say they are discoverable")
+    # The second-factor key, the device-bound key with no credProps and the TOTP stay.
+    assert [unb64(r["credential_id"]) for r in rows] == [b"login-key", b"synced-no-cred-props"]
+    printed = capsys.readouterr().out.splitlines()
+    assert printed[0].endswith(": 1 that their browser said are discoverable, 1 synced passkeys "
+                               "(backup-eligible flag) whose browser did not say")
+    assert printed[1] == ("left out: 1 second-factor keys, 1 keys whose browser did not say "
+                          "they are discoverable and that are not synced passkeys")
+    # A synced passkey with no credProps is written as a login passkey, on the BE flag.
+    assert cbor.decode(unb64(rows[1]["public_key"])) == dict(synced_key)
+    assert rows[1]["backup_eligible"] is True and rows[1]["passwordless"] is True
     row = rows[0]
     assert set(row) == {"account_id", "credential_id", "user_handle", "public_key",
                         "sign_count", "backup_eligible", "passwordless"}
