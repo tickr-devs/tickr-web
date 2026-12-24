@@ -2,6 +2,7 @@
 
 import re
 import time
+from datetime import timedelta
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -19,6 +20,7 @@ from django.core.management import call_command
 from django.test import Client, override_settings
 from django.utils import timezone, translation
 
+from tickrweb import views
 from tickrweb.models import Subscriber
 from tickrweb.templatetags.devices import device_name
 
@@ -412,13 +414,28 @@ def test_the_phone_tab_bar_marks_the_page_and_more_for_the_menus_pages():
 
 def test_people_and_early_access_count_what_their_lists_hold():
     owner = _owner_client("en")
+    users = get_user_model().objects
+    for email in ("new@example.com", "old@example.com", "gone@example.com"):
+        call_command("invite", email)
+    users.filter(email="new@example.com").update(last_login=None)
+    users.filter(email="old@example.com").update(
+        last_login=timezone.now() - timedelta(days=views.RECENT_DAYS + 1)
+    )
+    users.filter(email="gone@example.com").update(is_active=False)
     html = owner.get("/app/people").content.decode()
     tiles = html.split('class="bstats ptiles"')[1].split("</div>\n</div>")[0]
-    assert "Accounts" in tiles and "Signed in this week" in tiles and "Never signed in" in tiles
+    # Active: the owner (just signed in), new (never) and old (before the week); gone is inactive.
+    assert re.findall(r'<b class="num[^"]*">(\d+)</b>', tiles) == ["3", "1", "1", "1"]
     assert '<span class="av" aria-hidden="true">O</span>owner@example.com' in html
+    now = timezone.now()
+    Subscriber.objects.create(email="wait@example.com", lang="en", signed_up_at=now)
+    Subscriber.objects.create(
+        email="new@example.com", lang="en", signed_up_at=now, confirmed_at=now
+    )
     html = owner.get("/app/early-access").content.decode()
     tiles = html.split('class="bstats ptiles"')[1].split("</div>\n</div>")[0]
-    # One confirmed sign-up without an account: invitable, none waiting, none with an account.
-    assert re.findall(r'<b class="num[^"]*">(\d+)</b>', tiles) == ["1", "1", "0", "0"]
+    # Eva confirmed without an account, one waiting, one with an account: 3 in all.
+    assert re.findall(r'<b class="num[^"]*">(\d+)</b>', tiles) == ["3", "1", "1", "1"]
+    assert "Sign-ups" in tiles and "With an account" in tiles
     assert '<span class="av" aria-hidden="true">E</span>eva@example.com' in html
 

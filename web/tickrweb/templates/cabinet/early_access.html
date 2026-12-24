@@ -6,10 +6,10 @@
 <div class="ph"><h1 class="h1">{% translate "Early access" %}</h1></div>
 <p class="lede">{% translate "People who asked for early access on the site. Invite confirmed addresses: each gets an account and an email to sign in." %}</p>
 {% if rows %}<div class="bstats ptiles">
-<div class="card bst"><span class="lbl">{% translate "Signed up" %}</span><b class="num">{{ counts.all }}</b></div>
+<div class="card bst"><span class="lbl">{% translate "Sign-ups" %}</span><b class="num">{{ counts.all }}</b></div>
 <div class="card bst"><span class="lbl">{% translate "Confirmed, not invited yet" %}</span><b class="num">{{ invitable }}</b></div>
 <div class="card bst"><span class="lbl">{% translate "Waiting for confirmation" %}</span><b class="num{% if not counts.waiting %} dim{% endif %}">{{ counts.waiting }}</b></div>
-<div class="card bst"><span class="lbl">{% translate "Has an account" %}</span><b class="num">{{ counts.member }}</b></div>
+<div class="card bst"><span class="lbl">{% translate "With an account" %}</span><b class="num">{{ counts.member }}</b></div>
 </div>{% endif %}
 <form method="post">{% csrf_token %}
 <section class="card">

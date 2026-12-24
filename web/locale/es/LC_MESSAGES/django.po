@@ -1981,3 +1981,6 @@ msgstr "Nunca entraron"
 
 msgid "Sign-ups"
 msgstr "Registros"
+
+msgid "With an account"
+msgstr "Ya tienen cuenta"
