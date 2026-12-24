@@ -1717,9 +1717,6 @@ msgstr "Su bot aún no informa de ningún entorno del bróker."
 msgid "Adding or changing a key on this site is not switched on yet. Your bot keeps the key it has."
 msgstr "Añadir o cambiar una clave en este sitio aún no está activado. Su bot conserva la clave que tiene."
 
-msgid "Key"
-msgstr "Clave"
-
 msgid "Last check"
 msgstr "Última comprobación"
 
@@ -1965,6 +1962,21 @@ msgstr "No se rechazó ninguna señal."
 
 msgid "More"
 msgstr "Más"
+
+msgid "Key saved"
+msgstr "Clave guardada"
+
+msgid "Account found"
+msgstr "Cuenta encontrada"
+
+msgid "Trading"
+msgstr "Operando"
+
+msgid "done"
+msgstr "hecho"
+
+msgid "not yet"
+msgstr "aún no"
 
 msgid "Your account is well protected"
 msgstr "Su cuenta está bien protegida"

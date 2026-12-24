@@ -63,34 +63,53 @@
   const shownGeneration = (env) => (env.active ? env.active.generation : null);
   const canChange = (env) => Boolean(workerKey && owner && !env.change);
 
+  // A step's state: the bar's colour and, for screen readers, a hidden word (done / not yet).
+  const step = (card, name, on) => {
+    const li = e(card, name);
+    li.classList.toggle('on', on);
+    li.querySelector('.sr').textContent = on ? words['step-done'] : words['step-todo'];
+  };
   // One card's facts from GET /broker; the boxes of a step under way are left as they are.
   const fill = (card) => {
     const { env } = card;
     const a = env.active;
     const c = env.change;
-    e(card, 'title').textContent = env.real_money ? words.real : words.paper;
+    const real = env.real_money === true; // render passes only environments with a boolean real_money
+    e(card, 'title').textContent = real ? words.real : words.paper;
+    card.el.classList.toggle('brk-real', real);
     const state = a ? a.state : (c && c.kind === 'replace' ? 'checking' : 'none');
     const pill = e(card, 'state');
     pill.textContent = words[`state-${state}`] || words['state-unknown']; // a state this page has no word for claims nothing
     pill.classList.toggle('on', state === 'working');
     pill.classList.toggle('off', state !== 'working');
     const last4 = a ? a.key_last4 : (c && c.key_last4);
-    e(card, 'key-row').hidden = !last4;
-    e(card, 'key').textContent = last4 ? `•••• ${last4}` : '';
     const account = a ? a.account_label : (c && c.account_label);
     e(card, 'account-row').hidden = !account;
     e(card, 'account').textContent = account || '';
+    e(card, 'art-key').textContent = last4 ? `•••• ${last4}` : '';
+    // Three steps lit as a prefix, as far as the bot reports: a key saved (active, or a replacement
+    // under way), its account found, trading with it. Trading needs a working key, no removal under
+    // way, and typed environment fields: paper, or real money with live trading on in the app.
+    // The key's last four sit in the header.
+    const removing = Boolean(c) && (c.kind === 'remove_when_flat' || c.kind === 'remove_now');
+    const keySaved = Boolean(a) || (Boolean(c) && c.kind === 'replace');
+    const accountFound = keySaved && typeof account === 'string' && account !== '';
+    const trading = accountFound && state === 'working' && !removing
+      && (env.real_money === false || (real && env.live_on === true));
+    step(card, 'step-key', keySaved);
+    step(card, 'step-account', accountFound);
+    step(card, 'step-trading', trading);
     e(card, 'checked-row').hidden = !(a && readable(a.checked_at));
     e(card, 'checked').textContent = a && readable(a.checked_at) ? `${date(a.checked_at)} ET` : '';
     e(card, 'change-row').hidden = !c;
     e(card, 'change').textContent = c
       ? [words[`kind-${c.kind}`] || words['kind-other'], words[`change-${c.state}`]].filter((w) => w).join(' · ') : '';
-    e(card, 'live-row').hidden = !env.real_money;
-    e(card, 'live').textContent = env.live_on ? words['live-on'] : (env.live_ready ? words['live-ready'] : words['live-not-ready']);
-    e(card, 'real').hidden = !env.real_money;
-    e(card, 'facts').hidden = !a && !c && !env.real_money; // nothing to list for an empty paper card
+    e(card, 'live-row').hidden = !real;
+    e(card, 'live').textContent = env.live_on === true ? words['live-on'] : (env.live_ready === true ? words['live-ready'] : words['live-not-ready']);
+    e(card, 'real').hidden = !real;
+    e(card, 'facts').hidden = !a && !c && !real; // nothing to list for an empty paper card
     e(card, 'cancel').hidden = !a; // with no key the form is the card itself
-    e(card, 'risk-row').hidden = !env.real_money;
+    e(card, 'risk-row').hidden = !real;
 
     const stepping = card.flow !== null;
     const open = !e(card, 'form').hidden || !e(card, 'remove-box').hidden;
@@ -224,7 +243,7 @@
     const appKey = keyField.value.trim();
     const appSecret = secretField.value.trim();
     if (!appKey || !appSecret) { say(card, 'err-fields'); return; }
-    if (env.real_money && !e(card, 'risk').checked) { say(card, 'err-risk'); return; }
+    if (env.real_money === true && !e(card, 'risk').checked) { say(card, 'err-risk'); return; }
     quiet(card);
     card.flow = { timer: null, read: null, readUntil: 0, attempt: null, shown: false, generation: shownGeneration(env) };
     busy(card, true);
@@ -312,7 +331,7 @@
     });
     e(card, 'remove').addEventListener('click', () => {
       quiet(card);
-      e(card, 'remove-title').textContent = card.env.real_money ? words['remove-real'] : words['remove-paper'];
+      e(card, 'remove-title').textContent = card.env.real_money === true ? words['remove-real'] : words['remove-paper'];
       e(card, 'remove-box').hidden = false;
       fill(card);
     });
@@ -342,7 +361,9 @@
     const shown = [];
     const added = [];
     for (const env of doc.environments) {
-      if (!env || typeof env !== 'object' || typeof env.environment !== 'string') continue;
+      // An environment without a typed real_money claims neither paper nor real money: skipped.
+      if (!env || typeof env !== 'object' || typeof env.environment !== 'string'
+        || typeof env.real_money !== 'boolean') continue;
       let card = cards.get(env.environment);
       if (!card) {
         card = make(env);

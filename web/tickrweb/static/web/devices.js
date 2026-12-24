@@ -35,10 +35,11 @@
     const fam = family(d);
     return fam ? words[fam[1]] : words.device;
   };
-  const icon = (d) => {
-    if (d.kind === 'web') return icons.globe;
+  // The icon's name: the CSS gives each its tone (board PSiteLook).
+  const iconKey = (d) => {
+    if (d.kind === 'web') return 'globe';
     const fam = family(d);
-    return fam ? icons[fam[2]] : icons.devices;
+    return fam ? fam[2] : 'devices';
   };
   // "ios 1.0 (42)" -> "tickr.bot 1.0 (42)": the platform word is the app's, not the person's.
   const app = (d) => (d.app ? `${words['app-name']} ${d.app.replace(/^[a-z]+ /, '')}` : null);
@@ -73,7 +74,8 @@
   // A row's words, written again on every answer into the same element.
   const fill = (el, d) => {
     const k = (key) => el.querySelector(`[data-k="${key}"]`);
-    k('icon').innerHTML = icon(d);
+    k('icon').innerHTML = icons[iconKey(d)];
+    k('icon').dataset.tone = iconKey(d);
     k('name').textContent = name(d);
     if (d.this_device) {
       el.dataset.this = '1';

@@ -501,6 +501,24 @@ def test_the_phone_tab_bar_marks_the_page_and_more_for_the_menus_pages():
     assert "html:not(.js) .tabs [data-more]{display:none}" in css  # More needs app.js
 
 
+def test_broker_cards_show_three_steps_lit_from_the_bot_and_devices_get_tones():
+    root = BASE / "tickrweb"
+    page = (root / "templates/cabinet/broker.html").read_text()
+    for step in ("step-key", "step-account", "step-trading"):
+        assert f'data-e="{step}"' in page
+    js = (root / "static/web/broker.js").read_text()
+    # The steps light as a prefix; trading needs a working key, no removal under way, and typed
+    # fields: paper, or real money with live trading on in the app.
+    assert "const accountFound = keySaved && typeof account === 'string'" in js
+    assert "const trading = accountFound && state === 'working' && !removing" in js
+    assert "(env.real_money === false || (real && env.live_on === true))" in js
+    # Each step also says done / not yet to a screen reader.
+    assert page.count(' <span class="sr"></span></li>') == 3
+    assert "|| typeof env.real_money !== 'boolean') continue;" in js
+    assert 'data-k="step-done"' in page and 'data-k="step-todo"' in page
+    assert "k('icon').dataset.tone = iconKey(d);" in (root / "static/web/devices.js").read_text()
+
+
 def test_security_sums_up_how_the_account_is_protected():
     html = _owner_client("en").get("/account/2fa/").content.decode()
     hero = html.split('class="card shero')[1].split("</section>")[0]
