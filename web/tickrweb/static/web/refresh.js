@@ -148,7 +148,7 @@
     const curve = 'linear(' + points.join(',') + ')';
     return CSS.supports('animation-timing-function', curve) ? curve : 'cubic-bezier(0.2, 0.8, 0.2, 1)';
   })();
-  const ROWS = 'tr, li, .dpos';
+  const ROWS = 'tr, li, .opc';
   // Each card's key (its place and its title, never a count in its header, which changes with
   // its rows), height and row texts, before a swap.
   const cardKey = (card, i) => {

@@ -1969,3 +1969,60 @@ msgstr "No se rechazó ninguna señal."
 
 msgid "More"
 msgstr "Más"
+
+msgid "Net after fees"
+msgstr "Neto tras comisiones"
+
+msgid "Closed, before fees"
+msgstr "Cerrado, antes de comisiones"
+
+msgid "Fees"
+msgstr "Comisiones"
+
+msgid "Open, at the broker"
+msgstr "Abierto, en el bróker"
+
+msgid "1 trade · {won} won · {lost} lost"
+msgstr "1 operación · {won} ganada · {lost} perdida"
+
+msgid "{trades} trades · {won} won · {lost} lost"
+msgstr "{trades} operaciones · {won} ganadas · {lost} perdidas"
+
+msgid "No trades yet today"
+msgstr "Aún no hay operaciones hoy"
+
+msgid "{open} open · {safe} with a stop in force"
+msgstr "{open} abiertas · {safe} con un stop vigente"
+
+msgid "No open positions"
+msgstr "No hay posiciones abiertas"
+
+msgid "now {price}"
+msgstr "ahora {price}"
+
+msgid "{qty} sh @ {entry}"
+msgstr "{qty} acc. @ {entry}"
+
+msgid "stop {stop}"
+msgstr "stop {stop}"
+
+msgid "3 trades · 2 won · 1 lost"
+msgstr "3 operaciones · 2 ganadas · 1 perdida"
+
+msgid "stop $23.62"
+msgstr "stop $23.62"
+
+msgid "40 sh @ $24.18"
+msgstr "40 acc. @ $24.18"
+
+msgid "now $24.71"
+msgstr "ahora $24.71"
+
+msgid "stop $7.18"
+msgstr "stop $7.18"
+
+msgid "120 sh @ $7.41"
+msgstr "120 acc. @ $7.41"
+
+msgid "now $7.38"
+msgstr "ahora $7.38"

@@ -11,6 +11,9 @@
   const PERCENT = 100;
   const SMALL_PRICE = 1; // prices below $1 show 4 decimals, others 2 (as the apps)
   const LINES = 6; // journal lines shown, newest first (board Site2Overview)
+  const RING_GAP = 2; // Today ring: gap between the won and lost arcs, in hundredths of the circle
+  const MIN_ARC = 3; // Today ring: the shortest arc drawn for a count above zero, in hundredths
+  const LINE_PAD = 6; // a position's stop line: margin at each end, as a share (1/6) of its span
   const journal = document.querySelector('[data-journal]');
   const positions = document.querySelector('[data-positions]');
   const lim = document.querySelector('[data-limit]');
@@ -26,6 +29,7 @@
     const abs = Math.abs(n).toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     return `${n < 0 ? '−' : ''}$${abs}`;
   };
+  const signed = (v) => (v !== null && v !== undefined && Number(v) > 0 ? `+${money(v)}` : money(v)); // a result: gains carry +
   const price = (v) => {
     const n = Number(v);
     return `$${n.toFixed(n < SMALL_PRICE ? 4 : 2)}`;
@@ -48,8 +52,62 @@
     if (text !== undefined) e.textContent = text;
     return e;
   };
-  // Open positions: symbol, its stop's state, size and prices, and the broker's unrealized result
-  // (GET /account) when the broker reported the symbol; — otherwise.
+  // Today: net after fees in the ring, which shows the day's closed trades as won (green) and lost
+  // (pink) shares; beside it the closed result before fees, the fees, and what the open positions
+  // stand at with the broker (GET /account), which is not in the day's result until they close.
+  // A trade that closed flat counts as neither. Unknown amounts read as —, never as zero.
+  const fillToday = (s, account) => {
+    const net = s.result_today_net_usd; // null when the fees are not known: shown as —, never the gross
+    const netEl = f('net');
+    netEl.textContent = signed(net);
+    tone(netEl, net);
+    const won = s.trades_today.filter((t) => Number(t.result_gross_usd) > 0).length;
+    const lost = s.trades_today.filter((t) => Number(t.result_gross_usd) < 0).length;
+    const n = s.trades_today.length;
+    f('net-note').textContent = n === 0 ? words['net-none']
+      : fill(words[n === 1 ? 'net-line-one' : 'net-line'], { trades: n, won, lost });
+    const arc = (name, share, from) => {
+      const a = f(name);
+      a.style.strokeDasharray = `${share} ${PERCENT}`;
+      a.style.strokeDashoffset = `${-from}`;
+      a.style.visibility = share > 0 ? '' : 'hidden'; // a round cap paints a dot even for an empty dash
+    };
+    // The arcs share the ring less the gaps between them (two when both show), each by its count's
+    // share of all trades (flat ones leave room empty). An arc with a count above zero keeps at
+    // least MIN_ARC, and only a real overflow comes out of the larger arc, so equal counts draw
+    // equal arcs and a single won or lost trade among many still shows.
+    const both = won > 0 && lost > 0;
+    const gaps = both ? 2 * RING_GAP : 0;
+    const room = PERCENT - gaps;
+    let w = won ? Math.max(MIN_ARC, (won / n) * room) : 0;
+    let l = lost ? Math.max(MIN_ARC, (lost / n) * room) : 0;
+    const over = w + l + gaps - PERCENT;
+    if (over > 0 && w >= l) w -= over;
+    else if (over > 0) l -= over;
+    arc('won-arc', w, 0);
+    arc('lost-arc', l, w + (both ? RING_GAP : 0));
+    const gross = f('gross');
+    gross.textContent = signed(s.result_today_gross_usd);
+    tone(gross, s.result_today_gross_usd);
+    const fees = s.fees_today_usd;
+    f('fees').textContent = fees === null || fees === undefined ? '—' : money(-Number(fees)); // a cost: the bot reports it as a positive amount
+    const open = f('open');
+    const unreal = account ? account.unrealized_pl_usd : null;
+    open.textContent = signed(unreal);
+    tone(open, unreal);
+    const safe = s.positions.filter((p) => p.stop.state === 'verified' || p.stop.state === 'watched').length;
+    f('guard').textContent = s.positions.length === 0 ? words['guard-none']
+      : fill(words.guard, { open: s.positions.length, safe });
+  };
+  const tone = (node, v) => {
+    const n = v === null || v === undefined ? NaN : Number(v);
+    node.classList.toggle('neg', n < 0);
+    node.classList.toggle('pos', n > 0);
+  };
+  // Open positions, one card each: symbol and the broker's unrealized result (GET /account), the
+  // stop's state and price, and a line from the stop to the last price with the entry marked, so
+  // the room left above the stop shows at a glance. What the broker did not report reads as —
+  // and draws no line.
   const fillPositions = (s, account) => {
     const most = limit(s, 'risk.max_open_positions');
     positions.querySelector('[data-f="pos-title"]').textContent = most !== null
@@ -57,20 +115,43 @@
       : fill(words['pos-title'], { open: s.positions.length });
     const held = account ? new Map(account.positions.map((p) => [p.symbol, p])) : new Map();
     positions.querySelector('[data-f="pos-rows"]').replaceChildren(...s.positions.map((p) => {
-      const row = el('div', 'dpos');
+      const b = held.get(p.symbol);
+      const pl = b ? b.unrealized_pl_usd : null;
+      const card = el('div', 'opc');
+      tone(card, pl);
+      const head = el('div', 'h');
+      head.append(el('b', 'sym', p.symbol), el('span', 'pl num', signed(pl)));
       const chip = el('span', `badge ${p.stop.state === 'verified' ? 'green' : 'amber'}`,
         words[`stop-${p.stop.state}`] || words['stop-unknown']); // a state from a newer bot reads as unknown
-      const line = p.stop.price !== null
-        ? fill(words['pos-line'], { qty: p.quantity, entry: price(p.entry_price), stop: price(p.stop.price) })
-        : fill(words['pos-line-nostop'], { qty: p.quantity, entry: price(p.entry_price) });
-      const b = held.get(p.symbol);
-      const pnl = el('span', 'pnl num', b ? money(b.unrealized_pl_usd) : '—');
-      if (b) {
-        pnl.classList.toggle('neg', Number(b.unrealized_pl_usd) < 0);
-        pnl.classList.toggle('pos', Number(b.unrealized_pl_usd) > 0);
+      const mid = el('div', 'm');
+      mid.append(chip);
+      if (p.stop.price !== null) mid.append(el('span', 'num dim', fill(words['pos-stop'], { stop: price(p.stop.price) })));
+      card.append(head, mid);
+      const stop = p.stop.price === null ? NaN : Number(p.stop.price);
+      const entry = Number(p.entry_price);
+      const last = b && b.last_price !== null && b.last_price !== undefined ? Number(b.last_price) : NaN;
+      if (Number.isFinite(stop) && Number.isFinite(last) && Number.isFinite(entry)) {
+        // The line spans from the lowest to the highest of stop, entry and last price (a price
+        // below the stop starts it), with a margin of the same share at both ends so no mark sits
+        // on the edge.
+        const lo = Math.min(stop, last, entry);
+        const hi = Math.max(stop, last, entry);
+        const pad = (hi - lo) / LINE_PAD || entry / PERCENT;
+        const at = (v) => `${((v - lo + pad) / (hi - lo + 2 * pad)) * PERCENT}%`;
+        const line = el('div', 'oline');
+        line.setAttribute('aria-hidden', 'true');
+        const room = el('b');
+        room.style.left = at(Math.min(stop, last));
+        room.style.right = `calc(100% - ${at(Math.max(stop, last))})`;
+        const mark = (v, cls) => { const m = el('i', cls); m.style.left = at(v); return m; };
+        line.append(room, mark(stop, 'st'), mark(entry, 'en'), mark(last, 'nw'));
+        card.append(line);
       }
-      row.append(el('b', 'sym', p.symbol), chip, el('span', 'num dim', line), pnl);
-      return row;
+      const foot = el('div', 'f num');
+      foot.append(el('span', '', fill(words['pos-at'], { qty: p.quantity, entry: price(p.entry_price) })),
+        el('span', '', Number.isFinite(last) ? fill(words.now, { price: price(last) }) : ''));
+      card.append(foot);
+      return card;
     }));
     positions.querySelector('[data-f="flat"]').hidden = s.positions.length > 0;
     positions.hidden = false;
@@ -167,6 +248,7 @@
     }
     if (watch === 'account') {
       if (docs.status && docs.status.status) {
+        fillToday(docs.status.status, docs.account ? docs.account.account : null);
         fillPositions(docs.status.status, docs.account ? docs.account.account : null);
         fillLimit(docs.status.status, docs.account || null);
       }
@@ -184,12 +266,7 @@
     env.textContent = words[`env-${s.environment}`] || s.environment;
     env.className = `badge ${s.environment === 'production' ? 'amber' : 'blue'}`;
     env.hidden = false;
-    const net = s.result_today_net_usd; // null when the fees are not known: shown as —, never the gross
-    const netEl = f('net');
-    netEl.textContent = money(net);
-    netEl.classList.toggle('neg', net !== null && Number(net) < 0);
-    netEl.classList.toggle('flat', net === null || Number(net) === 0);
-    f('net-note').textContent = fill(words[s.trades_today.length === 1 ? 'net-line-one' : 'net-line'], { trades: s.trades_today.length, open: s.positions.length });
+    fillToday(s, docs.account ? docs.account.account : null);
     fillPositions(s, docs.account ? docs.account.account : null);
     fillLimit(s, docs.account || null);
     return true;
