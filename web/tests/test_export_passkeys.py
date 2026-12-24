@@ -53,7 +53,7 @@ def registration(credential_id, *, resident, backed_up):
 
 @pytest.mark.django_db
 def test_login_passkeys_are_exported_for_tickr_auth(tmp_path, capsys):
-    owner = get_user_model().objects.create_user("owner", "owner@example.com")
+    owner = get_user_model().objects.create_superuser("owner", "owner@example.com")
     login_key, login = registration(b"login-key", resident=True, backed_up=True)
     WebAuthn.add(owner, "iPhone", login)
     _, second = registration(b"second-factor", resident=False, backed_up=False)
@@ -62,7 +62,10 @@ def test_login_passkeys_are_exported_for_tickr_auth(tmp_path, capsys):
     WebAuthn.add(owner, "Old browser", undeclared)
     Authenticator.objects.create(user=owner, type=Authenticator.Type.TOTP, data={})
     out = tmp_path / "passkeys.json"
-    call_command("export_passkeys", "--out", str(out))
+    # A member's key is not written: only the owner moves.
+    member = get_user_model().objects.create_user("member", "member@example.com")
+    WebAuthn.add(member, "Mac", registration(b"member-key", resident=True, backed_up=True)[1])
+    call_command("export_passkeys", "--out", str(out), "--owner-account", "1")
     rows = json.loads(out.read_text("ascii"))
     assert stat.S_IMODE(os.stat(out).st_mode) == 0o600
     assert len(rows) == 1  # the second-factor key, the undeclared key and the TOTP stay
@@ -71,7 +74,7 @@ def test_login_passkeys_are_exported_for_tickr_auth(tmp_path, capsys):
     row = rows[0]
     assert set(row) == {"account_id", "credential_id", "user_handle", "public_key",
                         "sign_count", "backup_eligible", "passwordless"}
-    assert row["account_id"] == str(owner.pk)
+    assert row["account_id"] == "1"  # tickr-auth's id, not the site's primary key
     assert unb64(row["credential_id"]) == b"login-key"
     # The user id this site gave the passkey at registration, which it returns at sign-in.
     assert unb64(row["user_handle"]) == get_adapter().get_public_key_credential_user_entity(
@@ -85,6 +88,54 @@ def test_login_passkeys_are_exported_for_tickr_auth(tmp_path, capsys):
 def test_an_existing_file_is_never_overwritten(tmp_path):
     out = tmp_path / "passkeys.json"
     out.write_text("keep")
+    get_user_model().objects.create_superuser("owner", "owner@example.com")
     with pytest.raises(CommandError, match="exists"):
-        call_command("export_passkeys", "--out", str(out))
+        call_command("export_passkeys", "--out", str(out), "--owner-account", "1")
     assert out.read_text() == "keep"
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("admins", [0, 2])
+def test_without_exactly_one_admin_nothing_is_written(tmp_path, admins):
+    for n in range(admins):
+        get_user_model().objects.create_superuser(f"admin{n}", f"admin{n}@example.com")
+    out = tmp_path / "passkeys.json"
+    with pytest.raises(CommandError, match="the owner must be the only one"):
+        call_command("export_passkeys", "--out", str(out), "--owner-account", "1")
+    assert not out.exists()
+
+
+@pytest.mark.django_db
+def test_the_owner_is_the_one_active_admin(tmp_path):
+    """A deactivated or non-staff superuser is not an admin: it neither blocks the owner nor is
+    taken for the owner."""
+    model = get_user_model()
+    owner = model.objects.create_superuser("owner", "owner@example.com")
+    WebAuthn.add(owner, "iPhone", registration(b"owner-key", resident=True, backed_up=True)[1])
+    gone = model.objects.create_superuser("gone", "gone@example.com", is_active=False)
+    WebAuthn.add(gone, "Mac", registration(b"gone-key", resident=True, backed_up=True)[1])
+    tool = model.objects.create_superuser("tool", "tool@example.com")
+    model.objects.filter(pk=tool.pk).update(is_staff=False)
+    out = tmp_path / "passkeys.json"
+    call_command("export_passkeys", "--out", str(out), "--owner-account", "1")
+    rows = json.loads(out.read_text("ascii"))
+    assert [unb64(row["credential_id"]) for row in rows] == [b"owner-key"]
+
+
+@pytest.mark.django_db
+def test_only_a_deactivated_superuser_is_no_owner(tmp_path):
+    get_user_model().objects.create_superuser("gone", "gone@example.com", is_active=False)
+    out = tmp_path / "passkeys.json"
+    with pytest.raises(CommandError, match="the owner must be the only one"):
+        call_command("export_passkeys", "--out", str(out), "--owner-account", "1")
+    assert not out.exists()
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("account", ["", " 1", "1\n", "a/b", "1 2"])
+def test_an_account_id_outside_its_alphabet_writes_nothing(tmp_path, account):
+    get_user_model().objects.create_superuser("owner", "owner@example.com")
+    out = tmp_path / "passkeys.json"
+    with pytest.raises(CommandError, match="only letters, digits"):
+        call_command("export_passkeys", "--out", str(out), "--owner-account", account)
+    assert not out.exists()
