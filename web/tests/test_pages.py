@@ -487,6 +487,12 @@ def test_the_frame_shows_the_bot_capsule_only_where_the_page_reads_the_bot():
     assert "drop();\n      paintCap(null);" in js
 
 
+def test_the_menus_current_page_is_a_tint_without_an_edge_stripe():
+    css = (BASE / "tickrweb" / "static" / "web" / "app.css").read_text()
+    rules = [r for r in css.split("}") if ".navi[aria-current=page]" in r]
+    assert rules and all("box-shadow" not in r and "border-left" not in r for r in rules)
+
+
 def test_the_phone_tab_bar_marks_the_page_and_more_for_the_menus_pages():
     owner = _owner_client("en")
     for path in ("/app", "/app/bot", "/app/settings", "/app/apps"):

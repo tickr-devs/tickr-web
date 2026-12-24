@@ -316,7 +316,7 @@ input.code[aria-invalid=true]{animation:shake .3s cubic-bezier(.36,.07,.19,.97);
 .shell .card{gap:14px;padding:20px 22px;border-radius:20px;background:linear-gradient(180deg,var(--card2),var(--card) 120px);box-shadow:var(--cardsh)}
 .shell .cfoot{min-height:48px;margin:auto -22px -20px;padding:8px 16px 8px 22px;width:calc(100% + 44px)}
 .shell .grid2,.shell .grid3{gap:16px}
-.navi[aria-current=page]{background:color-mix(in srgb,var(--teal) 12%,transparent);color:var(--teal2);box-shadow:inset 3px 0 0 var(--teal)}
+.navi[aria-current=page]{background:color-mix(in srgb,var(--teal) 12%,transparent);color:var(--teal2)}
 @media (hover:hover) and (pointer:fine){.navi[aria-current=page]:hover{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal2)}}
 .shell .inner>.card,.shell .grid2>.card,.shell .grid3>.card{animation:card-in .6s cubic-bezier(.2,.8,.2,1) both}
 .shell .grid2>.card:nth-child(2),.shell .grid3>.card:nth-child(2){animation-delay:.05s}
