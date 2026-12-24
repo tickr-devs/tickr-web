@@ -446,6 +446,20 @@ def test_settings_show_the_use_of_each_limit_and_the_trading_day_from_the_bot():
     hide = "if (!ss || !Number.isFinite(entry) || !Number.isFinite(flat)) { card.hidden = true;"
     assert hide in js
     assert "if (!Number.isFinite(limit) || limit <= 0 || !Number.isFinite(used)) return null;" in js
+    # The marks are drawn only inside the day, with the last entry no later than the flat time.
+    assert "if (!(a <= entry && entry <= flat && flat <= z)) { card.hidden = true; return; }" in js
+    # A blank or missing loss, share count or price reads as unmeasured (limits.js), on every page.
+    limits = (BASE / "tickrweb" / "static" / "web" / "limits.js").read_text()
+    assert "const reading = (raw) => {" in limits
+    assert "window.TickrLimits = { inForce, reading };" in limits
+    assert "const finite = window.TickrLimits.reading;" in js
+    for page in ("overview.js", "bot.js"):
+        own = (BASE / "tickrweb" / "static" / "web" / page).read_text()
+        assert "const used = window.TickrLimits.reading(raw);" in own
+        assert "raw === null || raw === undefined ? NaN : Number(raw)" not in own
+    # One open position reads in the singular (Spanish agrees in number).
+    assert "words[s.positions.length === 1 ? 'open-now-one' : 'open-now']" in js
+    assert 'data-k="open-now-one"' in html
 
 
 def test_the_frame_shows_the_bot_capsule_only_where_the_page_reads_the_bot():

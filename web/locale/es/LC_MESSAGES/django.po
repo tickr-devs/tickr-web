@@ -2064,6 +2064,9 @@ msgstr "{pct} usado hoy"
 msgid "largest now {usd}"
 msgstr "la mayor ahora {usd}"
 
+msgid "1 open now"
+msgstr "1 abierta ahora"
+
 msgid "{n} open now"
 msgstr "{n} abiertas ahora"
 

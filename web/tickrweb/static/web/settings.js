@@ -107,7 +107,7 @@
   // the largest open position's cost (shares × entry) against the size cap, open positions and
   // working entries against their counts. null when the page cannot measure it.
   const inUse = (s, answer, key, p) => {
-    const finite = (v) => (v === null || v === undefined ? NaN : Number(v));
+    const finite = window.TickrLimits.reading; // a blank or missing value is unmeasured, never 0
     if (key === 'risk.max_daily_loss_usd') {
       const limit = window.TickrLimits.inForce(s, answer, key).inForce;
       const used = finite(s.realized_loss_today_usd);
@@ -124,7 +124,7 @@
     }
     const most = finite(p.value);
     if (key === 'risk.max_open_positions') {
-      return { share: most > 0 ? s.positions.length / most * PERCENT : null, text: words['open-now'].replace('{n}', s.positions.length) };
+      return { share: most > 0 ? s.positions.length / most * PERCENT : null, text: words[s.positions.length === 1 ? 'open-now-one' : 'open-now'].replace('{n}', s.positions.length) };
     }
     if (key === 'risk.max_working_entries' && Array.isArray(s.working_entries)) {
       return { share: most > 0 ? s.working_entries.length / most * PERCENT : null, text: words['working-now'].replace('{n}', s.working_entries.length) };
@@ -143,6 +143,9 @@
     const flat = at('flatten_at');
     if (!ss || !Number.isFinite(entry) || !Number.isFinite(flat)) { card.hidden = true; return; }
     const [a, ro, rc, z] = ss.t;
+    // The marks are drawn only where they are: a last entry or flat time outside the day, or an
+    // entry after the flat time, makes the day unknown rather than a mark clipped to the bar's edge.
+    if (!(a <= entry && entry <= flat && flat <= z)) { card.hidden = true; return; }
     const x = (ms) => `${Math.min(1, Math.max(0, (ms - a) / (z - a))) * PERCENT}%`;
     f('seg-pre').style.flexGrow = String(ro - a);
     f('seg-reg').style.flexGrow = String(rc - ro);

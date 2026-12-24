@@ -230,7 +230,7 @@
     const text = lim.querySelector('[data-f="ring-text"]');
     const note = lim.querySelector('[data-f="used-note"]');
     const raw = s.realized_loss_today_usd;
-    const used = raw === null || raw === undefined ? NaN : Number(raw);
+    const used = window.TickrLimits.reading(raw); // a blank or missing loss is unknown, never 0
     const share = Number.isFinite(loss) && loss > 0 && Number.isFinite(used)
       ? Math.min(PERCENT, Math.max(0, used / loss * PERCENT)) : null;
     ring.style.strokeDasharray = `${share ?? 0} ${PERCENT}`;
