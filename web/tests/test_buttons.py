@@ -29,9 +29,9 @@ def _sources():
 
 
 # Buttons that are rows or segments of other approved components, not buttons of the library:
-# the card footer row, the sign-in list row, and the segments (no class) of the language switch
-# and of the Bot page's journal filter.
-NOT_BUTTONS = {"cfoot", "rw"}
+# the card footer row, the sign-in list row, the phone tab bar's More tab, and the segments (no
+# class) of the language switch and of the Bot page's journal filter.
+NOT_BUTTONS = {"cfoot", "rw", "tab"}
 
 
 def test_no_template_or_page_uses_a_button_class_outside_the_library():

@@ -4,24 +4,24 @@
    Fonts: the system's (SF on Apple devices) with Inter and the system monospace as fallbacks; the CSP
    allows no font host, and the wordmark is drawn as paths (brand.svg). */
 :root{
-  --bg:#05070F; --side:#0A0E1E; --card:#0E1326; --deep:#0A0F20; --line:#1E2644; --line2:#2A3459; --sel:#172046;
+  --bg:#05070F; --side:#080C1A; --card:#0C1124; --card2:#10162D; --deep:#0A0F20; --line:#1E2644; --line2:#2A3459; --sel:#172046;
   --tx:#E7EAF6; --tx2:#C9CFE6; --mut:#A9B2D3; --dim:#8F99BC;
   --teal:#2DD4BF; --teal2:#5EEAD4; --green:#34D399; --green2:#6EE7B7; --pink:#F472B6; --pink2:#F9A8D4;
   --violet:#A78BFA; --violet2:#C4B5FD; --amber:#FBBF24; --amber2:#FCD34D; --blue:#60A5FA; --blue2:#93C5FD;
   --red:#F87171; --red2:#FCA5A5; --prim:#2DD4BF; --onprim:#05070F; --wmdot:#7C86A8; --tile-blue:#0A84FF; --tile-grey:#8E8E93;
   --tile-cyan:#30B0C7; --tile-orange:#FF9F0A;
-  --shadow:0 30px 80px rgba(0,0,0,.6);
+  --shadow:0 30px 80px rgba(0,0,0,.6); --cardsh:inset 0 1px 0 rgba(255,255,255,.04),0 20px 50px rgba(0,0,0,.35);
   --text:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif;
   --mono:ui-monospace,'SF Mono',SFMono-Regular,'JetBrains Mono',Menlo,monospace;
   color-scheme:dark;
 }
 @media (prefers-color-scheme:light){:root{
-  --bg:#E9EDF7; --side:#F1F4FB; --card:#FFFFFF; --deep:#F6F8FD; --line:#E3E8F2; --line2:#CFD7E8; --sel:#E3EBFF;
+  --bg:#EEF2FA; --side:#F7F9FD; --card:#FFFFFF; --card2:#F8FAFE; --deep:#F6F8FD; --line:#E3E8F2; --line2:#CFD7E8; --sel:#E3EBFF;
   --tx:#0E1430; --tx2:#262F52; --mut:#475174; --dim:#5F6A8C;
   --teal:#0EA5A0; --teal2:#0B766F; --green:#10B981; --green2:#047857; --pink:#EC4899; --pink2:#BE185D;
   --violet:#8B5CF6; --violet2:#6D28D9; --amber:#F59E0B; --amber2:#B45309; --blue:#3B82F6; --blue2:#1D4ED8;
   --red:#EF4444; --red2:#B91C1C; --prim:#0B766F; --onprim:#FFFFFF; --wmdot:#6B7493;
-  --shadow:0 1px 2px rgba(20,30,80,.06),0 18px 50px rgba(40,55,130,.16);
+  --shadow:0 1px 2px rgba(20,30,80,.06),0 18px 50px rgba(40,55,130,.16); --cardsh:0 1px 2px rgba(20,30,80,.05),0 12px 34px rgba(40,55,130,.09);
   color-scheme:light;
 }}
 *{box-sizing:border-box}
@@ -298,18 +298,17 @@ input.code[aria-invalid=true]{animation:shake .3s cubic-bezier(.36,.07,.19,.97);
 }
 @keyframes fade{from{opacity:0}}
 
-/* Site 2.0 account area (boards Site2Overview, Site2Bot, Site2Settings, Site2Apps): every signed-in
-   page. Roomier cards (radius 22), sans-serif section labels, a larger title, the selected page in
-   teal, and cards that rise in once on arrival. The entrance pages keep the sign-in look above. */
+/* Signed-in pages (mockup proposal PSiteLook, the apps' look): roomier cards (radius 20) lit from the
+   top, monospaced section labels in capitals with the teal tick, a larger title, the selected page in
+   teal with a bar, and cards that rise in once on arrival. The entrance pages keep the sign-in look above. */
 .shell .content{padding:36px 44px 72px}
 .shell .inner{max-width:1180px;gap:20px}
 .shell .h1{font-size:34px;letter-spacing:-.035em}
-.shell .lbl{font:600 12px/1.2 var(--text);letter-spacing:.12em}
-.shell .tick{display:none}
-.shell .card{gap:14px;padding:20px 22px}
+.shell .lbl{font:600 11px/1.2 var(--mono);letter-spacing:.13em}
+.shell .card{gap:14px;padding:20px 22px;border-radius:20px;background:linear-gradient(180deg,var(--card2),var(--card) 120px);box-shadow:var(--cardsh)}
 .shell .cfoot{min-height:48px;margin:auto -22px -20px;padding:8px 16px 8px 22px;width:calc(100% + 44px)}
 .shell .grid2,.shell .grid3{gap:16px}
-.navi[aria-current=page]{background:color-mix(in srgb,var(--teal) 12%,transparent);color:var(--teal2)}
+.navi[aria-current=page]{background:color-mix(in srgb,var(--teal) 12%,transparent);color:var(--teal2);box-shadow:inset 3px 0 0 var(--teal)}
 @media (hover:hover) and (pointer:fine){.navi[aria-current=page]:hover{background:color-mix(in srgb,var(--teal) 16%,transparent);color:var(--teal2)}}
 .shell .inner>.card,.shell .grid2>.card,.shell .grid3>.card{animation:card-in .6s cubic-bezier(.2,.8,.2,1) both}
 .shell .grid2>.card:nth-child(2),.shell .grid3>.card:nth-child(2){animation-delay:.05s}
@@ -399,3 +398,21 @@ html.ptr-swapped .shell .card{animation:none}
 /* Whose rule refused a signal (Bot page, Not taken): the owner's limit in blue, a bot rule muted. */
 .djr .rtag{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;border:1px solid var(--line2);color:var(--mut);font-size:11.5px;font-weight:600;line-height:1.3;white-space:nowrap;vertical-align:1px}
 .djr .rtag.mine{border-color:color-mix(in srgb,var(--blue) 55%,transparent);color:var(--blue2);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+/* The side bar's bot capsule (app/shell.html, filled by live.js): state and trading mode, lit while running. */
+.cap{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--mut)}
+.cap[hidden]{display:none}
+.cap .dot{flex:none;width:9px;height:9px;border-radius:99px;background:var(--dim)}
+.cap b{display:block;font:600 13.5px/1.2 var(--text);color:var(--tx)}
+.cap small{display:block;margin-top:2px;font:500 11.5px/1.3 var(--mono);color:var(--mut)}
+.cap[data-state=on]{border-color:color-mix(in srgb,var(--teal) 32%,transparent);background:color-mix(in srgb,var(--teal) 9%,var(--card));box-shadow:0 0 0 1px color-mix(in srgb,var(--teal) 18%,transparent),0 0 36px color-mix(in srgb,var(--teal) 14%,transparent)}
+.cap[data-state=on] .dot{background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 22%,transparent),0 0 12px var(--green)}
+/* The phone tab bar (app/shell.html): four pages and More, which opens the menu; floats above the page. */
+.tabs{display:none}
+@media (max-width:860px){
+  .shell .content{padding-bottom:112px}
+  .tabs{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;justify-content:space-around;padding:7px 6px;border-radius:26px;border:1px solid var(--line2);background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:0 16px 40px rgba(0,0,0,.35)}
+  .tabs>a,.tabs>button{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:56px;padding:7px 8px;border:0;border-radius:18px;background:transparent;color:var(--mut);font:600 10.5px/1 var(--text);cursor:pointer}
+  .tabs svg{width:21px;height:21px}
+  .tabs [aria-current=page]{background:color-mix(in srgb,var(--teal) 13%,transparent);color:var(--teal2)}
+  .tabs>a:focus-visible,.tabs>button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+}

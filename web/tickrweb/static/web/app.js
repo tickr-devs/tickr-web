@@ -48,6 +48,12 @@
   });
   bindPick(document);
 
+  // The phone tab bar's More opens the phone menu.
+  document.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', () => {
+    const menu = document.querySelector('.mtop details');
+    if (menu) { menu.open = true; menu.querySelector('summary').focus(); }
+  }));
+
   // Phone menu (a <details>): grows from its button, shrinks back on close; closes on Escape or a
   // tap outside it.
   const CLOSE_MS = 180;

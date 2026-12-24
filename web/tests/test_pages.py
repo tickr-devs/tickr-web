@@ -289,8 +289,8 @@ def test_the_settings_page_reads_the_bot_only_with_the_api_configured_and_only_f
         assert 'data-bot-api="https://api.tickr.bot"' in html
         assert html.index("web/live.js") < html.index("web/settings.js")
         assert 'aria-current="page"' in html.split("/app/settings")[1].split("</a>")[0]
-        # Read only: no form, no input, no button but the sign-in.
-        live = html.split("data-bot-api")[1]
+        # Read only: no form, no input, no button but the sign-in (the frame's tab bar follows).
+        live = html.split("data-bot-api")[1].split('<nav class="tabs"')[0]
         assert "<form" not in live and "<input" not in live and live.count("<button") == 1
         call_command("invite", "member@example.com")
         member = Client()

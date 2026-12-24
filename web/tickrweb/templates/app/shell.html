@@ -1,14 +1,23 @@
 {% extends "base.html" %}
 {% load i18n %}
-{# Every signed-in page (mockup board SiteCabinet): side bar on a computer, a top bar with the menu on a phone. #}
+{# Every signed-in page (mockup proposal PSiteLook): side bar with the bot's state on a computer; on a phone a top bar
+   with the menu and a tab bar at the bottom, as the apps. The state capsule shows on pages that read the bot (live.js
+   fills it from GET /status). #}
 {% block body %}
 <div class="shell">
 <header class="mtop"><a class="wm" href="{% url 'cabinet' %}" aria-label="tickr.bot">{% include "brand.svg" %}</a>
 <details><summary aria-label="{% translate 'Menu' %}">{% include "icons/menu.svg" %}</summary><nav class="msheet" aria-label="{% translate 'Cabinet' %}">{% include "app/nav.html" %}</nav></details></header>
-<nav class="sbar" aria-label="{% translate 'Cabinet' %}"><a class="wm" href="{% url 'cabinet' %}" aria-label="tickr.bot">{% include "brand.svg" %}</a>{% include "app/nav.html" %}</nav>
+<nav class="sbar" aria-label="{% translate 'Cabinet' %}"><a class="wm" href="{% url 'cabinet' %}" aria-label="tickr.bot">{% include "brand.svg" %}</a>{% if bot_api %}<div class="cap" data-cap hidden><span class="dot"></span><span><b data-cap-state></b><small data-cap-env></small></span><template data-cap-words><span data-k="starting">{% translate "Starting" %}</span><span data-k="running">{% translate "Running" %}</span><span data-k="stopping">{% translate "Stopping" %}</span><span data-k="stopped">{% translate "Stopped" %}</span><span data-k="unknown">{% translate "unknown" %}</span><span data-k="env-sandbox">{% translate "Paper trading" %}</span><span data-k="env-production">{% translate "Live trading" %}</span><span data-k="env-demo">{% translate "Demo" %}</span></template></div>{% endif %}{% include "app/nav.html" %}</nav>
 <main class="content"><div class="inner">
 {% include "app/messages.html" %}
 {% block content %}{% endblock %}
 </div></main>
+<nav class="tabs" aria-label="{% translate 'Cabinet' %}">
+<a href="{% url 'cabinet' %}"{% if nav_active == "/app" %} aria-current="page"{% endif %}>{% include "icons/grid.svg" %}<span>{% translate "Overview" %}</span></a>
+<a href="{% url 'bot' %}"{% if nav_active == "/app/bot" %} aria-current="page"{% endif %}>{% include "icons/bot.svg" %}<span>{% translate "Bot" %}</span></a>
+<a href="{% url 'settings' %}"{% if nav_active == "/app/settings" %} aria-current="page"{% endif %}>{% include "icons/scale.svg" %}<span>{% translate "Settings" %}</span></a>
+<a href="{% url 'apps' %}"{% if nav_active == "/app/apps" %} aria-current="page"{% endif %}>{% include "icons/apps.svg" %}<span>{% translate "Apps" %}</span></a>
+<button class="tab" type="button" data-more{% if nav_active != "/app" and nav_active != "/app/bot" and nav_active != "/app/settings" and nav_active != "/app/apps" %} aria-current="page"{% endif %}>{% include "icons/menu.svg" %}<span>{% translate "More" %}</span></button>
+</nav>
 </div>
 {% endblock %}
