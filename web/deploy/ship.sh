@@ -11,6 +11,7 @@ set -eu
 export AWS_PAGER=""
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(git -C "$here" rev-parse --show-toplevel)
+. "$here/ssm-wait.sh"
 infra="${TICKR_INFRA_DIR:-$repo/../tickr-infra}/ops/aws/web"
 if [ ! -d "$infra" ]; then
   echo "No tickr-infra clone at $infra: clone tickr-devs/tickr-infra next to this repo or set TICKR_INFRA_DIR." >&2
@@ -48,12 +49,8 @@ command_id=$(aws ssm send-command --instance-ids "$instance" \
   --parameters "commands=[\"/usr/local/bin/tickr-web-deploy $app_key $site_key\"]" \
   --query Command.CommandId --output text)
 echo "Deploying $commit (command $command_id)..."
-# The first build takes a few minutes; `aws ssm wait` gives up sooner, so poll the status.
-while :; do
-  sleep 10
-  status=$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" \
-    --query Status --output text 2>/dev/null || echo Pending)
-  case "$status" in Pending|InProgress|Delayed) ;; *) break ;; esac
-done
+# The first build takes a few minutes; `aws ssm wait` gives up sooner, so poll the status: every
+# 10 s, for at most 30 min (a first build with every image layer fetched takes well under that).
+ssm_wait "$command_id" "$instance" 10 1800
 aws ssm get-command-invocation --command-id "$command_id" --instance-id "$instance" \
   --query '[Status, StandardOutputContent, StandardErrorContent]' --output text
