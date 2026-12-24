@@ -419,8 +419,8 @@ html:not(.js) .tabs [data-more]{display:none} /* More works through app.js only 
 }
 /* Security's summary: how the account is protected, and three marks (passkey, authenticator app,
    recovery codes) lit for each one in place. */
-.shero{flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:16px;background:linear-gradient(90deg,color-mix(in srgb,var(--green) 12%,var(--card)),var(--card) 55%)}
-.shero.weak{background:linear-gradient(90deg,color-mix(in srgb,var(--amber) 12%,var(--card)),var(--card) 55%)}
+.shell .shero{flex-direction:row;align-items:center;gap:18px;flex-wrap:wrap;margin-bottom:16px;background:linear-gradient(90deg,color-mix(in srgb,var(--green) 12%,var(--card)),var(--card) 55%)}
+.shell .shero.weak{background:linear-gradient(90deg,color-mix(in srgb,var(--amber) 12%,var(--card)),var(--card) 55%)}
 .shero>.it{--itc:var(--green);width:52px;height:52px;border-radius:16px}.shero.weak>.it{--itc:var(--amber)}
 .shero>.it svg{width:24px;height:24px}
 .shero .sp{flex:1 1 240px;display:flex;flex-direction:column;gap:4px;min-width:0}

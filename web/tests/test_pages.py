@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 from allauth.mfa.models import Authenticator
+from allauth.mfa.recovery_codes.internal.auth import RecoveryCodes
 from allauth.mfa.totp.internal.auth import (
     TOTP,
     format_hotp_value,
@@ -417,4 +418,38 @@ def test_security_sums_up_how_the_account_is_protected():
     assert "Your account is protected with a passkey" in hero and "1 passkey" in hero
     assert "authenticator app off" in hero and "recovery code" not in hero
     assert hero.count('class="on"') == 1
+
+
+def _security_hero(client):
+    html = client.get("/account/2fa/").content.decode()
+    return html.split('class="card shero')[1].split("</section>")[0]
+
+
+def test_security_summary_is_well_protected_with_every_factor_and_amber_without_a_passkey():
+    client = _owner_client("en")
+    user = get_user_model().objects.get(email="owner@example.com")
+    TOTP.activate(user, generate_totp_secret())
+    RecoveryCodes.activate(user)
+    hero = _security_hero(client)
+    assert "Your account is well protected" in hero and "authenticator app on" in hero
+    assert re.search(r"\d+ recovery codes left", hero)
+    assert hero.count('class="on"') == 3 and not hero.startswith(" weak")
+    # Without a passkey: amber, the passkey mark dark, the other two still lit.
+    Authenticator.objects.filter(user=user, type=Authenticator.Type.WEBAUTHN).delete()
+    hero = _security_hero(client)
+    assert hero.startswith(" weak") and "Add a passkey to protect your account" in hero
+    assert "0 passkeys" in hero and hero.count('class="on"') == 2
+
+
+def test_security_summary_counts_in_spanish_plurals():
+    client = _owner_client("es")
+    user = get_user_model().objects.get(email="owner@example.com")
+    Authenticator.objects.create(
+        user=user, type=Authenticator.Type.WEBAUTHN, data={"name": "iPhone"}
+    )
+    TOTP.activate(user, generate_totp_secret())
+    RecoveryCodes.activate(user)
+    hero = _security_hero(client)
+    assert "2 llaves de acceso" in hero and "Su cuenta está bien protegida" in hero
+    assert re.search(r"Quedan \d+ códigos de recuperación", hero)
 
