@@ -1,7 +1,8 @@
 {% extends "base.html" %}
 {% load i18n %}
 {# Every signed-in page (mockup proposal PSiteLook): side bar with the bot's state on a computer; on a phone a top bar
-   with the menu and a tab bar at the bottom, as the apps. The state capsule shows on pages that read the bot (live.js
+   with the menu and a tab bar at the bottom, as the apps (its More, which opens the menu, needs app.js and shows only
+   with it; More is current on the pages only the menu lists). The state capsule shows on pages that read the bot (live.js
    fills it from GET /status). #}
 {% block body %}
 <div class="shell">
@@ -17,7 +18,7 @@
 <a href="{% url 'bot' %}"{% if nav_active == "/app/bot" %} aria-current="page"{% endif %}>{% include "icons/bot.svg" %}<span>{% translate "Bot" %}</span></a>
 <a href="{% url 'settings' %}"{% if nav_active == "/app/settings" %} aria-current="page"{% endif %}>{% include "icons/scale.svg" %}<span>{% translate "Settings" %}</span></a>
 <a href="{% url 'apps' %}"{% if nav_active == "/app/apps" %} aria-current="page"{% endif %}>{% include "icons/apps.svg" %}<span>{% translate "Apps" %}</span></a>
-<button class="tab" type="button" data-more{% if nav_active != "/app" and nav_active != "/app/bot" and nav_active != "/app/settings" and nav_active != "/app/apps" %} aria-current="page"{% endif %}>{% include "icons/menu.svg" %}<span>{% translate "More" %}</span></button>
+<button class="tab" type="button" data-more{% if nav_active == "/app/broker" or nav_active == "/account/2fa/" or nav_active == "/account/sessions/" or nav_active == "/app/early-access" or nav_active == "/app/people" %} aria-current="page"{% endif %}>{% include "icons/menu.svg" %}<span>{% translate "More" %}</span></button>
 </nav>
 </div>
 {% endblock %}
