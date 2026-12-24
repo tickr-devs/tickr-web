@@ -48,14 +48,9 @@
   });
   bindPick(document);
 
-  // The phone tab bar's More opens the phone menu.
-  document.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', () => {
-    const menu = document.querySelector('.mtop details');
-    if (menu) { menu.open = true; menu.querySelector('summary').focus(); }
-  }));
-
   // Phone menu (a <details>): grows from its button, shrinks back on close; closes on Escape or a
-  // tap outside it.
+  // tap outside it. The phone tab bar's More toggles it: opens it when closed, closes it when open
+  // (a tap on More is not a tap outside).
   const CLOSE_MS = 180;
   document.querySelectorAll('.mtop details').forEach(menu => {
     const summary = menu.querySelector('summary');
@@ -66,7 +61,12 @@
       setTimeout(() => { menu.open = false; menu.classList.remove('closing'); }, CLOSE_MS);
     };
     summary.addEventListener('click', (e) => { if (menu.open) { e.preventDefault(); close(); } });
-    document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target)) close(); });
+    document.querySelectorAll('[data-more]').forEach(b => b.addEventListener('click', () => {
+      if (menu.open) { close(); return; }
+      menu.open = true;
+      summary.focus();
+    }));
+    document.addEventListener('pointerdown', (e) => { if (!menu.contains(e.target) && !e.target.closest('[data-more]')) close(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { close(); summary.focus(); } });
   });
 

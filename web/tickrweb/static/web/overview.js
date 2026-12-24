@@ -18,6 +18,7 @@
   const SPARK_W = 200; // a position card's sparkline drawing width (viewBox units)
   const SPARK_H = 40; // a position card's sparkline drawing height (viewBox units)
   const EDGE = 8; // the day chart and sparkline: room left above and below the line, in viewBox units
+  const MIN_ARC = 3; // Today ring: the shortest arc drawn for a count above zero, in hundredths
   const LINE_PAD = 6; // a position's stop line: margin at each end, as a share (1/6) of its span
   const journal = document.querySelector('[data-journal]');
   const positions = document.querySelector('[data-positions]');
@@ -78,11 +79,17 @@
       a.style.strokeDashoffset = `${-from}`;
       a.style.visibility = share > 0 ? '' : 'hidden'; // a round cap paints a dot even for an empty dash
     };
-    const gap = won && lost ? RING_GAP : 0;
-    const wonShare = n ? (won / n) * PERCENT : 0;
-    const lostShare = n ? Math.max(0, (lost / n) * PERCENT - gap) : 0;
-    arc('won-arc', Math.max(0, wonShare - gap), 0);
-    arc('lost-arc', lostShare, wonShare);
+    // Each arc with a count above zero keeps at least MIN_ARC; with both, the two gaps between
+    // them come out of the larger arc, so a single won or lost trade among many still shows.
+    const both = won > 0 && lost > 0;
+    const gaps = both ? 2 * RING_GAP : 0;
+    let w = won ? Math.max(MIN_ARC, (won / n) * PERCENT) : 0;
+    let l = lost ? Math.max(MIN_ARC, (lost / n) * PERCENT) : 0;
+    const over = w + l + gaps - PERCENT;
+    if (both && w >= l) w -= Math.max(gaps, over);
+    else if (both) l -= Math.max(gaps, over);
+    arc('won-arc', w, 0);
+    arc('lost-arc', l, w + (both ? RING_GAP : 0));
     const gross = f('gross');
     gross.textContent = signed(s.result_today_gross_usd);
     tone(gross, s.result_today_gross_usd);
@@ -218,8 +225,9 @@
       const entry = Number(p.entry_price);
       const last = b && b.last_price !== null && b.last_price !== undefined ? Number(b.last_price) : NaN;
       if (Number.isFinite(stop) && Number.isFinite(last) && Number.isFinite(entry)) {
-        // The line spans from the stop to the highest of entry and last, with a margin of the same
-        // share on both ends so the stop and the price never sit on the edge.
+        // The line spans from the lowest to the highest of stop, entry and last price (a price
+        // below the stop starts it), with a margin of the same share at both ends so no mark sits
+        // on the edge.
         const lo = Math.min(stop, last, entry);
         const hi = Math.max(stop, last, entry);
         const pad = (hi - lo) / LINE_PAD || entry / PERCENT;

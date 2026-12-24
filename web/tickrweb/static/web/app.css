@@ -474,6 +474,7 @@ html.ptr-swapped .shell .card{animation:none}
 .cap[data-state=on] .dot{background:var(--green);box-shadow:0 0 0 4px color-mix(in srgb,var(--green) 22%,transparent),0 0 12px var(--green)}
 /* The phone tab bar (app/shell.html): four pages and More, which opens the menu; floats above the page. */
 .tabs{display:none}
+html:not(.js) .tabs [data-more]{display:none} /* More works through app.js only */
 @media (max-width:860px){
   .shell .content{padding-bottom:112px}
   .tabs{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:7;display:flex;justify-content:space-around;padding:7px 6px;border-radius:26px;border:1px solid var(--line2);background:color-mix(in srgb,var(--card) 80%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:0 16px 40px rgba(0,0,0,.35)}
