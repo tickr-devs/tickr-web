@@ -5,8 +5,9 @@
 // as the apps group them.
 // An event of a kind this page does not know has no line and is left out, never shown as its code.
 // The reason is the bot's cause in the page's language, from the sentences the page holds (the
-// apps' own, tickrweb/reason_words.json): every part must have a sentence with all its values, or the bot's own words
-// show, so a cause never reads half translated. Words come from the page's <template data-words>
+// apps' own, tickrweb/reason_words.json): every part must have a sentence with all its values, or
+// the bot's own words show, so a cause never reads half translated. A cause that is one machine
+// token (CODE_ONLY) shows only through its sentences, otherwise not at all. Words come from the page's <template data-words>
 // (app/journal_words.html).
 (function () {
   const SMALL_PRICE = 1; // prices below $1 show 4 decimals, others 2 (as the apps)
@@ -19,8 +20,9 @@
   const COMMAND_STEP = 'command_step'; // an emergency's step: params step, step_code and its values
   const FENCE_CAUSE = 'fence'; // a fence's own cause: params fence, fence_code and its values
   const SYMBOL_KEYED = ['foreign_position']; // fences keyed by a symbol, not a trade or order id
-  // The bot's cause is either a sentence or one machine token with no space: a stop or exit cause
-  // (stopped-out), who acted (operator), a broker status or code (REJECTED). A token is a code.
+  // The bot's cause is either a sentence or one machine token with no space: an exit's cause
+  // (stopped-out) or who cleared a fence (operator), as tickr-bot src/tickr/engine/core.py writes
+  // them, or a broker status or code (REJECTED). A token is a code.
   const CODE_ONLY = /^\S+$/;
 
   const price = (v) => {
@@ -60,8 +62,8 @@
       case 'trade-closed': return ['j-closed', 'mut', joined(e.symbol), 'exit'];
       case 'fence-set': return ['j-fence', 'amber2', joined(e.symbol, reasons && e.subject ? fenceTitle(e.subject, reasons, !e.symbol) : words['j-blocked']), 'check'];
       case 'fence-cleared': return ['j-cleared', 'green2', joined(e.symbol, reasons && e.subject ? fenceTitle(e.subject, reasons, !e.symbol) : words['j-unblocked']), 'check'];
-      case 'command-done': return ['j-done', 'green2', command(e, words, reasons), 'check'];
-      case 'command-refused': return ['j-refused', 'amber2', command(e, words, reasons), 'check'];
+      case 'command-done': return ['j-done', 'green2', command(e, reasons), 'check'];
+      case 'command-refused': return ['j-refused', 'amber2', command(e, reasons), 'check'];
       default: return null;
     }
   };
@@ -106,8 +108,8 @@
   // A command's kind in words; null for one this page does not know.
   const commandTitle = (kind, reasons) => own(reasons.command_titles, kind);
   // A command line's text: the command's title ("Other command" for a kind this page does not
-  // know), or the word "command" when the page has no titles (the Overview without the bot).
-  const command = (e, words, reasons) => (reasons ? commandTitle(e.subject, reasons) ?? reasons.other.command : words['j-command']);
+  // know). Both pages that read the bot always carry the titles.
+  const command = (e, reasons) => commandTitle(e.subject, reasons) ?? reasons.other.command;
 
   // The title a fence or command event's cause starts with, as part() writes it (a fence keyed by
   // its symbol); null for other events.
@@ -142,8 +144,9 @@
     }
     return sentence(own(reasons.prose, code), params, locale);
   };
-  // The event's cause in the page's language, the bot's own words when a part has no words here,
-  // or null when the event has no cause.
+  // The event's cause in the page's language; the bot's own words when a part has no words here,
+  // unless they are one token; null when the event has no cause, or only a token with no sentence
+  // here.
   const why = (e, reasons, locale) => {
     // The bot's own words, unless they are one token (CODE_ONLY): a code is never shown to a
     // person.

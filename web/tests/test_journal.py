@@ -97,8 +97,8 @@ def test_the_journal_reads_events_and_writes_only_text():
 def test_a_cause_that_is_one_token_never_shows():
     js = (STATIC / "journal.js").read_text()
     rule = re.search(r"const CODE_ONLY = /(.+)/;", js).group(1)
-    # The bot's tokens (events.py causes in the contract fixtures and a broker status) are codes;
-    # a sentence is shown.
+    # The bot's tokens are codes (an exit's cause and who cleared a fence, as tickr-bot
+    # src/tickr/engine/core.py writes them, and a broker status); a sentence is shown.
     for token in ("operator", "stopped-out", "REJECTED", "ORDER_REFUSED", "fence:market-feed-down"):
         assert re.fullmatch(rule, token), token
     assert not re.fullmatch(rule, "read after stop-bot cmd-7: the bot is stopping")

@@ -11,9 +11,11 @@
   const PERCENT = 100;
   const SMALL_PRICE = 1; // prices below $1 show 4 decimals, others 2 (as the apps)
   const LINES = 6; // journal lines shown, newest first (board Site2Overview)
-  // The apps' titles of fences and commands (views.cabinet), so a line names them; null: generic words.
+  // The apps' titles of fences and commands (views.cabinet, always on the live Overview), so a line
+  // names them.
   const titlesEl = document.getElementById('reason-words');
-  const titles = titlesEl ? JSON.parse(titlesEl.textContent) : null;
+  if (!titlesEl) return;
+  const titles = JSON.parse(titlesEl.textContent);
   const journal = document.querySelector('[data-journal]');
   const positions = document.querySelector('[data-positions]');
   const lim = document.querySelector('[data-limit]');
