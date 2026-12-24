@@ -271,6 +271,10 @@ def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
     mark = "{ watch: 'onboarding', path: '/account/onboarding' }"
     assert f"WATCHES = ['status', 'account', 'events', 'broker', {mark}, 'jobs'];" in overview
     assert "watches: WATCHES.slice()" in overview  # and each open position's bars (rewatch)
+    # The Today ring: equal counts draw equal arcs, only a real overflow shortens the larger one.
+    assert "const room = PERCENT - gaps;" in overview
+    assert "(won / n) * room" in overview and "(lost / n) * room" in overview
+    assert "if (over > 0 && w >= l) w -= over;" in overview
     # The tour's only write: the account's mark, once, when the account has none.
     sent = "if (marked === false) live.send('POST', '/account/onboarding/tour-seen', {})"
     assert overview.count("live.send(") == 1 and sent in overview
@@ -332,6 +336,7 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
         html = owner.get("/app").content.decode()
         assert 'data-bot-api="https://api.tickr.bot"' in html
         assert html.index("web/live.js") < html.index("web/overview.js")
+        assert html.index("web/day.js") < html.index("web/overview.js")
         assert "data-journal hidden" in html  # shown by overview.js once the day's events came
         assert "data-positions hidden" in html and "data-limit hidden" in html
         # Today: net after fees in the ring, beside it the closed result, the fees and the open
