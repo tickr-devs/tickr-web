@@ -1919,3 +1919,9 @@ msgstr "Su bot informa un estado de esta comprobación que esta página no conoc
 
 msgid "The site's pinned key for sealing broker keys cannot be read, so adding or changing a key is off. Your bot keeps the key it has."
 msgstr "La clave fija del sitio para sellar las claves del bróker no se puede leer, así que añadir o cambiar una clave está desactivado. Su bot conserva la clave que tiene."
+
+msgid "Change under way"
+msgstr "Cambio en curso"
+
+msgid "Your bot’s broker keys cannot be read right now."
+msgstr "Las claves del bróker de su bot no se pueden leer ahora mismo."

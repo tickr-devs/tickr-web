@@ -246,7 +246,7 @@ def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
         assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
     overview = (static / "overview.js").read_text()
     mark = "{ watch: 'onboarding', path: '/account/onboarding' }"
-    assert f"watches: ['status', 'account', 'events', {mark}]" in overview
+    assert f"watches: ['status', 'account', 'events', 'broker', {mark}]" in overview
     # The tour's only write: the account's mark, once, when the account has none.
     sent = "if (marked === false) live.send('POST', '/account/onboarding/tour-seen', {})"
     assert overview.count("live.send(") == 1 and sent in overview
@@ -310,12 +310,18 @@ def test_the_overview_reads_the_bot_only_with_the_api_configured_and_only_for_an
         assert html.index("web/live.js") < html.index("web/overview.js")
         assert "data-journal hidden" in html  # shown by overview.js once the day's events came
         assert "data-positions hidden" in html and "data-limit hidden" in html
+        # The Broker card (GET /broker) links to the Broker page and is shown by overview.js.
+        card = html.split("<section class=\"card\" data-broker hidden>")[1].split("</section>")[0]
+        assert 'href="/app/broker"' in card
         call_command("invite", "member@example.com")
         member = Client()
         member.force_login(get_user_model().objects.get(email="member@example.com"))
         assert b"data-bot-api" not in member.get("/app").content
     own = (BASE / "tickrweb" / "static" / "web" / "overview.js").read_text()
     assert "fetch(" not in own and "new WebSocket(" not in own and "TickrLive.start(" in own
+    # An unreadable /broker is said, never shown as no key; an unknown key state claims nothing.
+    assert "if (envs === null) said = 'brk-unreadable';" in own
+    assert "words[`brk-${a.state}`] || words['brk-unknown']" in own
 
 
 def test_the_policy_is_built_from_parts_and_the_api_origin_must_be_one_https_origin():
