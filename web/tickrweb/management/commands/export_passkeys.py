@@ -15,9 +15,13 @@ the account's primary key), `sign_count` the counter at registration (allauth ke
 one). Only public data: no private key, password, TOTP secret or session leaves the site. The
 file is created owner-only (0600) and never overwritten; nothing is printed but counts: the keys
 written and, apart, the keys left out, so the move can be checked against the passkeys the
-Security page lists. A key is left out as a second factor when its browser said it is not
-discoverable (credProps rk false), and as undeclared when its browser said nothing (no
-credProps): tickr-auth cannot tell either from a login passkey, so neither is moved.
+Security page lists. tickr-auth signs in without allowCredentials, so only a discoverable
+(resident) key works there. A key is written when its browser said it is discoverable (credProps
+rk true), or when its browser said nothing (no credProps, as some browsers do) but the
+authenticator set the backup-eligible flag (BE): a synced passkey (iCloud Keychain, Google
+Password Manager) is always discoverable. The counts name which evidence each written key had. A
+key is left out as a second factor when its browser said it is not discoverable (rk false), and
+as undeclared when its browser said nothing and the key is not backup-eligible.
 """
 
 import base64
@@ -50,21 +54,28 @@ def owner():
     return found[0]
 
 
-def export_rows(user, account_id: str) -> tuple[list[dict], int, int]:
-    """One row per passwordless WebAuthn authenticator of `user`, in creation order, under
-    tickr-auth's `account_id`, then how many keys were left out as second factors and how many
-    as undeclared."""
-    rows, second_factor, undeclared = [], 0, 0
+def export_rows(user, account_id: str) -> tuple[list[dict], dict[str, int]]:
+    """One row per discoverable WebAuthn authenticator of `user`, in creation order, under
+    tickr-auth's `account_id`, then the counts: keys written on the browser's word (`declared`),
+    keys written on the backup-eligible flag (`synced`), and keys left out as second factors
+    (`second_factor`) or with no evidence (`undeclared`)."""
+    rows = []
+    counts = dict.fromkeys(("declared", "synced", "second_factor", "undeclared"), 0)
     found = Authenticator.objects.filter(type=Authenticator.Type.WEBAUTHN, user=user)
     for authenticator in found.order_by("created_at", "id"):
         wrapped = WebAuthn(authenticator)
         if wrapped.is_passwordless is False:
-            second_factor += 1  # a second factor only; tickr-auth signs in with login passkeys
-            continue
-        if wrapped.is_passwordless is not True:
-            undeclared += 1  # the browser never said whether the key is discoverable
+            counts["second_factor"] += 1  # the browser said it is not discoverable
             continue
         data = wrapped.authenticator_data
+        backup_eligible = bool(data.flags & AuthenticatorData.FLAG.BE)
+        if wrapped.is_passwordless is True:
+            counts["declared"] += 1
+        elif backup_eligible:
+            counts["synced"] += 1  # no credProps, but a synced passkey is always discoverable
+        else:
+            counts["undeclared"] += 1  # no evidence that it is discoverable
+            continue
         credential = data.credential_data
         if credential is None:
             raise CommandError(f"passkey {authenticator.pk} has no credential data")
@@ -74,10 +85,10 @@ def export_rows(user, account_id: str) -> tuple[list[dict], int, int]:
             "user_handle": b64url(user_pk_to_url_str(user).encode("utf8")),
             "public_key": b64url(cbor.encode(dict(credential.public_key))),
             "sign_count": data.counter,
-            "backup_eligible": bool(data.flags & AuthenticatorData.FLAG.BE),
+            "backup_eligible": backup_eligible,
             "passwordless": True,
         })
-    return rows, second_factor, undeclared
+    return rows, counts
 
 
 class Command(BaseCommand):
@@ -91,7 +102,7 @@ class Command(BaseCommand):
     def handle(self, *args, out, owner_account, **options):
         if not ACCOUNT_ID.fullmatch(owner_account):
             raise CommandError("--owner-account may hold only letters, digits, - and _")
-        rows, second_factor, undeclared = export_rows(owner(), owner_account)
+        rows, counts = export_rows(owner(), owner_account)
         try:
             fd = os.open(out, os.O_CREAT | os.O_EXCL | os.O_WRONLY, EXPORT_FILE_MODE)
         except FileExistsError as error:
@@ -99,6 +110,10 @@ class Command(BaseCommand):
         with os.fdopen(fd, "w", encoding="ascii") as handle:
             json.dump(rows, handle, indent=1)
             handle.write("\n")
-        self.stdout.write(f"wrote {len(rows)} passkeys to {out} (0600)")
-        self.stdout.write(f"left out: {second_factor} second-factor keys, {undeclared} keys "
-                          "whose browser did not say they are discoverable")
+        self.stdout.write(f"wrote {len(rows)} passkeys to {out} (0600): {counts['declared']} "
+                          "that their browser said are discoverable, "
+                          f"{counts['synced']} synced passkeys (backup-eligible flag) whose "
+                          "browser did not say")
+        self.stdout.write(f"left out: {counts['second_factor']} second-factor keys, "
+                          f"{counts['undeclared']} keys whose browser did not say they are "
+                          "discoverable and that are not synced passkeys")
