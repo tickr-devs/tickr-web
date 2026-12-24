@@ -97,7 +97,7 @@
     const j = (name) => journal.querySelector(`[data-f="${name}"]`);
     const { counts, more } = window.TickrJournal.fill(j('journal'), j('journal-empty'), events,
       { words, locale, most: all ? null : LINES, group, reasons });
-    journal.querySelectorAll('[data-n]').forEach((n) => { n.textContent = events ? String(counts[n.dataset.n]) : ''; });
+    journal.querySelectorAll('[data-n]').forEach((n) => { n.textContent = counts ? String(counts[n.dataset.n]) : ''; });
     const btn = j('journal-more');
     btn.textContent = words['j-more'].replace('{count}', String(more + LINES));
     btn.hidden = more <= 0;

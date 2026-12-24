@@ -58,9 +58,13 @@
   // null when one of its values was not sent. A brace pair that is not one of its values stays.
   const fillSentence = (text, names, params, locale) => {
     if (!names.every((n) => typeof params[n] === 'string')) return null;
-    const shown = (v) => (DAY.test(v)
-      ? new Date(`${v}T00:00:00Z`).toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' })
-      : v);
+    // A day only when it is a real one (it reads back the same); anything else shows as sent.
+    const shown = (v) => {
+      if (!DAY.test(v)) return v;
+      const d = new Date(`${v}T00:00:00Z`);
+      if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== v) return v;
+      return d.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+    };
     return text.replace(/\{(\w+)(?:#([^|}]*)\|([^}]*))?\}/g, (m, name, one, other) => {
       if (!names.includes(name)) return m;
       if (one === undefined) return shown(params[name]);
@@ -95,7 +99,9 @@
   // The day's lines into `list`, newest first, and the card's note into `empty`. opts: words,
   // locale; most (lines shown, null for all); group (only that group, null for all);
   // reasons (views._reason_words: {code: [{names, text}]} in the page's language, to show each
-  // event's cause under its line; null for none). Returns the count of known lines per group and in all, for the filter's counts.
+  // event's cause under its line; null for none). Returns the count of known lines per group and
+  // in all, for the filter's counts (null when the day cannot be read or none of its events is
+  // known), and how many lines are hidden.
   const fill = (list, empty, doc, opts) => {
     const { words } = opts;
     const known = (doc && Array.isArray(doc.events) ? doc.events : [])
@@ -134,7 +140,9 @@
     else if (picked.length === 0) note = 'j-none-here';
     empty.textContent = note ? words[note] : '';
     empty.hidden = note === null;
-    return { counts, more: picked.length - shown.length };
+    // An unreadable day, or one whose events this page does not know, has no counts to show.
+    const counted = note !== 'j-unreadable' && note !== 'j-unknown';
+    return { counts: counted ? counts : null, more: picked.length - shown.length };
   };
 
   window.TickrJournal = { line, why, fill };
