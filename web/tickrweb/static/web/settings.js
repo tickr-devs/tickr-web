@@ -107,7 +107,8 @@
   // the largest open position's cost (shares × entry) against the size cap, open positions and
   // working entries against their counts. null when the page cannot measure it.
   const inUse = (s, answer, key, p) => {
-    const finite = window.TickrLimits.reading; // a blank or missing value is unmeasured, never 0
+    // A blank, missing or negative value is unmeasured (NaN), never 0 or a negative use.
+    const finite = (v) => window.TickrLimits.amount(v) ?? NaN;
     if (key === 'risk.max_daily_loss_usd') {
       const limit = window.TickrLimits.inForce(s, answer, key).inForce;
       const used = finite(s.realized_loss_today_usd);

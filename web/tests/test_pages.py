@@ -448,14 +448,15 @@ def test_settings_show_the_use_of_each_limit_and_the_trading_day_from_the_bot():
     assert "if (!Number.isFinite(limit) || limit <= 0 || !Number.isFinite(used)) return null;" in js
     # The marks are drawn only inside the day, with the last entry no later than the flat time.
     assert "if (!(a <= entry && entry <= flat && flat <= z)) { card.hidden = true; return; }" in js
-    # A blank or missing loss, share count or price reads as unmeasured (limits.js), on every page.
+    # A blank, missing or negative loss, share count or price is unmeasured (limits.js), on every
+    # page.
     limits = (BASE / "tickrweb" / "static" / "web" / "limits.js").read_text()
-    assert "const reading = (raw) => {" in limits
-    assert "window.TickrLimits = { inForce, reading };" in limits
-    assert "const finite = window.TickrLimits.reading;" in js
+    assert "return Number.isFinite(n) && n >= 0 ? n : null;" in limits
+    assert "window.TickrLimits = { inForce, amount };" in limits
+    assert "const finite = (v) => window.TickrLimits.amount(v) ?? NaN;" in js
     for page in ("overview.js", "bot.js"):
         own = (BASE / "tickrweb" / "static" / "web" / page).read_text()
-        assert "const used = window.TickrLimits.reading(raw);" in own
+        assert "const used = window.TickrLimits.amount(raw) ?? NaN;" in own
         assert "raw === null || raw === undefined ? NaN : Number(raw)" not in own
     # One open position reads in the singular (Spanish agrees in number).
     assert "words[s.positions.length === 1 ? 'open-now-one' : 'open-now']" in js
