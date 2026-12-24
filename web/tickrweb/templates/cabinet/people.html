@@ -5,11 +5,17 @@
 {% block content %}
 <div class="ph"><h1 class="h1">{% translate "People" %}</h1></div>
 <p class="lede">{% translate "Everyone with an account. Admins see Early access and People and can change roles; they open these sections only when signed in with a passkey or an authenticator app." %}</p>
-<section class="card"><div class="scroll"><table class="tb">
+<div class="bstats ptiles">
+<div class="card bst"><span class="lbl">{% translate "Accounts" %}</span><b class="num">{{ counts.all }}</b></div>
+<div class="card bst"><span class="lbl">{% translate "Admins" %}</span><b class="num">{{ admin_count }}</b></div>
+<div class="card bst"><span class="lbl">{% translate "Signed in this week" %}</span><b class="num">{{ counts.recent }}</b></div>
+<div class="card bst"><span class="lbl">{% translate "Never signed in" %}</span><b class="num{% if not counts.never %} dim{% endif %}">{{ counts.never }}</b></div>
+</div>
+<section class="card"><div class="ch">{% translate "Accounts" as t %}{% include "app/label.html" with text=t %}<span class="cn num">{{ counts.all }}</span></div><div class="scroll plist"><table class="tb">
 <thead><tr><th>{% translate "Email" %}</th><th>{% translate "Role" %}</th><th>{% translate "Passkeys" %}</th><th>{% translate "Last sign-in" %}</th><th><span class="sr">{% translate "Role" %}</span></th></tr></thead>
 <tbody>
 {% for p in people %}<tr>
-<td class="full">{{ p.email }}{% if p == user %} <span class="note">· {% translate "you" %}</span>{% endif %}</td>
+<td class="full"><span class="av" aria-hidden="true">{{ p.email|first|upper }}</span>{{ p.email }}{% if p == user %} <span class="note">· {% translate "you" %}</span>{% endif %}</td>
 <td>{% if p.is_staff and p.is_superuser %}<span class="badge teal">{% translate "Admin" %}</span>{% else %}<span class="badge">{% translate "Member" %}</span>{% endif %}</td>
 <td class="num" data-l="{% translate 'Passkeys' %}">{{ p.passkeys }}</td>
 <td class="num dim" data-l="{% translate 'Last sign-in' %}">{% if p.last_login %}{{ p.last_login|date:"M j, H:i" }} ET{% else %}{% translate "Never" %}{% endif %}</td>
