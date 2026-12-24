@@ -1919,3 +1919,28 @@ msgstr "Su bot informa un estado de esta comprobación que esta página no conoc
 
 msgid "The site's pinned key for sealing broker keys cannot be read, so adding or changing a key is off. Your bot keeps the key it has."
 msgstr "La clave fija del sitio para sellar las claves del bróker no se puede leer, así que añadir o cambiar una clave está desactivado. Su bot conserva la clave que tiene."
+
+msgid "Every step today, with its reason"
+msgstr "Cada paso de hoy, con su motivo"
+
+msgctxt "journal filter"
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "All"
+msgstr "Todo"
+
+msgid "Entries"
+msgstr "Entradas"
+
+msgid "Exits"
+msgstr "Salidas"
+
+msgid "Checks"
+msgstr "Controles"
+
+msgid "Nothing of this kind today."
+msgstr "Nada de este tipo hoy."
+
+msgid "Show all {count}"
+msgstr "Ver los {count}"

@@ -29,7 +29,8 @@ def _sources():
 
 
 # Buttons that are rows or segments of other approved components, not buttons of the library:
-# the card footer row, the sign-in list row and the language switch's segments (no class).
+# the card footer row, the sign-in list row, and the segments (no class) of the language switch
+# and of the Bot page's journal filter.
 NOT_BUTTONS = {"cfoot", "rw"}
 
 
@@ -40,7 +41,7 @@ def test_no_template_or_page_uses_a_button_class_outside_the_library():
         for button in re.findall(r"<button\b[^>]*>", text):
             found = re.search(r'class="([^"]*)"', button)
             if found is None:
-                assert 'name="language"' in button, (path, button)
+                assert 'name="language"' in button or "data-g=" in button, (path, button)
                 continue
             classes = set(found.group(1).split())
             assert classes & (LIBRARY | NOT_BUTTONS) or "{%" in found.group(1), (path, button)

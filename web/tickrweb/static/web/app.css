@@ -388,3 +388,6 @@ html.ptr-swapped .shell .card{animation:none}
 .brk-choices legend{padding:0;margin-bottom:4px;font:600 14px var(--text);color:var(--tx)}
 .brk-choice{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;cursor:pointer;font-size:14px}
 .brk-choice input{accent-color:var(--prim)}
+/* A journal line's reason, under its text (Bot page). */
+.djr .why{display:block;margin-top:2px;color:var(--dim);font-size:12.5px}
+.card>.seg,.card>.b-lnk{align-self:flex-start}
