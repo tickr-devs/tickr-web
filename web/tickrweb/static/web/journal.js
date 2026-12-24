@@ -1,7 +1,8 @@
 // tickr.bot journal lines (GET /events, day-events-v1), shared by the Overview and the Bot page:
 // each event worded as the apps' journal, its group for the Bot page's filter, and its reason.
-// The Bot page also names fences and commands by the apps' titles, and lists the day's refused
-// signals (GET /skipped, skipped-v1) grouped as the apps group them.
+// Both pages name fences and commands by the apps' titles (with `reasons`); the Bot page also
+// shows each event's cause and lists the day's refused signals (GET /skipped, skipped-v1) grouped
+// as the apps group them.
 // An event of a kind this page does not know has no line and is left out, never shown as its code.
 // The reason is the bot's cause in the page's language, from the sentences the page holds (the
 // apps' own, tickrweb/reason_words.json): every part must have a sentence with all its values, or the bot's own words
@@ -18,6 +19,9 @@
   const COMMAND_STEP = 'command_step'; // an emergency's step: params step, step_code and its values
   const FENCE_CAUSE = 'fence'; // a fence's own cause: params fence, fence_code and its values
   const SYMBOL_KEYED = ['foreign_position']; // fences keyed by a symbol, not a trade or order id
+  // The bot's cause is either a sentence or one machine token with no space: a stop or exit cause
+  // (stopped-out), who acted (operator), a broker status or code (REJECTED). A token is a code.
+  const CODE_ONLY = /^\S+$/;
 
   const price = (v) => {
     const n = Number(v);
@@ -33,7 +37,8 @@
   // One event as [tag word, tone colour, text, group]; null for a kind or leg this page does not
   // know. Groups: entry (opening a position and its stop), exit (closing it), check (the bot, its
   // fences and commands).
-  // With `reasons` (the Bot page), a fence and a command are named by their titles.
+  // With `reasons` (the Bot page and the live Overview), a fence and a command are named by their
+  // titles.
   const line = (e, words, reasons) => {
     const say = (key, p) => words[key].replace('{price}', p);
     const p = e.price !== null ? price(e.price) : null;
@@ -100,8 +105,8 @@
   };
   // A command's kind in words; null for one this page does not know.
   const commandTitle = (kind, reasons) => own(reasons.command_titles, kind);
-  // A command line's text: the command's title on the Bot page ("Other command" for a kind this
-  // page does not know), the word "command" without the titles (the Overview).
+  // A command line's text: the command's title ("Other command" for a kind this page does not
+  // know), or the word "command" when the page has no titles (the Overview without the bot).
   const command = (e, words, reasons) => (reasons ? commandTitle(e.subject, reasons) ?? reasons.other.command : words['j-command']);
 
   // The title a fence or command event's cause starts with, as part() writes it (a fence keyed by
@@ -140,7 +145,9 @@
   // The event's cause in the page's language, the bot's own words when a part has no words here,
   // or null when the event has no cause.
   const why = (e, reasons, locale) => {
-    const text = typeof e.cause === 'string' && e.cause ? e.cause : null;
+    // The bot's own words, unless they are one token (CODE_ONLY): a code is never shown to a
+    // person.
+    const text = typeof e.cause === 'string' && e.cause && !CODE_ONLY.test(e.cause) ? e.cause : null;
     const codes = Array.isArray(e.cause_codes) ? e.cause_codes : [];
     if (!codes.length || !reasons) return text;
     const parts = codes.map((c) => (c && typeof c.code === 'string'
@@ -157,7 +164,8 @@
   // reasons (views._reason_words in the page's language: prose, refusals, gates, fence_reasons as
   // {code: [{names, text}]}, refusal_titles, fence_titles, command_titles as {code: text}, other
   // as {refusal, fence, command}; with it a fence and a command are named by their titles and
-  // each event's cause shows under its line; null for neither). Returns the count of known lines per group and
+  // each event's cause shows under its line; null for neither); why (false: titles only, no
+  // causes, as the Overview). Returns the count of known lines per group and
   // in all, for the filter's counts (null when the day cannot be read or none of its events is
   // known), and how many lines are hidden.
   const fill = (list, empty, doc, opts) => {
@@ -179,7 +187,7 @@
       k.textContent = words[tag];
       const x = document.createElement('span');
       x.textContent = text;
-      let said = opts.reasons ? why(e, opts.reasons, opts.locale) : null;
+      let said = opts.reasons && opts.why !== false ? why(e, opts.reasons, opts.locale) : null;
       // A cause that starts with the title it names on the line says the rest only (as the apps).
       const lead = said ? titleOf(e, opts.reasons) : null;
       if (lead && said.startsWith(`${lead}${DETAIL_SEP}`)) said = said.slice(lead.length + DETAIL_SEP.length);
