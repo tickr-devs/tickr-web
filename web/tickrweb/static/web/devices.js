@@ -4,7 +4,11 @@
 // list. A row opens to its details and a hold to sign that device out (DELETE /devices?id=); below
 // the list a hold signs every other device out (DELETE /devices?others=1). Each is sent once, never
 // retried; the list then shows what the bot says. Rows are kept by id, so an answer that only moves
-// a time leaves an opened row, its focus and a waiting sign-out as they are. Words come from the
+// a time leaves an opened row, its focus and a waiting sign-out as they are. "Show city and IP"
+// asks the bot for a binding, has the owner confirm it with a fresh passkey at tickr-auth, and
+// trades the proof for one devices-places-v1 answer (POST /devices/places): each row then shows
+// where it signed in from and was last used from. The places live only in this page's memory and
+// are dropped when the tab is hidden; a new look needs a new passkey check. Words come from the
 // page's templates.
 (function () {
   const box = document.querySelector('[data-bot-api]');
@@ -70,6 +74,12 @@
   };
 
   const rows = new Map(); // row element by device id
+  let places = new Map(); // devices-places-v1 rows by device id, for this showing only
+
+  // "Brooklyn, New York, US · 203.0.113.7"; the address alone when the bot names no place.
+  const where = (a) => (a ? [[a.city, a.region, a.country].filter(Boolean).join(', '), a.address]
+    .filter(Boolean).join(' · ') : words.unknown);
+  const city = (a) => (a && (a.city || a.region || a.country)) || null;
 
   // A row's words, written again on every answer into the same element.
   const fill = (el, d) => {
@@ -89,6 +99,17 @@
     k('os').textContent = d.os || words.unknown;
     k('signed').textContent = d.signed_in_at ? date(d.signed_in_at) : words.unknown;
     k('active').textContent = d.last_active_at ? date(d.last_active_at) : words.never;
+    const p = places.get(d.id);
+    k('from-box').hidden = !p;
+    if (p) {
+      k('from').textContent = where(p.signed_in_from);
+      k('last-from').textContent = where(p.last_from);
+      const near = city(p.last_from) || city(p.signed_in_from);
+      if (near) k('when').textContent += ` · ${near}`;
+    } else {
+      k('from').textContent = '';
+      k('last-from').textContent = '';
+    }
   };
 
   const row = (d) => {
@@ -139,9 +160,48 @@
     return true;
   };
 
-  live = window.TickrLive.start(box, { watches: ['devices'], render });
+  let lastDocs = null;
+  const shown = (docs) => { lastDocs = docs; return render(docs); };
+  live = window.TickrLive.start(box, { watches: ['devices'], render: shown });
   ({ words } = live);
   box.addEventListener('tickr:signin', () => { failed.hidden = true; });
+  // One showing of the places: a binding from the bot, a fresh passkey for it, the proof back to
+  // the bot once. Any refusal says so and leaves the list as it was.
+  const placesBox = f('places-box');
+  const placesFailed = box.querySelector('[data-places-failed]');
+  const attribution = f('attribution');
+  const forget = () => {
+    places = new Map();
+    attribution.hidden = true;
+    if (lastDocs) render(lastDocs);
+  };
+  placesBox.querySelector('button').addEventListener('click', async (e) => {
+    const button = e.currentTarget;
+    if (button.getAttribute('aria-busy')) return; // one check at a time
+    placesFailed.hidden = true;
+    button.setAttribute('aria-busy', 'true');
+    let answer = null;
+    try {
+      const bound = await live.ask('POST', '/devices/places/challenge', {});
+      if (bound.status !== 200 || !bound.body) throw new Error('binding');
+      const { proof } = await live.placesProof(bound.body.challenge);
+      const got = await live.ask('POST', '/devices/places', { proof });
+      if (got.status === 200 && got.body && Array.isArray(got.body.places)) answer = got.body;
+    } catch (x) {
+      answer = x && x.cancelled ? false : null; // the passkey prompt was closed: no failure line
+    }
+    button.removeAttribute('aria-busy');
+    if (!answer) {
+      placesFailed.hidden = answer === false;
+      return;
+    }
+    places = new Map(answer.places.map((p) => [p.id, p]));
+    attribution.textContent = answer.attribution || '';
+    attribution.hidden = !answer.attribution;
+    if (lastDocs) render(lastDocs);
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) forget(); });
+
   const others = f('others-box').querySelector('button');
   others.addEventListener('b-held', async (e) => {
     if (await signOut(e.currentTarget, '/devices?others=1')) {
