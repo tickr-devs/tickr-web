@@ -7,6 +7,7 @@ it with the pinned key, refuses a used one, and signs in the active account whos
 is its email. The grant opens nothing at the bot, and the site never holds anything that does.
 """
 
+import hashlib
 import json
 import logging
 from datetime import UTC, datetime
@@ -31,6 +32,11 @@ TYPE = "tickr-site-grant+jwt"  # tickr-auth grant.SITE_TYPE
 USE = "site-session"  # tickr-auth grant.SITE_USE
 ALGORITHM = "RS256"  # tickr-auth grant.ALGORITHM
 REQUIRED = ["iss", "aud", "sub", "email", "iat", "exp", "jti", "token_use"]
+# A member receipt: tickr-auth's answer to a people change (invite, invite again, remove) made
+# with the owner's passkey proof, for the site's part of it (members.py).
+RECEIPT_TYPE = "tickr-member-receipt+jwt"  # tickr-auth grant.MEMBER_RECEIPT_TYPE
+RECEIPT_USE = "member-change"  # tickr-auth grant.MEMBER_RECEIPT_USE
+RECEIPT_REQUIRED = [*REQUIRED, "change", "by"]
 # The session record a site grant leaves (allauth's authentication records; roles.py).
 METHOD = SITE_GRANT_METHOD
 LONGEST_BODY = 8192  # bytes; a site grant is well under it
@@ -51,13 +57,16 @@ def _key():
         return serialization.load_pem_public_key(f.read())
 
 
-def check(token: str) -> dict:
-    """The claims of a valid, unused-so-far site grant; Refused otherwise."""
+def _verify(token, typ: str, use: str, required: list[str]) -> dict:
+    """The claims of a token tickr-auth signed with the pinned key for this site; Refused
+    otherwise. Its jti is not spent here."""
+    if not isinstance(token, str):
+        raise Refused("malformed", 400)
     try:
         header = jwt.get_unverified_header(token)
     except jwt.InvalidTokenError:
         raise Refused("malformed", 400) from None
-    if header.get("typ") != TYPE or header.get("alg") != ALGORITHM:
+    if header.get("typ") != typ or header.get("alg") != ALGORITHM:
         raise Refused("wrong_type", 401)
     try:
         claims = jwt.decode(
@@ -67,13 +76,13 @@ def check(token: str) -> dict:
             audience=settings.SITE_GRANT_AUDIENCE,
             issuer=settings.SITE_GRANT_ISSUER,
             leeway=settings.SITE_GRANT_LEEWAY_SECONDS,
-            options={"require": REQUIRED},
+            options={"require": required},
         )
     except jwt.ExpiredSignatureError:
         raise Refused("expired", 401) from None
     except jwt.InvalidTokenError:
         raise Refused("invalid", 401) from None
-    if claims["token_use"] != USE:
+    if claims["token_use"] != use:
         raise Refused("wrong_type", 401)
     if not all(isinstance(claims[k], int) for k in ("iat", "exp")) or (
         claims["exp"] - claims["iat"] > settings.SITE_GRANT_MAX_SECONDS
@@ -83,6 +92,29 @@ def check(token: str) -> dict:
     if not (_storable(email) and email.strip() and _storable(jti) and len(jti) <= JTI_LENGTH):
         raise Refused("invalid", 401)
     return claims
+
+
+def check(token: str) -> dict:
+    """The claims of a valid, unused-so-far site grant; Refused otherwise."""
+    return _verify(token, TYPE, USE, REQUIRED)
+
+
+def receipt(token, *, change: str, email: str, by: str, invite: str | None = None) -> None:
+    """Spends a tickr-auth member receipt that names this change, this person's email, the
+    signed-in admin's email as the one who made it and, for an invite, the hash of the token the
+    site mails; Refused otherwise. The site does its part of a people change only with one, so a
+    change exists here only once tickr-auth made it with the owner's passkey."""
+    claims = _verify(token, RECEIPT_TYPE, RECEIPT_USE, RECEIPT_REQUIRED)
+    named = claims["change"] == change and all(
+        isinstance(claims[k], str) and claims[k].lower() == v.lower()
+        for k, v in (("email", email), ("by", by))
+    )
+    if invite is not None:
+        named = named and claims.get("invite_sha256") == hashlib.sha256(
+            invite.encode()).hexdigest()
+    if not named:
+        raise Refused("wrong_change", 403)
+    _spend(claims)
 
 
 def _storable(value) -> bool:
@@ -137,10 +169,7 @@ def session(request):
             body = json.loads(request.body)
         except (ValueError, UnicodeDecodeError):
             raise Refused("malformed", 400) from None
-        token = body.get("site_grant") if isinstance(body, dict) else None
-        if not isinstance(token, str):
-            raise Refused("malformed", 400)
-        claims = check(token)
+        claims = check(body.get("site_grant") if isinstance(body, dict) else None)
         user = _account(claims["email"])
         _spend(claims)
     except Refused as refused:
