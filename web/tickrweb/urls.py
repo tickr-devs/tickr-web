@@ -7,6 +7,8 @@ from django.views.i18n import set_language
 from . import grants, sitegrant, views, waitlist
 
 urlpatterns = [
+    # Before allauth's URLs: its own sign-in page only leads to /login while the site grant is on.
+    path("account/login/", views.account_login),
     # An invite's link; the token is in its fragment (views.welcome). Before allauth's URLs.
     path("account/welcome", views.welcome, name="welcome"),
     path("account/", include("allauth.urls")),

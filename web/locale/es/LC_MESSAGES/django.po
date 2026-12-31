@@ -2382,3 +2382,6 @@ msgstr "Abra el enlace del correo en su teléfono, o en Safari, Chrome o Edge."
 
 msgid "Sign in with your passkey to finish it."
 msgstr "Inicie sesión con su llave de acceso para terminarla."
+
+msgid "Sign in with the passkey you just created, and the setup goes on where you stopped."
+msgstr "Inicie sesión con la llave de acceso que acaba de crear y la configuración sigue donde se quedó."

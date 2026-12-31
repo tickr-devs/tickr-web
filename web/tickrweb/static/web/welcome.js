@@ -9,8 +9,12 @@
   const api = box.dataset.botApi;
   const banner = A.banner(box);
   const create = box.querySelector('[data-create]');
-  const token = decodeURIComponent(window.location.hash.slice(1));
+  // The fragment comes off the address first, whatever it holds; a broken one is no invite.
+  const raw = window.location.hash.slice(1);
   if (window.location.hash) window.history.replaceState(null, '', window.location.pathname);
+  let token = '';
+  try { token = decodeURIComponent(raw); } catch (e) { token = ''; }
+  const canCreate = A.canPasskey();
   const gone = () => {
     banner.hide();
     box.querySelectorAll('[data-welcome]').forEach((el) => { el.hidden = true; });
@@ -18,20 +22,25 @@
     box.querySelector('[data-steps]').hidden = true;
   };
   const fail = (e) => {
-    create.disabled = false;
+    create.disabled = !canCreate;
     if (e && e.code === 'invite_refused') return gone();
+    if (!canCreate) return banner.show('unsupported');
     if (e && e.status === 429) return banner.show('busy');
     if (e && (e.status === 401 || e.status === 403)) return banner.show('refused');
     return banner.show('down');
   };
-  const begin = () => A.call(api, '/invite/register/start', { invite: token });
+  // Every start goes through here, so the invited email is shown whichever answered first.
+  const begin = async () => {
+    const r = await A.call(api, '/invite/register/start', { invite: token });
+    box.querySelector('[data-invite-email]').textContent = r.email;
+    return r;
+  };
   if (!token) { gone(); return; }
-  if (!A.canPasskey()) { banner.show('unsupported'); }
+  if (!canCreate) banner.show('unsupported');
   let ready = null; // the first options, used by the first attempt; each later one asks again
   begin().then((r) => {
     ready = r;
-    box.querySelector('[data-invite-email]').textContent = r.email;
-    create.disabled = !A.canPasskey();
+    create.disabled = !canCreate;
   }, fail);
 
   create.addEventListener('click', async () => {
@@ -44,7 +53,7 @@
     try {
       cred = await navigator.credentials.create({ publicKey: A.creationOptions(start.options) });
     } catch (e) { cred = null; }
-    if (!cred) { create.disabled = false; banner.show('cancel'); return; }
+    if (!cred) { create.disabled = !canCreate; banner.show('cancel'); return; }
     let done;
     try {
       done = await A.call(api, '/invite/register/finish', { registration: start.registration, credential: A.credentialJSON(cred) });
