@@ -518,6 +518,17 @@ html:not(.js) .tabs [data-more]{display:none} /* More works through app.js only 
 .bsteps li{font-size:12px;color:var(--mut);padding-top:12px;position:relative}
 .bsteps li::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;border-radius:99px;background:var(--line)}
 .bsteps li.on{color:var(--tx)}.bsteps li.on::before{background:linear-gradient(90deg,var(--teal),var(--green))}
+/* Connect Webull (boards broker-connect, -account, -done): the guide beside the form, then one column. */
+.brk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.brk-narrow{max-width:560px}
+.brk-how{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:how}
+.brk-how li{counter-increment:how;display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;font-size:14px;line-height:1.45;color:var(--mut)}
+.brk-how li::before{content:counter(how);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue2);font:600 12px var(--text)}
+.brk-how b{color:var(--tx);font-weight:600}
+.brk-ok{display:grid;place-items:center;width:64px;height:64px;margin:6px auto 0;border-radius:50%;color:var(--onprim);background:var(--teal)}.brk-ok svg{width:30px;height:30px}
+.brk-done h2{margin:0;text-align:center;font:700 20px/1.3 var(--text);outline:0}.brk-done>.note{margin:0;text-align:center}
+.brk-done>.b-lnk{align-self:center}
+@media (max-width:860px){.brk-grid{grid-template-columns:minmax(0,1fr)}}
 /* Device rows on Apps (board PSiteLook): each kind of device in its own tone. */
 .drow .it[data-tone]{color:#fff}
 .drow .it[data-tone=phone]{background:var(--violet)}.drow .it[data-tone=laptop]{background:var(--blue)}
