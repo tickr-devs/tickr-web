@@ -7,6 +7,8 @@ from django.views.i18n import set_language
 from . import grants, sitegrant, views, waitlist
 
 urlpatterns = [
+    # Before allauth's URLs: its own sign-in page only leads to /login while the site grant is on.
+    path("account/login/", views.account_login),
     path("account/", include("allauth.urls")),
     # After allauth's URLs, so that reverse("account_login") gives /login.
     path("login", views.login_page, name="account_login"),

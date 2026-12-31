@@ -10,7 +10,7 @@ keys. It imports nothing from `src/tickr`.
 |---|---|
 | `/`, `/how-it-works/`, … | Static marketing pages (built separately), served by Caddy |
 | `/static/` | This app's CSS and allauth's scripts (`collectstatic`), served by Caddy |
-| `/login` | Sign-in: password, passkey, or a code emailed to you |
+| `/login` | Sign-in: password, passkey, or a code emailed to you; while the site grant is on, the passkey or the backup password and authenticator code at tickr-auth (`/account/login/` then only leads here) |
 | `/account/…` | allauth: passkeys, password, emailed codes, signed-in devices |
 | `/app` | The cabinet (signed in only): Overview, Security, Devices |
 | `/app/early-access`, `/app/people` | Admin sections of the cabinet (admins only) |
@@ -80,7 +80,7 @@ start, and the bot then refuses every app sign-in until its pinned PEM is replac
 
 While `TICKR_WEB_SITE_GRANT_AUDIENCE` is set (with `TICKR_WEB_SITE_GRANT_ISSUER`), a sign-in at
 tickr-auth for the site's client also answers a site grant (`typ` tickr-site-grant+jwt, `token_use`
-site-session, `aud` that audience). `POST /api/site/session {"site_grant"}` takes it
+site-session, `aud` that audience). The sign-in page (`/login`, `static/web/signin.js`) posts it to `POST /api/site/session {"site_grant"}`
 (`tickrweb/sitegrant.py`), which checks it offline with tickr-auth's public key pinned in
 `tickrweb/keys/tickr-auth.pem` (the same file as tickr-bot's `config/signin/tickr-auth.pem`), the
 issuer, the audience and a lifetime of at most 60 seconds, refuses a grant whose `jti` it has seen

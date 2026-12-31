@@ -10,7 +10,11 @@
   const CLIENT = 'tickr-web'; // tickr-auth [grant] web_clients: the site's client id
   const SITE_HEADER = { 'X-Tickr-Web': '1' }; // the API's CSRF header for POST /web/session
   const api = box.dataset.botApi;
-  const words = JSON.parse(box.querySelector('template[data-words]').innerHTML);
+  // Each reason: <p data-k> with its title in <b> and its text in <span>, read as text.
+  const words = {};
+  box.querySelector('template[data-words]').content.querySelectorAll('[data-k]').forEach((el) => {
+    words[el.dataset.k] = [el.querySelector('b').textContent, el.querySelector('span').textContent];
+  });
   const err = box.querySelector('[data-err]');
   const first = box.querySelector('[data-step="first"]');
   const code = box.querySelector('[data-step="code"]');
@@ -66,8 +70,15 @@
         });
       } catch (e) { /* the bot's pages show their own sign-in */ }
     }
-    const next = box.dataset.next;
-    window.location.assign(next && next.startsWith('/') && !next.startsWith('//') ? next : '/app');
+    window.location.assign(sameSite(box.dataset.next) || '/app');
+  };
+  // The server already kept only a path on this site (views.safe_next); checked again here.
+  const sameSite = (next) => {
+    if (!next) return null;
+    try {
+      const u = new URL(next, window.location.origin);
+      return u.origin === window.location.origin ? u.pathname + u.search + u.hash : null;
+    } catch (e) { return null; }
   };
   const reason = (e, fallback) => {
     if (e && e.status === 429) return 'busy';
@@ -79,14 +90,20 @@
   box.querySelector('[data-passkey]').addEventListener('click', async () => {
     err.hidden = true;
     busy(true);
+    let ch;
+    try {
+      ch = await auth('/passkey/challenge', { client: CLIENT });
+    } catch (e) {
+      show(reason(e, 'refused')); // no passkey sheet was shown
+      return;
+    }
     let cred;
     try {
-      const ch = await auth('/passkey/challenge', { client: CLIENT });
       cred = await navigator.credentials.get({
         publicKey: { challenge: bytes(ch.challenge), rpId: ch.rp_id, timeout: ch.timeout_ms, userVerification: ch.user_verification },
       });
     } catch (e) {
-      show(e && e.status !== undefined ? reason(e, 'refused') : 'cancel');
+      show(e && (e.name === 'NotAllowedError' || e.name === 'AbortError') ? 'cancel' : 'down');
       return;
     }
     if (!cred) { show('cancel'); return; }
@@ -104,6 +121,8 @@
     const f = ev.currentTarget;
     try {
       const r = await auth('/password/sign-in', { email: f.email.value, password: f.password.value, client: CLIENT });
+      if (r.setup) { show('setup'); return; }
+      if (typeof r.pending !== 'string' || !r.pending) { show('down'); return; }
       pending = r.pending;
       f.password.value = '';
       first.hidden = true;

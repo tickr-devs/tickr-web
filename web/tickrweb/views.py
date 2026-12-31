@@ -22,7 +22,9 @@ from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.http import url_has_allowed_host_and_scheme, urlencode
 from django.utils.translation import get_language, ngettext
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
@@ -320,6 +322,31 @@ def set_role(request, pk):
     return redirect("people")
 
 
+def safe_next(request) -> str:
+    """The `next` of a sign-in link when it is a path on this site, else empty: a crafted link
+    (another host, a scheme, a backslash or a control character) never redirects anywhere."""
+    nxt = request.GET.get("next", "")
+    ok = (
+        nxt.startswith("/")
+        and not any(c in nxt for c in "\\\t\r\n")
+        and url_has_allowed_host_and_scheme(
+            nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure()
+        )
+    )
+    return nxt if ok else ""
+
+
+def account_login(request):
+    """/account/login/, allauth's own sign-in: while the site grant is on it only leads to /login
+    (allauth's password form must not sign in beside it); otherwise allauth's page."""
+    if not (settings.SITE_GRANT_AUDIENCE and settings.BOT_API_ORIGIN):
+        return allauth_login(request)
+    nxt = safe_next(request)
+    if not nxt:
+        return redirect("account_login")
+    return redirect(f"{reverse('account_login')}?{urlencode({'next': nxt})}")
+
+
 def login_page(request):
     """/login: while the site grant is on (and the bot's API is configured), the sign-in through
     tickr-auth (account/login_auth.html, web/signin.js); otherwise allauth's sign-in."""
@@ -332,5 +359,5 @@ def login_page(request):
     return render(
         request,
         "account/login_auth.html",
-        {"bot_api": settings.BOT_API_ORIGIN, "next": request.GET.get("next", "")},
+        {"bot_api": settings.BOT_API_ORIGIN, "next": safe_next(request)},
     )
