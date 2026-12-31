@@ -142,6 +142,13 @@ def test_nothing_changes_here_without_tickr_auths_receipt_for_that_change(owner,
     assert not mail.outbox and not EmailAddress.objects.filter(email="anna@example.com").exists()
 
 
+def test_an_invite_made_again_at_tickr_auth_opens_the_account_here(owner):
+    body = {"email": "anna@example.com", "invite": TOKEN,
+            "receipt": receipt("invite-again", "anna@example.com", TOKEN)}
+    assert _post(_client(owner), "/app/people/invite", body).status_code == 204
+    assert get_user_model().objects.get(email="anna@example.com").is_active
+
+
 def test_a_receipt_is_used_once(owner):
     client = _client(owner)
     body = {"email": "anna@example.com", "invite": TOKEN,
@@ -260,6 +267,7 @@ def test_the_people_page_runs_the_changes_through_tickr_auth(owner):
     assert f'data-url="/app/people/{removed.pk}/remove"' not in html
     assert "Removed" in html
     assert f'id="{removed.pk}-member-again"' in html
+    assert 'data-page="people"' in html and '<tr data-email="max@example.com">' in html
 
 
 def test_early_access_invites_only_through_tickr_auth(owner):
