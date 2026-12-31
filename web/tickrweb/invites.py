@@ -4,6 +4,8 @@ An invited account has a verified address and no password. Its owner signs in at
 code sent to that address, then adds a passkey and a password under /account/.
 """
 
+import uuid
+
 from allauth.account.models import EmailAddress
 from django.conf import settings
 from django.contrib.auth import get_user_model
@@ -28,8 +30,13 @@ def create_invited_account(email: str, *, staff: bool = False, superuser: bool =
         raise AlreadyHasAccount(email)
     user_model = get_user_model()
     with transaction.atomic():
+        # The username is the address unless an account that changed its address still holds it
+        # as its username; sign-in is by verified address, so the name only has to be unique.
+        username = email
+        if user_model.objects.filter(username__iexact=email).exists():
+            username = f"invited-{uuid.uuid4().hex}"
         user = user_model(
-            username=email, email=email, is_staff=staff or superuser, is_superuser=superuser
+            username=username, email=email, is_staff=staff or superuser, is_superuser=superuser
         )
         user.set_unusable_password()
         user.save()

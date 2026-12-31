@@ -91,7 +91,7 @@ def _language(email: str, body: dict) -> str:
     else the person's early-access sign-up, else the owner's page."""
     languages = {code for code, _ in settings.LANGUAGES}
     if "lang" in body:
-        if body["lang"] not in languages:
+        if not isinstance(body["lang"], str) or body["lang"] not in languages:
             raise _Refused("bad_request", 400)
         return body["lang"]
     sub = Subscriber.objects.filter(email__iexact=email).first()
