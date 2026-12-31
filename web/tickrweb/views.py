@@ -59,11 +59,14 @@ def _passkeys(user):
 @require_GET
 def cabinet(request):
     """Overview: what is real today. With the bot's API configured, an admin's browser fills the
-    bot's card there (overview.js); otherwise it stays empty until the bot reports here."""
+    bot's cards there, or its setup steps until the first start (overview.js), and a member sees
+    those steps with the server still being prepared. Without the API the card stays empty."""
     user = request.user
     live = bool(settings.BOT_API_ORIGIN) and is_admin(user)
     context = {
         "bot_api": settings.BOT_API_ORIGIN if live else "",
+        # A member whose bot has no address yet: the page says its server is being prepared.
+        "bot_wait": bool(settings.BOT_API_ORIGIN) and not live,
         "device_count": UserSession.objects.filter(user=user).count(),
         "passkey_count": _passkeys(user).count(),
         "has_totp": Authenticator.objects.filter(user=user, type=Authenticator.Type.TOTP).exists(),

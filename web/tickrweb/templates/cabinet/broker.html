@@ -1,10 +1,16 @@
 {% extends "app/shell.html" %}
 {% load i18n static %}
-{# Broker (board Site2Keys): the bot's broker key per environment (new look, board PSiteLook: a key header and three steps, key saved, account found, trading), from GET /broker on the page's live socket (views.broker, admins only, web/broker.js). With the pinned worker key (settings.BROKER_WORKER_KEY_FILE) the page also adds, replaces and removes a key: sealed in the browser, each step confirmed with a fresh passkey and sent once as POST /broker/key. Live trading is only prepared here; it is switched on in the apps. #}
+{# Broker (board Site2Keys): the bot's broker key per environment (new look, board PSiteLook: a key header and three steps, key saved, account found, trading), from GET /broker on the page's live socket (views.broker, admins only, web/broker.js). With the pinned worker key (settings.BROKER_WORKER_KEY_FILE) the page also adds, replaces and removes a key: sealed in the browser, each step confirmed with a fresh passkey and sent once as POST /broker/key. Live trading is only prepared here; it is switched on in the apps. While no paper key is connected the page is "Connect Webull" (boards broker-connect, -refused, -account, -done): how to get a key beside the form, then the account, then what comes next. #}
 {% block head_title %}{% translate "Broker" %}{% endblock %}
 {% block content %}
+<div data-head="usual">
 <div class="ph"><h1 class="h1">{% translate "Broker" %}</h1>{% if not bot_api %}{% include "app/dev.html" %}{% endif %}</div>
 <p class="lede">{% translate "Your own Webull account, connected with its key. Paper and live keys are separate, kept encrypted, and only your bot can read them. This page never shows a key again." %}</p>
+</div>
+<div data-head="first" hidden>
+<div class="ph"><h1 class="h1">{% translate "Connect Webull" %}</h1></div>
+<p class="lede">{% translate "Your own Webull account, connected with its key. The key is kept encrypted and only your bot can read it. This page never shows it again." %}</p>
+</div>
 {% if bot_api %}
 <script src="{% static 'web/live.js' %}" defer></script>
 <script src="{% static 'web/broker.js' %}" defer></script>
@@ -16,7 +22,23 @@
 <p class="ferr" data-signin-err role="alert" hidden></p>
 </section>
 <div data-live aria-busy="true" hidden>
+<div data-f="place">
+<section class="card" data-f="guide" hidden>{% translate "Get your key at Webull" as t %}{% include "app/label.html" with text=t %}
+<ol class="brk-how"><li><span>{% blocktranslate %}Log in at <a href="https://www.webull.com" target="_blank" rel="noopener">webull.com</a>, open the menu under your picture and choose <b>Developer Console</b>.{% endblocktranslate %}</span></li>
+<li><span>{% blocktranslate %}At the top left choose <b>paperTrade</b> and confirm the switch.{% endblocktranslate %}</span></li>
+<li><span>{% blocktranslate %}Open <b>API Keys</b> and press <b>Apply for OpenAPI for PaperTrade</b>. Webull approves it by itself, usually within a few minutes.{% endblocktranslate %}</span></li>
+<li><span>{% blocktranslate %}Press <b>Register an API Application</b>, give it any name and keep both permissions: <b>Market Data</b> and <b>Trading</b>.{% endblocktranslate %}</span></li>
+<li><span>{% blocktranslate %}Press <b>Generate Key</b> and copy both values here before you close the window. Webull shows them once.{% endblocktranslate %}</span></li></ol>
+</section>
 <div data-f="envs"></div>
+</div>
+<section class="card brk-narrow brk-done" data-f="done" hidden><span class="brk-ok">{% include "icons/check.svg" %}</span>
+<h2 tabindex="-1" data-f="done-title">{% translate "Webull is connected" %}</h2>
+<p class="note" data-f="done-line"></p>
+<div class="lrow"><span class="it" style="--itc:var(--violet)">{% include "icons/phone.svg" %}</span><span class="sp">{% translate "Next: the app on your iPhone or iPad" %}<small>{% translate "The bot sends its alerts there and does not start without one." %}</small></span></div>
+<a class="b-pri full" href="{% url 'apps' %}">{% include "icons/phone.svg" %}{% translate "Get the app" %}</a>
+<a class="b-lnk" href="{% url 'cabinet' %}">{% translate "To Overview" %}</a>
+</section>
 <p class="note" data-f="none" hidden>{% translate "Your bot reports no broker environments yet." %}</p>
 {% if worker_key_broken %}<p class="devnote">{% include "icons/clock.svg" %}<span>{% translate "The site's pinned key for sealing broker keys cannot be read, so adding or changing a key is off. Your bot keeps the key it has." %}</span></p>{% elif not worker_key %}<p class="devnote">{% include "icons/clock.svg" %}<span>{% translate "Adding or changing a key on this site is not switched on yet. Your bot keeps the key it has." %}</span></p>{% endif %}
 </div>
@@ -50,8 +72,9 @@
 <label class="fl">{% translate "App Key" %}<input type="text" data-e="app-key" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
 <label class="fl">{% translate "App Secret" %}<input type="password" data-e="app-secret" autocomplete="off" required></label>
 <label class="fl ck" data-e="risk-row"><input type="checkbox" data-e="risk"> <span>{% translate "I understand live trading uses real money and that losses up to my daily limit can happen on any day." %}</span></label>
-<p class="note">{% translate "Sealed in this browser for your bot's key vault before it is sent. This page cannot read it back." %}</p>
-<div class="brk-acts"><button class="b-pri" type="submit" data-e="connect"><span class="kg">{% include "icons/key.svg" %}</span>{% translate "Connect and check" %}</button><button class="b-sec" type="button" data-e="cancel">{% translate "Cancel" %}</button></div>
+<p class="note" data-e="sealed-first" hidden>{% translate "Sealed in this browser before it is sent. A passkey check follows." %}</p>
+<p class="note" data-e="sealed">{% translate "Sealed in this browser for your bot's key vault before it is sent. This page cannot read it back." %}</p>
+<div class="brk-acts"><button class="b-pri" type="submit" data-e="connect"><span class="kg">{% include "icons/key.svg" %}</span>{% translate "Connect and check" %}</button><button class="b-sec" type="button" data-e="cancel">{% translate "Cancel" %}</button><a class="b-sec" href="{% url 'cabinet' %}" data-e="later" hidden>{% translate "Later" %}</a></div>
 </form>
 <div class="brk-box" data-e="attempt" hidden>
 <p class="devnote" data-e="wait">{% include "icons/clock.svg" %}<span><b>{% translate "Approve in the Webull app" %}</b> <span data-e="wait-text"></span></span></p>
@@ -72,11 +95,12 @@
 <span data-k="remove-paper">{% translate "Remove the paper key?" %}</span><span data-k="remove-real">{% translate "Remove the live key?" %}</span>
 <span data-k="wait-text">{% translate "Webull sent a request to your phone. Approve it before {time} ET; this page updates by itself." %}</span>
 <span data-k="pending">{% translate "Checking the key with Webull…" %}</span>
+<span data-k="first-done">{% translate "Paper account {account}, key {key}. No real money." %}</span><span data-k="first-done-bare">{% translate "Paper trading, no real money." %}</span>
 <span data-k="done-key">{% translate "Key connected. The bot starts using it after its next restart." %}</span><span data-k="done-remove">{% translate "Removal requested. New entries have stopped." %}</span>
 <span data-k="err-fields">{% translate "Enter both the App Key and the App Secret." %}</span><span data-k="err-risk">{% translate "Confirm that live trading uses real money." %}</span>
 <span data-k="err-passkey">{% translate "The passkey check was cancelled. Nothing was sent." %}</span><span data-k="err-grant">{% translate "The passkey check did not go through. Nothing was sent." %}</span>
 <span data-k="err-lost">{% translate "No clear answer came. The page shows what your bot says now; nothing is sent again." %}</span><span data-k="err-other">{% translate "Your bot could not take this step. Nothing was changed." %}</span><span data-k="err-unknown">{% translate "Your bot refused this step for a cause this page does not know." %}</span><span data-k="att-unknown">{% translate "Your bot reports a state of this check that this page does not know. The page keeps reading what it says." %}</span>
-<span data-k="err-key_refused">{% translate "Webull refused this key. Check it on the Webull developer page." %}</span><span data-k="err-key_malformed">{% translate "This does not look like a Webull key. Check both fields." %}</span>
+<span data-k="err-key_refused">{% translate "Webull refused this key. Check both values, or press Reset Key at Webull and enter the new ones." %}</span><span data-k="err-key_malformed">{% translate "This does not look like a Webull key. Check both fields." %}</span>
 <span data-k="err-no_account">{% translate "This key reaches no account the bot can trade." %}</span><span data-k="err-not_approved">{% translate "The request was not approved in the Webull app in time. Try again." %}</span>
 <span data-k="err-not_chosen">{% translate "No account was picked in time. Try again." %}</span><span data-k="err-replaced">{% translate "A newer key was entered since. This one was dropped." %}</span>
 <span data-k="err-broker_silent">{% translate "Webull did not answer in time. Try again later." %}</span><span data-k="err-key_changed">{% translate "The key changed since this page read it. Look again and retry." %}</span>
