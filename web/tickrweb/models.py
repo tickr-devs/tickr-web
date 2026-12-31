@@ -20,3 +20,14 @@ class Subscriber(models.Model):
 
     def __str__(self):
         return self.email
+
+
+class UsedSiteGrant(models.Model):
+    """The `jti` of a tickr-auth site grant this site has already opened a session with, kept
+    until the grant would have expired, so each grant opens one session only. No personal data."""
+
+    jti = models.CharField(max_length=128, unique=True)
+    expires_at = models.DateTimeField(db_index=True)
+
+    def __str__(self):
+        return self.jti

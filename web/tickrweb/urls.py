@@ -5,7 +5,7 @@ from allauth.account.views import login
 from django.urls import include, path
 from django.views.i18n import set_language
 
-from . import grants, views, waitlist
+from . import grants, sitegrant, views, waitlist
 
 urlpatterns = [
     path("account/", include("allauth.urls")),
@@ -27,6 +27,8 @@ urlpatterns = [
     path("api/waitlist/unsubscribe", waitlist.unsubscribe, name="waitlist_unsubscribe"),
     # The apps' native sign-in (tickrweb/grants.py): allauth's headless API, then a bot grant.
     path("api/auth/", include("allauth.headless.urls")),
+    # One passkey opens the site: tickr-auth's site grant becomes a session (tickrweb/sitegrant.py).
+    path("api/site/session", sitegrant.session, name="site_session"),
     path("api/app/bot-grant", grants.bot_grant, name="bot_grant"),
     path("api/app/grant-key.pem", grants.grant_key, name="grant_key"),
     path(

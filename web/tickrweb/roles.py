@@ -22,6 +22,9 @@ from .mail import failure_summary, styled_email
 log = logging.getLogger(__name__)
 
 STRONG_FACTORS = (Authenticator.Type.WEBAUTHN, Authenticator.Type.TOTP)
+# The record a tickr-auth site grant leaves (tickrweb/sitegrant.py METHOD): tickr-auth signs one
+# only after a passkey, or a password and an authenticator code.
+SITE_GRANT_METHOD = "tickr-auth"
 
 
 class LastAdmin(Exception):
@@ -37,9 +40,14 @@ def has_strong_factor(user) -> bool:
 
 
 def signed_in_with_a_strong_factor(request) -> bool:
-    """This session was signed in with a passkey or an authenticator app, not a mailbox."""
+    """This session was signed in with a passkey or an authenticator app (here or at tickr-auth),
+    not a mailbox."""
     records = get_authentication_records(request, request.user)
-    return any(r.get("method") == "mfa" and r.get("type") in STRONG_FACTORS for r in records)
+    return any(
+        (r.get("method") == "mfa" and r.get("type") in STRONG_FACTORS)
+        or r.get("method") == SITE_GRANT_METHOD
+        for r in records
+    )
 
 
 def is_admin(user) -> bool:
