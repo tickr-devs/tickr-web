@@ -8,7 +8,6 @@ from datetime import timedelta
 from functools import cache, wraps
 from pathlib import Path
 
-from allauth.account.models import EmailAddress
 from allauth.account.views import login as allauth_login
 from allauth.mfa.models import Authenticator
 from allauth.usersessions.models import UserSession
@@ -29,7 +28,7 @@ from django.utils.translation import get_language, ngettext
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .invites import invite
+from .invites import account_addresses, invite
 from .mail import failure_summary
 from .models import Subscriber
 from .roles import (
@@ -74,7 +73,7 @@ def cabinet(request):
     if is_admin(user):
         context["waiting_count"] = (
             Subscriber.objects.filter(confirmed_at__isnull=False)
-            .exclude(email__in=EmailAddress.objects.values("email"))
+            .exclude(email__in=account_addresses().values("email"))
             .count()
         )
         context["people_count"] = get_user_model().objects.filter(is_active=True).count()
@@ -218,11 +217,7 @@ def admin_only(view):
 @require_http_methods(["GET", "POST"])
 def early_access(request):
     """The early-access list; confirmed addresses without an account can be invited."""
-    # Verified addresses only: an unverified one (any signed-in person can add one) is no account.
-    registered = {
-        e.lower()
-        for e in EmailAddress.objects.filter(verified=True).values_list("email", flat=True)
-    }
+    registered = {e.lower() for e in account_addresses().values_list("email", flat=True)}
     if request.method == "POST" and members_on():
         # Invites go through tickr-auth there (web/members.js, tickrweb/members.py).
         return HttpResponse(status=405, headers={"Allow": "GET"})

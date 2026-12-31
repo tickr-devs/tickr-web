@@ -92,17 +92,18 @@
         // Invited: the row is done, so a retry after a later failure starts with the next one.
         if (p.row) { p.row.checked = false; before.set(p.row, true); }
       }
-      window.location.assign(window.location.href);
+      window.location.replace(window.location.href.split('#')[0]);
     });
   }
-  // A new load, never reload(): a reload may bring back the controls this script disabled.
+  // A new load, never reload() (it may bring back the controls this script disabled), and
+  // without the fragment (a same-address navigation with one only scrolls).
   // The hold buttons' b-held event bubbles to the wrapper that names the change and the person.
   box.querySelectorAll('[data-member]').forEach((b) => b.addEventListener('b-held', async (ev) => {
     banner.hide();
     busy(true);
     try {
       await change(b.dataset.member, b.dataset.email, b.dataset.url);
-      window.location.assign(window.location.href);
+      window.location.replace(window.location.href.split('#')[0]);
     } catch (e) {
       busy(false);
       say(e);
