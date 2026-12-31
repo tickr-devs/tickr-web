@@ -81,9 +81,11 @@
   // The page around the cards: "Connect Webull" while the first paper key is being connected.
   const layout = () => {
     const paper = cards.get(paperName);
-    if (!paper) return; // its card is not made yet: render lays out once all are
+    // A named card not made yet: render lays out once all are. With no paper environment the page
+    // goes back to its usual look.
+    if (paperName !== null && !paper) return;
     document.querySelectorAll('[data-head]').forEach((h) => { h.hidden = (h.dataset.head === 'first') !== first; });
-    const guide = first && !connected && !e(paper, 'form').hidden;
+    const guide = first && !connected && Boolean(paper) && !e(paper, 'form').hidden;
     f('guide').hidden = !guide;
     f('place').classList.toggle('brk-grid', guide);
     f('place').classList.toggle('brk-narrow', first && !guide);
@@ -91,7 +93,7 @@
     const done = f('done');
     const appears = connected && done.hidden;
     done.hidden = !connected;
-    if (!connected) return;
+    if (!connected || !paper) return;
     const key = paper.env.active || paper.env.change;
     f('done-line').textContent = key && key.account_label && key.key_last4
       ? words['first-done'].replace('{account}', () => key.account_label).replace('{key}', () => `•••• ${key.key_last4}`)

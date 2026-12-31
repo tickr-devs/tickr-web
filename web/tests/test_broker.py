@@ -193,7 +193,9 @@ def test_the_first_key_is_called_connected_only_when_its_account_was_picked(work
 
 def test_the_look_waits_for_the_paper_card_and_a_picks_error_stays():
     # Live may be listed before paper: the layout runs again once every card is made.
-    assert "if (!paper) return;" in _body("layout")
+    assert "if (paperName !== null && !paper) return;" in _body("layout")
+    # An answer without a paper environment puts the usual look back.
+    assert "first && !connected && Boolean(paper) && " in _body("layout")
     render = _body("render")
     assert render.index("cards.set(env.environment, card);") < render.index("    layout();")
     # The accounts clear the "checking" line once, when they first show; a later read does not wipe
