@@ -108,6 +108,10 @@ def test_the_email_matches_without_case():
         (lambda: grant(email=""), "invalid"),
         (lambda: grant(jti=""), "invalid"),
         (lambda: grant(jti="j" * 129), "invalid"),
+        (lambda: grant(jti="j\x00"), "invalid"),
+        (lambda: grant(email="a\x00@example.com"), "invalid"),
+        (lambda: grant(jti="j\ud800"), "invalid"),
+        (lambda: grant(email="a\ud800@example.com"), "invalid"),
         (lambda: "not.a.token", "malformed"),
     ],
 )
