@@ -171,20 +171,33 @@ def test_without_a_paper_key_the_page_guides_to_one(worker_key):
     # The guide starts only with a paper environment that has neither a key nor a change, and ends
     # with a key there, unless this visit connected it.
     render = _body("render")
-    assert "find((env) => env && env.real_money === false)" in render
+    assert "const paper = envs.find((env) => !env.real_money);" in render
+    assert "typeof env.environment === 'string' && typeof env.real_money === 'boolean'" in render
     assert "else if (!paper.active && !paper.change) first = true;" in render
     assert "if (!workerKey || !owner || !paper) first = false;" in render
 
 
 def test_the_first_key_is_called_connected_only_when_its_account_was_picked(worker_key):
-    assert re.findall(r"connected = (\w+);", JS) == ["false", "true", "false"]
+    assert re.findall(r"connected = (\w+);", JS) == ["false", "true", "false", "false"]
     assert "connected = true;" in _body("firstPicked")
     assert "firstPicked(card);" in _body("choose")
     assert "if (att.state === 'selected') firstPicked(card);" in _body("showAttempt")
-    # A key Webull refuses afterwards is not called connected.
-    assert "paper.active.state === 'refused')) connected = false;" in _body("render")
-    # No local name hides it: choose() has its own radio button to read.
-    assert "const firstPicked" not in _body("choose")
+    # A key refused or removed afterwards, or in a state this page does not know, is not called so.
+    assert "if (!paper || !holdsKey(paper)) connected = false;" in _body("render")
+    assert "env.active.state === 'working' || env.active.state === 'checking'" in JS
+    assert "env.change.kind === 'replace' && env.change.state !== 'refused'" in JS
     done = _page(_owner_client("en"), worker_key)
     done = done[done.index('data-f="done"'):done.index("</section>", done.index('data-f="done"'))]
     assert 'href="/app/apps"' in done and 'href="/app"' in done
+
+
+def test_the_look_waits_for_the_paper_card_and_a_picks_error_stays():
+    # Live may be listed before paper: the layout runs again once every card is made.
+    assert "if (!paper) return;" in _body("layout")
+    render = _body("render")
+    assert render.index("cards.set(env.environment, card);") < render.index("    layout();")
+    # The accounts clear the "checking" line once, when they first show; a later read does not wipe
+    # what a cancelled passkey or a lost answer said.
+    shown = _body("showAttempt")
+    assert shown.count("quiet(card)") == 2 and "if (waiting) quiet(card);" in shown
+    assert shown.index("quiet(card); //") < shown.index("e(card, 'choices').hidden")

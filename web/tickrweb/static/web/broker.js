@@ -47,6 +47,7 @@
   let live = null;
   let owner = null; // the tickr.bot account the key is sealed for (GET /broker `owner`)
   const cards = new Map(); // environment -> { el, env, flow }
+  let paperName = null; // the paper environment in the last answer
   let first = false; // the paper environment had no key when this page began to connect one
   let connected = false; // that key's account was picked in this visit
 
@@ -65,6 +66,10 @@
   };
   // The generation the page shows: a grant names it as an integer, or null with no key connected.
   const shownGeneration = (env) => (env.active ? env.active.generation : null);
+  // Whether the environment still has the key this page connected: one that works or is being
+  // checked, or a first one on its way.
+  const holdsKey = (env) => (env.active ? env.active.state === 'working' || env.active.state === 'checking'
+    : Boolean(env.change) && env.change.kind === 'replace' && env.change.state !== 'refused');
   const canChange = (env) => Boolean(workerKey && owner && !env.change);
 
   // A step's state: the bar's colour and, for screen readers, a hidden word (done / not yet).
@@ -75,8 +80,9 @@
   };
   // The page around the cards: "Connect Webull" while the first paper key is being connected.
   const layout = () => {
+    const paper = cards.get(paperName);
+    if (!paper) return; // its card is not made yet: render lays out once all are
     document.querySelectorAll('[data-head]').forEach((h) => { h.hidden = (h.dataset.head === 'first') !== first; });
-    const paper = [...cards.values()].find((c) => c.env.real_money === false);
     const guide = first && !connected && !e(paper, 'form').hidden;
     f('guide').hidden = !guide;
     f('place').classList.toggle('brk-grid', guide);
@@ -200,9 +206,10 @@
         row.append(r, t);
         return row;
       }));
+      quiet(card); // "Checking the key" is over; what a pick says later stays
     }
     e(card, 'choices').hidden = choices.length === 0;
-    if (waiting || choices.length) quiet(card);
+    if (waiting) quiet(card);
     if (att.state === 'pending' || att.state === 'valid') { flow.attempt = att.attempt_id; return true; }
     if (!SETTLED.has(att.state)) { say(card, 'att-unknown', 'msg'); return true; } // follow on until the read grant ends
     e(card, 'attempt').hidden = true;
@@ -395,18 +402,20 @@
   const render = (doc) => {
     if (!doc || typeof doc !== 'object' || !Array.isArray(doc.environments)) return false;
     owner = typeof doc.owner === 'string' && doc.owner !== '' ? doc.owner : null;
-    const paper = doc.environments.find((env) => env && env.real_money === false);
-    const held = paper && cards.get(paper.environment);
+    // An environment without a typed real_money claims neither paper nor real money: skipped.
+    const envs = doc.environments.filter((env) => env && typeof env === 'object'
+      && typeof env.environment === 'string' && typeof env.real_money === 'boolean');
+    const paper = envs.find((env) => !env.real_money);
+    paperName = paper ? paper.environment : null;
+    const held = cards.get(paperName);
+    if (!paper || !holdsKey(paper)) connected = false; // refused, removed or unknown since: said by its card
     if (!workerKey || !owner || !paper) first = false;
     else if (!paper.active && !paper.change) first = true;
     else if (!connected && !(held && held.flow)) first = false;
-    if (!first || (paper.active && paper.active.state === 'refused')) connected = false;
+    if (!first) connected = false;
     const shown = [];
     const added = [];
-    for (const env of doc.environments) {
-      // An environment without a typed real_money claims neither paper nor real money: skipped.
-      if (!env || typeof env !== 'object' || typeof env.environment !== 'string'
-        || typeof env.real_money !== 'boolean') continue;
+    for (const env of envs) {
       let card = cards.get(env.environment);
       if (!card) {
         card = make(env);
@@ -417,6 +426,7 @@
       fill(card);
       shown.push(card.el);
     }
+    layout();
     // Only a card that is new or out of place moves, and only a card that is gone leaves: moving a
     // card would take the focus out of a key field or end a hold under way.
     const list = f('envs');
