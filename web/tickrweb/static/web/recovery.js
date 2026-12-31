@@ -2,7 +2,9 @@
 // recover_cancel.html; mockup row ideas-signup-recovery). A link's token is taken from the fragment
 // and off the address at once, and kept only in this page's memory. A start or cancel link acts
 // only from here, after the page loaded: a mail scanner that opens the link changes nothing.
-// Every request is sent once; a failure shows one reason from the page's words.
+// Every request is sent once, except the reset's sign-in, which is sent again while the trading
+// API takes the password change (revocation_pending); a failure shows one reason from the page's
+// words.
 (function () {
   const box = document.getElementById('ra');
   if (!box) return;
@@ -26,7 +28,7 @@
   };
   const fail = (e, refused) => {
     busy(false);
-    if (e && e.code === refused) return state('gone');
+    if (e && refused && e.code === refused) return state('gone');
     if (e && e.code && banner.words[e.code]) return banner.show(e.code);
     if (e && e.status === 429) return banner.show('busy');
     return banner.show('down');
@@ -55,7 +57,7 @@
         box.querySelectorAll('[data-sent-to]').forEach((el) => { el.textContent = email; });
         state('sent');
       } catch (e) {
-        fail(e, null);
+        fail(e);
       }
     });
   };
@@ -114,7 +116,8 @@
       pw.password.value = ''; pw.repeat.value = '';
       try {
         const opened = await A.openSessions(api, box.dataset.csrf, await signIn(r.sign_in));
-        if (opened !== 'ok') { busy(false); banner.show(opened); return; }
+        // The password is changed: if the site's session did not open, signing in is the way on.
+        if (opened !== 'ok') { window.location.assign('/login'); return; }
         state('done');
       } catch (e) {
         // The password is changed either way; signing in again is the way on.
@@ -146,16 +149,27 @@
         const s = Math.max(0, Math.round((until - Date.now()) / 1000));
         left.textContent = left.dataset.hm.replace('{h}', String(Math.floor(s / 3600))).replace('{m}', String(Math.floor((s % 3600) / 60)));
       };
-      busy(true);
-      A.call(api, '/recovery/start', { recovery: token }).then((r) => {
-        if (r.state === 'ready') { state('ready'); return; }
-        until = Date.now() + r.seconds_left * 1000;
-        const when = new Date(r.opens_at).toLocaleString(document.documentElement.lang || undefined, { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
-        opens.textContent = opens.dataset.text.replace('{when}', when);
-        tick();
-        setInterval(tick, MINUTE_MS);
-        state('waiting');
-      }, (e) => fail(e, 'recovery_refused'));
+      // The start link: a state of its own from the first moment (never the request form), and
+      // a retry that sends the start again with the token kept here.
+      const start = () => {
+        state('working');
+        busy(true);
+        A.call(api, '/recovery/start', { recovery: token }).then((r) => {
+          if (r.state === 'ready') { state('ready'); return; }
+          until = Date.now() + r.seconds_left * 1000;
+          const when = new Date(r.opens_at).toLocaleString(document.documentElement.lang || undefined, { weekday: 'long', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+          opens.textContent = opens.dataset.text.replace('{when}', when);
+          tick();
+          setInterval(tick, MINUTE_MS);
+          state('waiting');
+        }, (e) => {
+          if (e && e.code === 'recovery_refused') { state('gone'); return; }
+          state('retry');
+          fail(e);
+        });
+      };
+      box.querySelector('[data-retry]').addEventListener('click', start);
+      start();
     }
   }
 
@@ -168,7 +182,7 @@
       } catch (e) {
         if (e && e.code === 'recovery_refused') { state('gone'); return; }
         state('retry');
-        fail(e, null);
+        fail(e);
       }
     };
     box.querySelector('[data-cancel]').addEventListener('click', cancel);

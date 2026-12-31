@@ -12,7 +12,7 @@
 <div class="frow"><span class="it" style="--itc:var(--tile-blue)">{% include "icons/mail.svg" %}</span><label class="sr" for="fp-email">{% translate "Email" %}</label><input type="email" id="fp-email" name="email" placeholder="{% translate 'Email' %}" autocomplete="username" required></div>
 <button class="b-pri" type="submit">{% translate "Send reset link" %}</button>
 </form>
-<p class="hint">{% translate "Still have your passkey? Sign in with it and change the password under Security. No reset link is needed." %}</p>
+<p class="hint">{% translate "Still have your passkey? Sign in with it. No reset link is needed." %}</p>
 </section>
 <section class="card mcard" data-state="sent" hidden><div class="pkart">{% include "icons/mail.svg" %}</div><div class="who"><span class="it" style="--itc:var(--tile-blue)">{% include "icons/mail.svg" %}</span><span class="em" data-sent-to></span></div><p class="pkp">{% translate "No email after a few minutes? Check spam, or ask for a new link in 5 minutes." %}</p><a class="b-sec" href="{% url 'account_login' %}">{% translate "Back to sign in" %}</a></section>
 {% include "account/_auth_words.html" %}

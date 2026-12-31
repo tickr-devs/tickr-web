@@ -13,6 +13,8 @@ over, with Cancel. web/recovery.js.{% endcomment %}
 <div class="head" data-state="waiting" hidden><h1 class="h1">{% translate "Recovery has started" %}</h1><p class="lede" data-opens data-text="{% translate 'Your account opens for a new setup on {when}. We email you then.' %}"></p></div>
 <div class="head" data-state="ready" hidden><h1 class="h1">{% translate "The wait is over" %}</h1><p class="lede">{% translate "We emailed you the link to set up your account again. Open it to create a new passkey." %}</p></div>
 <div class="head" data-state="cancelled" hidden><h1 class="h1">{% translate "Recovery cancelled" %}</h1><p class="lede">{% translate "Nothing changed on your account." %}</p></div>
+<div class="head" data-state="working" hidden><h1 class="h1">{% translate "Starting the recovery…" %}</h1></div>
+<div class="head" data-state="retry" hidden><h1 class="h1">{% translate "Recovery hasn’t started" %}</h1><p class="lede">{% translate "Nothing changed on your account. Try again." %}</p></div>
 <div class="head" data-state="gone" hidden><h1 class="h1">{% translate "This link doesn’t work" %}</h1><p class="lede">{% translate "A recovery link works once, and ends when someone cancels the recovery or signs in. Start again to get a new one." %}</p></div>
 {% include "account/_auth_page.html" %}
 <section class="card mcard" aria-labelledby="rc-l" data-state="ask">
@@ -31,6 +33,7 @@ over, with Cancel. web/recovery.js.{% endcomment %}
 <section class="card mcard" data-state="ready" hidden><div class="pkart">{% include "icons/mail.svg" %}</div><p class="pkp">{% translate "Not you? Cancel now: nothing has changed yet." %}</p><button class="b-sec" type="button" data-cancel>{% translate "Cancel recovery" %}</button></section>
 <section class="card mcard" data-state="cancelled" hidden><div class="alldone">{% include "icons/check.svg" %}</div><p class="pkp">{% translate "If you didn’t start it, someone may know your email password. Change it, and check Devices on tickr.bot." %}</p><a class="b-sec" href="{% url 'account_login' %}">{% translate "Go to sign in" %}</a></section>
 <section class="card mcard" data-state="gone" hidden><div class="pkart" style="color:var(--amber2);background:color-mix(in srgb,var(--amber) 14%,transparent)">{% include "icons/clock.svg" %}</div><a class="b-pri" href="{% url 'recover' %}">{% translate "Start again" %}</a></section>
+<section class="card mcard" data-state="retry" hidden><button class="b-pri" type="button" data-retry>{% translate "Try again" %}</button></section>
 {% include "account/_auth_words.html" %}
 </div>
 {% endblock content %}

@@ -1,6 +1,7 @@
 """The ways back in through tickr-auth (views.auth_page): reset, recovery and their help pages."""
 
 import pytest
+from django.conf import settings
 from django.test import Client, override_settings
 
 pytestmark = pytest.mark.django_db
@@ -56,3 +57,16 @@ def test_the_sign_in_page_links_the_ways_back():
     html = Client().get("/login").content.decode()
     assert 'href="/account/help"' in html and 'href="/account/noauth"' in html
     assert 'data-method="password_reset" hidden' in html and 'href="/account/forgot"' in html
+
+
+def test_a_failure_without_a_refusal_code_never_reads_as_a_spent_link():
+    # A proxy's error page has no JSON body, so its code is null: only a named refusal is "gone".
+    with open(settings.BASE_DIR / "tickrweb" / "static" / "web" / "recovery.js") as f:
+        script = f.read()
+    assert "refused && e.code === refused" in script and "fail(e, null)" not in script
+
+
+@override_settings(**ON)
+def test_the_start_link_has_its_own_working_and_retry_states():
+    html = Client().get("/account/recover").content.decode()
+    assert 'data-state="working"' in html and 'data-state="retry"' in html and "data-retry" in html

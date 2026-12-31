@@ -2490,20 +2490,11 @@ msgstr "Elija «Usar un teléfono» en la ventana de la llave de acceso y escane
 msgid "I lost the passkey"
 msgstr "Perdí la llave de acceso"
 
-msgid "Sign in with your email, password and authenticator code, then add a new passkey."
-msgstr "Inicie sesión con su correo, contraseña y código del autenticador, y luego agregue una llave de acceso nueva."
-
 msgid "I forgot the password"
 msgstr "Olvidé la contraseña"
 
-msgid "Sign in with your passkey and set a new one, or get a reset link by email."
-msgstr "Inicie sesión con su llave de acceso y establezca una nueva, o pida un enlace de restablecimiento por correo."
-
 msgid "No access to the authenticator"
 msgstr "No tengo acceso al autenticador"
-
-msgid "Sign in with your passkey and add a new authenticator."
-msgstr "Inicie sesión con su llave de acceso y agregue un autenticador nuevo."
 
 msgid "I lost the passkey and the authenticator"
 msgstr "Perdí la llave de acceso y el autenticador"
@@ -2522,9 +2513,6 @@ msgstr "El correo de su cuenta"
 
 msgid "Send reset link"
 msgstr "Enviar enlace de restablecimiento"
-
-msgid "Still have your passkey? Sign in with it and change the password under Security. No reset link is needed."
-msgstr "¿Todavía tiene su llave de acceso? Inicie sesión con ella y cambie la contraseña en Seguridad. No necesita un enlace."
 
 msgid "No email after a few minutes? Check spam, or ask for a new link in 5 minutes."
 msgstr "¿No llega el correo en unos minutos? Revise el spam o pida un enlace nuevo en 5 minutos."
@@ -2556,9 +2544,6 @@ msgstr "Su cuenta"
 msgid "Save and sign in"
 msgstr "Guardar e iniciar sesión"
 
-msgid "Lost your passkey too? Add a new one under Security, so next time you sign in with Face ID or Touch ID."
-msgstr "¿También perdió su llave de acceso? Agregue una nueva en Seguridad, para iniciar sesión la próxima vez con Face ID o Touch ID."
-
 msgid "Open tickr.bot"
 msgstr "Abrir tickr.bot"
 
@@ -2577,9 +2562,6 @@ msgstr "Su llave de acceso lo reemplaza. Sin la llave de acceso, recupere su cue
 
 msgid "You still have your passkey"
 msgstr "Todavía tiene su llave de acceso"
-
-msgid "Sign in with it. Then set up a new authenticator and, if you need to, a new password. The old ones stop working."
-msgstr "Inicie sesión con ella. Luego configure un autenticador nuevo y, si lo necesita, una contraseña nueva. Los anteriores dejan de funcionar."
 
 msgid "You lost the passkey too"
 msgstr "También perdió la llave de acceso"
@@ -2785,3 +2767,33 @@ msgstr "Pulse Iniciar bot en la app. Opera en simulado desde la próxima sesión
 #, python-format
 msgid "%(n)s of %(total)s"
 msgstr "%(n)s de %(total)s"
+
+msgid "Starting the recovery…"
+msgstr "Iniciando la recuperación…"
+
+msgid "Recovery hasn’t started"
+msgstr "La recuperación no ha empezado"
+
+msgid "Nothing changed on your account. Try again."
+msgstr "No cambió nada en su cuenta. Inténtelo de nuevo."
+
+msgid "Try again"
+msgstr "Intentar de nuevo"
+
+msgid "Sign in with it: the passkey alone opens your account."
+msgstr "Inicie sesión con ella: la llave de acceso sola abre su cuenta."
+
+msgid "Sign in with your email, password and authenticator code."
+msgstr "Inicie sesión con su correo, contraseña y código del autenticador."
+
+msgid "Sign in with your passkey, or get a reset link by email."
+msgstr "Inicie sesión con su llave de acceso, o reciba un enlace de restablecimiento por correo."
+
+msgid "Sign in with your passkey: it alone opens your account."
+msgstr "Inicie sesión con su llave de acceso: ella sola abre su cuenta."
+
+msgid "Still have your passkey? Sign in with it. No reset link is needed."
+msgstr "¿Aún tiene su llave de acceso? Inicie sesión con ella. No necesita un enlace de restablecimiento."
+
+msgid "Your new password works from now on, with your authenticator code."
+msgstr "Su nueva contraseña funciona desde ahora, con su código del autenticador."
