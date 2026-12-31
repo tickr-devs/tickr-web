@@ -17,27 +17,45 @@
     if (!cred) throw failure(0, 'cancel');
     return cred;
   };
+  // The site's part comes after tickr-auth made the change: any failure here says so.
   const site = async (url, body) => {
-    const r = await fetch(url, {
-      method: 'POST', credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf }, body: JSON.stringify(body),
-    });
+    let r;
+    try {
+      r = await fetch(url, {
+        method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf }, body: JSON.stringify(body),
+      });
+    } catch (e) {
+      throw failure(0, 'site');
+    }
     if (r.status === 204) return;
     let doc = null;
     try { doc = await r.json(); } catch (e) { doc = null; }
     throw failure(r.status, doc && doc.error === 'mail_failed' ? 'mail_failed' : 'site');
   };
-  // One change for one person: tickr-auth first, then this site.
+  // One change for one person: tickr-auth first, then this site with tickr-auth's receipt.
   const change = async (kind, email, url, lang) => {
     const done = await A.call(api, ROUTE[kind], { proof: await proof(kind), email });
-    await site(url, kind === 'remove' ? {} : { email, invite: done.invite, lang });
+    const body = { receipt: done.receipt };
+    if (kind !== 'remove') Object.assign(body, { email, invite: done.invite });
+    if (lang) body.lang = lang;
+    await site(url, body);
   };
   const say = (e) => {
     const key = e && e.code && banner.words[e.code] ? e.code
       : e && e.status === 429 ? 'busy' : e && (e.status === 401 || e.status === 403) ? 'refused' : 'down';
     banner.show(key);
   };
-  const busy = (on) => box.querySelectorAll('form button, form input, [data-lang] button').forEach((b) => { b.disabled = on; });
+  // One change at a time: every control is off while one runs, and comes back as it was.
+  const before = new Map();
+  const busy = (on) => {
+    if (on) {
+      box.querySelectorAll('button, input').forEach((b) => { before.set(b, b.disabled); b.disabled = true; });
+    } else {
+      before.forEach((was, b) => { b.disabled = was; });
+      before.clear();
+    }
+  };
 
   const form = box.querySelector('form[data-invite]');
   box.querySelectorAll('[data-lang] button').forEach((b) => b.addEventListener('click', () => {
@@ -51,7 +69,7 @@
       banner.hide();
       // Early access: the ticked rows; People: the typed address.
       const picked = Array.from(form.querySelectorAll('input[name="invite"]:checked'))
-        .map((c) => ({ email: c.dataset.email, lang: c.dataset.lang }));
+        .map((c) => ({ email: c.dataset.email, lang: c.dataset.lang, row: c }));
       if (form.email) picked.push({ email: form.email.value.trim(), lang: form.lang.value });
       busy(true);
       for (const p of picked) {
@@ -62,12 +80,14 @@
           say(e);
           return;
         }
+        // Invited: the row is done, so a retry after a later failure starts with the next one.
+        if (p.row) { p.row.checked = false; before.set(p.row, true); }
       }
       window.location.reload();
     });
   }
   // The hold buttons' b-held event bubbles to the wrapper that names the change and the person.
-  box.querySelectorAll('[data-member]').forEach((b) => b.addEventListener('b-held', async () => {
+  box.querySelectorAll('[data-member]').forEach((b) => b.addEventListener('b-held', async (ev) => {
     banner.hide();
     busy(true);
     try {
@@ -76,6 +96,8 @@
     } catch (e) {
       busy(false);
       say(e);
+      // Nothing changed here, so the button can be held again.
+      ev.target.dispatchEvent(new CustomEvent('b-reset', { bubbles: true }));
     }
   }));
 })();

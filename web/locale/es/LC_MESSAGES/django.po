@@ -2215,10 +2215,6 @@ msgid "Your setup isn’t finished"
 msgstr "Su configuración no está terminada"
 
 #: tickrweb/templates/account/login_auth.html
-msgid "Open the link from your invite email to finish it."
-msgstr "Abra el enlace del correo de invitación para terminarla."
-
-#: tickrweb/templates/account/login_auth.html
 msgid "This account can’t sign in here"
 msgstr "Esta cuenta no puede iniciar sesión aquí"
 
@@ -2464,5 +2460,6 @@ msgstr "Este enlace funciona una vez y vence en 24 horas. Su cuenta usa esta dir
 
 msgid "Everyone you invited. A person opens their account only after the passkey, backup password and authenticator app are set."
 msgstr "Todas las personas que invitó. Una persona abre su cuenta solo después de crear la llave de acceso, la contraseña de respaldo y la app de autenticación."
-msgid "Sign in with the passkey you just created, and the setup goes on where you stopped."
-msgstr "Inicie sesión con la llave de acceso que acaba de crear y la configuración sigue donde se quedó."
+
+msgid "Sign in with your passkey, and the setup goes on where you stopped."
+msgstr "Inicie sesión con su llave de acceso y la configuración sigue donde se quedó."
