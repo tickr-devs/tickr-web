@@ -36,6 +36,7 @@
     const lost = () => {
       token = null; enrollment = null;
       parts.forEach((p) => { p.hidden = p.dataset.part !== 'again'; });
+      heads.forEach((h) => { h.hidden = true; });
       focusIn('again');
     };
     const go = (name) => {
