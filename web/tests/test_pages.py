@@ -302,8 +302,19 @@ def test_city_and_ip_show_only_after_a_fresh_passkey_and_are_never_kept():
     assert devices.count("live.placesProof(") == 1
     assert devices.count("live.ask('POST', '/devices/places', { proof })") == 1
     assert "localStorage" not in devices and "sessionStorage" not in devices
-    # Dropped when the tab is hidden: a new look needs a new check.
+    # Dropped when the tab is hidden and when the session ends: a new look needs a new check.
     assert "if (document.hidden) forget();" in devices
+    signin = devices[devices.index("addEventListener('tickr:signin'"):]
+    assert signin.index("forget();") < signin.index("});")
+    assert "placesFailed.hidden = true;" in signin[:signin.index("});")]
+    # forget() empties the rows itself, so a refused last answer cannot leave a place behind.
+    start = devices.index("const forget = () => {")
+    forget = devices[start:devices.index("// A session that ended takes")]
+    assert "render(" not in forget and "k('from-box').hidden = true;" in forget
+    assert "k('when').textContent = el.dataset.when" in forget
+    # No failure line over the sign-in card; an entry with nothing to name reads "Not known".
+    assert "answer === false || !box.querySelector('[data-signin]').hidden" in devices
+    assert ".filter(Boolean).join(' · ')) || words.unknown" in devices
     owner = _owner_client("en")
     with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
         html = owner.get("/app/apps").content.decode()

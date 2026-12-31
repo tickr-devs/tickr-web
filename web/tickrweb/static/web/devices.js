@@ -77,8 +77,8 @@
   let places = new Map(); // devices-places-v1 rows by device id, for this showing only
 
   // "Brooklyn, New York, US · 203.0.113.7"; the address alone when the bot names no place.
-  const where = (a) => (a ? [[a.city, a.region, a.country].filter(Boolean).join(', '), a.address]
-    .filter(Boolean).join(' · ') : words.unknown);
+  const where = (a) => (a && [[a.city, a.region, a.country].filter(Boolean).join(', '), a.address]
+    .filter(Boolean).join(' · ')) || words.unknown;
   const city = (a) => (a && (a.city || a.region || a.country)) || null;
 
   // A row's words, written again on every answer into the same element.
@@ -94,7 +94,9 @@
     }
     k('line').textContent = [app(d), d.os].filter(Boolean).join(' · ') || words.unknown;
     const active = d.last_active_at ? `${words.active} ${ago(d.last_active_at)}` : words.never;
-    k('when').textContent = d.signed_in_at ? `${active} · ${words.signed} ${date(d.signed_in_at)}` : active;
+    // The line without a place, kept so forget() can write it back without an answer.
+    el.dataset.when = d.signed_in_at ? `${active} · ${words.signed} ${date(d.signed_in_at)}` : active;
+    k('when').textContent = el.dataset.when;
     k('app').textContent = app(d) || words.unknown;
     k('os').textContent = d.os || words.unknown;
     k('signed').textContent = d.signed_in_at ? date(d.signed_in_at) : words.unknown;
@@ -164,17 +166,29 @@
   const shown = (docs) => { lastDocs = docs; return render(docs); };
   live = window.TickrLive.start(box, { watches: ['devices'], render: shown });
   ({ words } = live);
-  box.addEventListener('tickr:signin', () => { failed.hidden = true; });
   // One showing of the places: a binding from the bot, a fresh passkey for it, the proof back to
   // the bot once. Any refusal says so and leaves the list as it was.
   const placesBox = f('places-box');
   const placesFailed = box.querySelector('[data-places-failed]');
   const attribution = f('attribution');
+  // Drops this showing from memory and from every row itself, whatever the last answer was.
   const forget = () => {
     places = new Map();
     attribution.hidden = true;
-    if (lastDocs) render(lastDocs);
+    rows.forEach((el) => {
+      const k = (key) => el.querySelector(`[data-k="${key}"]`);
+      k('from-box').hidden = true;
+      k('from').textContent = '';
+      k('last-from').textContent = '';
+      if (el.dataset.when !== undefined) k('when').textContent = el.dataset.when;
+    });
   };
+  // A session that ended takes the places with it: the next sign-in needs a new passkey check.
+  box.addEventListener('tickr:signin', () => {
+    failed.hidden = true;
+    placesFailed.hidden = true;
+    forget();
+  });
   placesBox.querySelector('button').addEventListener('click', async (e) => {
     const button = e.currentTarget;
     if (button.getAttribute('aria-busy')) return; // one check at a time
@@ -192,7 +206,8 @@
     }
     button.removeAttribute('aria-busy');
     if (!answer) {
-      placesFailed.hidden = answer === false;
+      // A closed passkey prompt says nothing; a session that ended shows the sign-in card instead.
+      placesFailed.hidden = answer === false || !box.querySelector('[data-signin]').hidden;
       return;
     }
     places = new Map(answer.places.map((p) => [p.id, p]));
