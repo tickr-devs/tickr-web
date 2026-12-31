@@ -12,6 +12,8 @@
 //   owner's approval in the Webull app, then the accounts the key reaches, one to pick.
 // - Pick: a passkey grant for `select`, then `select` with the handle, once.
 // - Remove: a hold (when flat, or now), a passkey grant for `remove` with that mode, then `remove`.
+// While the paper environment has no key the page is "Connect Webull": a guide beside the open form,
+// then the account to pick, then a card with what comes next; an empty live card stays away.
 // No step is ever sent twice: without an answer the page reads what came of it, or shows what
 // GET /broker says. Words come from the page's <template data-words>.
 (function () {
@@ -45,6 +47,9 @@
   let live = null;
   let owner = null; // the tickr.bot account the key is sealed for (GET /broker `owner`)
   const cards = new Map(); // environment -> { el, env, flow }
+  let paperName = null; // the paper environment in the last answer
+  let first = false; // the paper environment had no key when this page began to connect one
+  let connected = false; // that key's account was picked in this visit
 
   const e = (card, name) => card.el.querySelector(`[data-e="${name}"]`);
   const say = (card, key, kind = 'err') => {
@@ -61,6 +66,10 @@
   };
   // The generation the page shows: a grant names it as an integer, or null with no key connected.
   const shownGeneration = (env) => (env.active ? env.active.generation : null);
+  // Whether the environment still has the key this page connected: one that works or is being
+  // checked, or a first one on its way.
+  const holdsKey = (env) => (env.active ? env.active.state === 'working' || env.active.state === 'checking'
+    : Boolean(env.change) && env.change.kind === 'replace' && env.change.state !== 'refused');
   const canChange = (env) => Boolean(workerKey && owner && !env.change);
 
   // A step's state: the bar's colour and, for screen readers, a hidden word (done / not yet).
@@ -69,12 +78,41 @@
     li.classList.toggle('on', on);
     li.querySelector('.sr').textContent = on ? words['step-done'] : words['step-todo'];
   };
+  // The page around the cards: "Connect Webull" while the first paper key is being connected.
+  const layout = () => {
+    const paper = cards.get(paperName);
+    // A named card not made yet: render lays out once all are. With no paper environment the page
+    // goes back to its usual look.
+    if (paperName !== null && !paper) return;
+    document.querySelectorAll('[data-head]').forEach((h) => { h.hidden = (h.dataset.head === 'first') !== first; });
+    const guide = first && !connected && Boolean(paper) && !e(paper, 'form').hidden;
+    f('guide').hidden = !guide;
+    f('place').classList.toggle('brk-grid', guide);
+    f('place').classList.toggle('brk-narrow', first && !guide);
+    f('place').hidden = connected;
+    const done = f('done');
+    const appears = connected && done.hidden;
+    done.hidden = !connected;
+    if (!connected || !paper) return;
+    const key = paper.env.active || paper.env.change;
+    f('done-line').textContent = key && key.account_label && key.key_last4
+      ? words['first-done'].replace('{account}', () => key.account_label).replace('{key}', () => `•••• ${key.key_last4}`)
+      : words['first-done-bare'];
+    if (appears) f('done-title').focus(); // the control just used is gone with its card
+  };
+  // The account was picked: the first key ends on the card with what comes next.
+  const firstPicked = (card) => {
+    if (first && card.env.real_money === false) connected = true;
+    else say(card, 'done-key', 'msg');
+  };
+
   // One card's facts from GET /broker; the boxes of a step under way are left as they are.
   const fill = (card) => {
     const { env } = card;
     const a = env.active;
     const c = env.change;
     const real = env.real_money === true; // render passes only environments with a boolean real_money
+    const connecting = first && !real;
     e(card, 'title').textContent = real ? words.real : words.paper;
     card.el.classList.toggle('brk-real', real);
     const state = a ? a.state : (c && c.kind === 'replace' ? 'checking' : 'none');
@@ -101,17 +139,22 @@
     step(card, 'step-trading', trading);
     e(card, 'checked-row').hidden = !(a && readable(a.checked_at));
     e(card, 'checked').textContent = a && readable(a.checked_at) ? `${date(a.checked_at)} ET` : '';
-    e(card, 'change-row').hidden = !c;
+    e(card, 'change-row').hidden = !c || connecting; // the page itself says what is under way
     e(card, 'change').textContent = c
       ? [words[`kind-${c.kind}`] || words['kind-other'], words[`change-${c.state}`]].filter((w) => w).join(' · ') : '';
     e(card, 'live-row').hidden = !real;
     e(card, 'live').textContent = env.live_on === true ? words['live-on'] : (env.live_ready === true ? words['live-ready'] : words['live-not-ready']);
     e(card, 'real').hidden = !real;
-    e(card, 'facts').hidden = !a && !c && !real; // nothing to list for an empty paper card
+    e(card, 'facts').hidden = (!a && !c && !real) || (connecting && !a); // nothing to list for an empty paper card
     e(card, 'cancel').hidden = !a; // with no key the form is the card itself
     e(card, 'risk-row').hidden = !real;
+    e(card, 'later').hidden = !connecting;
+    e(card, 'sealed-first').hidden = !connecting;
+    e(card, 'sealed').hidden = connecting;
+    card.el.hidden = first && real && !a && !c;
 
     const stepping = card.flow !== null;
+    if (connecting && !stepping && !a && canChange(env)) e(card, 'form').hidden = false; // also after a refused key
     const open = !e(card, 'form').hidden || !e(card, 'remove-box').hidden;
     e(card, 'acts').hidden = !canChange(env) || stepping || open;
     e(card, 'replace').textContent = a ? words.replace : words.connect;
@@ -121,6 +164,7 @@
       e(card, 'form').hidden = true;
       e(card, 'remove-box').hidden = true;
     }
+    layout();
   };
 
   // --- One step's answer -------------------------------------------------------------------------
@@ -164,13 +208,14 @@
         row.append(r, t);
         return row;
       }));
+      quiet(card); // "Checking the key" is over; what a pick says later stays
     }
     e(card, 'choices').hidden = choices.length === 0;
     if (waiting) quiet(card);
     if (att.state === 'pending' || att.state === 'valid') { flow.attempt = att.attempt_id; return true; }
     if (!SETTLED.has(att.state)) { say(card, 'att-unknown', 'msg'); return true; } // follow on until the read grant ends
     e(card, 'attempt').hidden = true;
-    if (att.state === 'selected') say(card, 'done-key', 'msg');
+    if (att.state === 'selected') firstPicked(card);
     else if (att.state === 'expired') say(card, 'err-expired');
     else if (att.state === 'superseded') say(card, 'err-replaced');
     else say(card, refusedBy(att.cause));
@@ -265,6 +310,7 @@
     if (!g) { end(card); return; }
     keepReading(flow, g);
     e(card, 'form').hidden = true;
+    layout();
     say(card, 'pending', 'msg');
     const r = await live.ask('POST', '/broker/key', { action: 'create', environment: env.environment, envelope: sealed.envelope, grant: g.grant });
     settle(card, r, (body) => {
@@ -290,7 +336,7 @@
     flow.choosing = false; // from here a lost select answer reads what came of it (settle)
     settle(card, r, () => {
       e(card, 'attempt').hidden = true;
-      say(card, 'done-key', 'msg');
+      firstPicked(card);
       end(card);
     });
   };
@@ -358,12 +404,20 @@
   const render = (doc) => {
     if (!doc || typeof doc !== 'object' || !Array.isArray(doc.environments)) return false;
     owner = typeof doc.owner === 'string' && doc.owner !== '' ? doc.owner : null;
+    // An environment without a typed real_money claims neither paper nor real money: skipped.
+    const envs = doc.environments.filter((env) => env && typeof env === 'object'
+      && typeof env.environment === 'string' && typeof env.real_money === 'boolean');
+    const paper = envs.find((env) => !env.real_money);
+    paperName = paper ? paper.environment : null;
+    const held = cards.get(paperName);
+    if (!paper || !holdsKey(paper)) connected = false; // refused, removed or unknown since: said by its card
+    if (!workerKey || !owner || !paper) first = false;
+    else if (!paper.active && !paper.change) first = true;
+    else if (!connected && !(held && held.flow)) first = false;
+    if (!first) connected = false;
     const shown = [];
     const added = [];
-    for (const env of doc.environments) {
-      // An environment without a typed real_money claims neither paper nor real money: skipped.
-      if (!env || typeof env !== 'object' || typeof env.environment !== 'string'
-        || typeof env.real_money !== 'boolean') continue;
+    for (const env of envs) {
       let card = cards.get(env.environment);
       if (!card) {
         card = make(env);
@@ -374,6 +428,7 @@
       fill(card);
       shown.push(card.el);
     }
+    layout();
     // Only a card that is new or out of place moves, and only a card that is gone leaves: moving a
     // card would take the focus out of a key field or end a hold under way.
     const list = f('envs');
