@@ -34,6 +34,12 @@
     return 'down';
   };
 
+  // Links to a way back that tickr-auth lists now (methods); the rest stay hidden.
+  A.call(api, '/methods', {}).then((r) => {
+    const listed = Array.isArray(r.methods) ? r.methods : [];
+    box.querySelectorAll('[data-method]').forEach((el) => { el.hidden = !listed.includes(el.dataset.method); });
+  }, () => { /* hidden is the safe default */ });
+
   box.querySelector('[data-passkey]').addEventListener('click', async () => {
     banner.hide();
     busy(true);

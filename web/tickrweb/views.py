@@ -390,6 +390,37 @@ def login_page(request):
     )
 
 
+AUTH_PAGES = {
+    "help": "account/help.html",
+    "forgot": "account/forgot.html",
+    "reset": "account/reset.html",
+    "noauth": "account/noauth.html",
+    "recover": "account/recover.html",
+    "recover_cancel": "account/recover_cancel.html",
+    "recover_setup": "account/welcome.html",
+}
+
+
+@require_GET
+def auth_page(request, page):
+    """The ways back in at tickr-auth while the site grant is on (AUTH_PAGES; 404 otherwise). A
+    link's token is in its fragment, so it never reaches this server; no-referrer keeps the
+    page's address out of any request it makes."""
+    if not members_on():
+        raise Http404
+    response = render(
+        request,
+        AUTH_PAGES[page],
+        {
+            "bot_api": settings.BOT_API_ORIGIN,
+            "password_min": settings.SETUP_PASSWORD_MIN,
+            "recover": page == "recover_setup",
+        },
+    )
+    response["Referrer-Policy"] = "no-referrer"
+    return response
+
+
 @require_GET
 def welcome(request):
     """/account/welcome#<token>: an invite's link while the site grant is on (account/welcome.html,

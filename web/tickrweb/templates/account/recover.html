@@ -1,0 +1,37 @@
+{% extends "account/base_entrance.html" %}
+{% load i18n static %}
+{% comment %}Self-service recovery (mockup row ideas-signup-recovery, boards site/recover*): without a
+fragment the request for a start link; with one (/account/recover#<token>, the start link) the
+script opens the recovery after the page loads, never on the GET, and shows the wait or that it is
+over, with Cancel. web/recovery.js.{% endcomment %}
+{% block head_title %}{% translate "Recover account" %}{% endblock head_title %}
+{% block extra_head %}{{ block.super }}<meta name="referrer" content="no-referrer">{% endblock %}
+{% block content %}{% get_current_language as LANG %}
+<div id="ra" style="display:contents" data-page="recover" data-bot-api="{{ bot_api }}" data-csrf="{{ csrf_token }}" data-lang="{{ LANG }}" data-method="account_recovery">
+<div class="head" data-state="ask"><h1 class="h1">{% translate "Recover your account" %}</h1><p class="lede">{% translate "For when you lost the passkey and the authenticator." %}</p></div>
+<div class="head" data-state="sent" hidden><h1 class="h1">{% translate "Check your email" %}</h1><p class="lede">{% translate "If an account uses this address, a link to start recovery is on its way. It works once and for 1 hour." %}</p></div>
+<div class="head" data-state="waiting" hidden><h1 class="h1">{% translate "Recovery has started" %}</h1><p class="lede" data-opens data-text="{% translate 'Your account opens for a new setup on {when}. We email you then.' %}"></p></div>
+<div class="head" data-state="ready" hidden><h1 class="h1">{% translate "The wait is over" %}</h1><p class="lede">{% translate "We emailed you the link to set up your account again. Open it to create a new passkey." %}</p></div>
+<div class="head" data-state="cancelled" hidden><h1 class="h1">{% translate "Recovery cancelled" %}</h1><p class="lede">{% translate "Nothing changed on your account." %}</p></div>
+<div class="head" data-state="gone" hidden><h1 class="h1">{% translate "This link doesn’t work" %}</h1><p class="lede">{% translate "A recovery link works once, and ends when someone cancels the recovery or signs in. Start again to get a new one." %}</p></div>
+{% include "account/_auth_page.html" %}
+<section class="card mcard" aria-labelledby="rc-l" data-state="ask">
+<div class="sh"><span class="tick"></span><h2 class="lbl" id="rc-l">{% translate "How it works" %}</h2></div>
+<ol class="hint steps-list"><li>{% translate "We email you a link. Open it to start." %}</li><li>{% translate "Wait 24 hours. Your email and each signed-in device can cancel in that time." %}</li><li>{% translate "Set up a new passkey, password and authenticator. The old ones stop working." %}</li></ol>
+<form class="fstack" data-ask>
+<div class="frow"><span class="it" style="--itc:var(--tile-blue)">{% include "icons/mail.svg" %}</span><label class="sr" for="rc-email">{% translate "Email" %}</label><input type="email" id="rc-email" name="email" placeholder="{% translate 'Email' %}" autocomplete="username" required></div>
+<button class="b-pri" type="submit">{% translate "Email me the link" %}</button>
+</form></section>
+<section class="card mcard" data-state="sent" hidden><div class="pkart">{% include "icons/mail.svg" %}</div><div class="who"><span class="it" style="--itc:var(--tile-blue)">{% include "icons/mail.svg" %}</span><span class="em" data-sent-to></span></div><p class="pkp">{% translate "Nothing changes until you open that link." %}</p></section>
+<section class="card mcard" data-state="waiting" hidden><div class="pkart" style="color:var(--amber2);background:color-mix(in srgb,var(--amber) 14%,transparent)">{% include "icons/clock.svg" %}</div>
+<p class="pkp"><b class="left" data-left data-hm="{% translate '{h} h {m} min' %}"></b><br>{% translate "left until the new setup" %}</p>
+<div class="ban info"><span class="gi">{% include "icons/shield.svg" %}</span><span class="bt"><b>{% translate "Why the wait" %}</b><span>{% translate "If someone else got into your email, you have a day to stop them. We told your email and each signed-in device." %}</span></span></div>
+<p class="hint">{% translate "You can close this page. Your bot keeps running. If you sign in with an old passkey, or a password and code, in the meantime, recovery is cancelled." %}</p>
+<button class="b-sec" type="button" data-cancel>{% translate "Cancel recovery" %}</button></section>
+<section class="card mcard" data-state="ready" hidden><div class="pkart">{% include "icons/mail.svg" %}</div><p class="pkp">{% translate "Not you? Cancel now: nothing has changed yet." %}</p><button class="b-sec" type="button" data-cancel>{% translate "Cancel recovery" %}</button></section>
+<section class="card mcard" data-state="cancelled" hidden><div class="alldone">{% include "icons/check.svg" %}</div><p class="pkp">{% translate "If you didn’t start it, someone may know your email password. Change it, and check Devices on tickr.bot." %}</p><a class="b-sec" href="{% url 'account_login' %}">{% translate "Go to sign in" %}</a></section>
+<section class="card mcard" data-state="gone" hidden><div class="pkart" style="color:var(--amber2);background:color-mix(in srgb,var(--amber) 14%,transparent)">{% include "icons/clock.svg" %}</div><a class="b-pri" href="{% url 'recover' %}">{% translate "Start again" %}</a></section>
+{% include "account/_auth_words.html" %}
+</div>
+{% endblock content %}
+{% block extra_body %}{{ block.super }}<script src="{% static 'web/tickrauth.js' %}" defer></script><script src="{% static 'web/recovery.js' %}" defer></script>{% endblock %}

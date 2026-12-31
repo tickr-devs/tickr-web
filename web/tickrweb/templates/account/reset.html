@@ -1,0 +1,34 @@
+{% extends "account/base_entrance.html" %}
+{% load i18n static %}
+{% comment %}A reset link, /account/reset#<token> (mockup row ideas-signup-recovery, board site/reset):
+the authenticator code spends the link, then a new password, then the sign-in. The token stays in
+the fragment and only in this page's memory; web/recovery.js.{% endcomment %}
+{% block head_title %}{% translate "Reset password" %}{% endblock head_title %}
+{% block extra_head %}{{ block.super }}<meta name="referrer" content="no-referrer">{% endblock %}
+{% block back %}<span></span>{% endblock %}
+{% block content %}
+<div id="ra" style="display:contents" data-page="reset" data-bot-api="{{ bot_api }}" data-csrf="{{ csrf_token }}">
+<div class="head" data-state="code"><h1 class="h1">{% translate "Enter your code" %}</h1><p class="lede">{% translate "The 6-digit code from your authenticator app. It proves the reset is yours." %}</p></div>
+<div class="head" data-state="newpw" hidden><h1 class="h1">{% translate "Choose a new password" %}</h1><p class="lede">{% translate "Your authenticator code matched." %}</p></div>
+<div class="head" data-state="done" hidden><h1 class="h1">{% translate "Your password is changed" %}</h1><p class="lede">{% translate "You’re signed in." %}</p></div>
+<div class="head" data-state="gone" hidden><h1 class="h1">{% translate "This link has expired" %}</h1><p class="lede">{% translate "A reset link works once and for 1 hour. Ask for a new one." %}</p></div>
+{% include "account/_auth_page.html" %}
+<section class="card" data-state="code"><form class="fstack" data-code>
+<label class="sr" for="rs-code">{% translate "Code" %}</label>
+<input class="code" id="rs-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="······" required>
+<button type="submit" class="b-pri">{% translate "Continue" %}</button></form>
+<div class="actions" style="justify-content:space-between"><span class="note">{% translate "Codes change every 30 seconds." %}</span><a class="b-lnk" href="{% url 'noauth' %}">{% translate "No access to the authenticator?" %}</a></div>
+</section>
+<section class="card mcard" data-state="newpw" hidden><form class="fstack" data-newpw>
+<div class="who"><span class="it" style="--itc:var(--tile-blue)">{% include "icons/mail.svg" %}</span><span class="em" data-email></span><span class="src">{% include "icons/lock.svg" %}{% translate "Your account" %}</span></div>
+<input type="email" name="email" autocomplete="username" data-email-field hidden>
+<div class="frow"><span class="it">{% include "icons/lock.svg" %}</span><label class="sr" for="rs-pw">{% translate "New password" %}</label><input type="password" id="rs-pw" name="password" placeholder="{% translate 'New password' %}" autocomplete="new-password" minlength="{{ password_min }}" required></div>
+<div class="frow"><span class="it">{% include "icons/lock.svg" %}</span><label class="sr" for="rs-rp">{% translate "Repeat password" %}</label><input type="password" id="rs-rp" name="repeat" placeholder="{% translate 'Repeat password' %}" autocomplete="new-password" minlength="{{ password_min }}" required></div>
+<p class="hint">{% blocktranslate with n=password_min %}At least {{ n }} characters. Your other devices are signed out, and we email you that the password changed.{% endblocktranslate %}</p>
+<button class="b-pri" type="submit">{% translate "Save and sign in" %}</button></form></section>
+<section class="card mcard" data-state="done" hidden><div class="alldone">{% include "icons/check.svg" %}</div><p class="pkp">{% translate "Lost your passkey too? Add a new one under Security, so next time you sign in with Face ID or Touch ID." %}</p><a class="b-pri" href="{% url 'cabinet' %}">{% translate "Open tickr.bot" %}</a></section>
+<section class="card mcard" data-state="gone" hidden><div class="pkart" style="color:var(--amber2);background:color-mix(in srgb,var(--amber) 14%,transparent)">{% include "icons/clock.svg" %}</div><a class="b-pri" href="{% url 'forgot' %}">{% translate "Send a new link" %}</a><a class="b-lnk" href="{% url 'account_login' %}" style="text-align:center">{% translate "Back to sign in" %}</a></section>
+{% include "account/_auth_words.html" %}
+</div>
+{% endblock content %}
+{% block extra_body %}{{ block.super }}<script src="{% static 'web/tickrauth.js' %}" defer></script><script src="{% static 'web/recovery.js' %}" defer></script>{% endblock %}

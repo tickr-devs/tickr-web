@@ -1,0 +1,16 @@
+{% extends "account/base_entrance.html" %}
+{% load i18n static %}
+{% block head_title %}{% translate "No authenticator" %}{% endblock head_title %}
+{% block content %}
+<div class="head"><h1 class="h1">{% translate "No access to the authenticator?" %}</h1><p class="lede">{% translate "Your passkey replaces it. Without the passkey, recover your account by email." %}</p></div>
+<section class="card mcard" aria-labelledby="na1">
+<div class="sh"><span class="tick"></span><h2 class="lbl" id="na1">{% translate "You still have your passkey" %}</h2></div>
+<p class="hint">{% translate "Sign in with it. Then set up a new authenticator and, if you need to, a new password. The old ones stop working." %}</p>
+<a class="b-pri" href="{% url 'account_login' %}"><span class="kg">{% include "icons/key.svg" %}</span>{% translate "Sign in with passkey" %}</a>
+</section>
+<section class="card mcard" aria-labelledby="na2">
+<div class="sh"><span class="tick"></span><h2 class="lbl" id="na2">{% translate "You lost the passkey too" %}</h2></div>
+<p class="hint">{% translate "Recover your account by email. For your safety it opens after 24 hours. Until then, your email and each signed-in device can cancel it." %}</p>
+<a class="b-sec" href="{% url 'recover' %}">{% translate "Recover my account" %}</a>
+</section>
+{% endblock content %}

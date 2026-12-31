@@ -574,3 +574,5 @@ html:not(.js) .tabs [data-more]{display:none} /* More works through app.js only 
 .msteps .sn svg{display:none}.msteps li.done .sn svg{display:block}.msteps li.done .sn .n{display:none}
 .mtotp .qr svg{display:block;width:100%;height:100%}
 .badge.pink{--bc:var(--pink);--bc2:var(--pink2)}
+.steps-list{padding-left:18px;margin:0;display:grid;gap:6px}
+.pkp .left{font:600 28px var(--mono);color:var(--tx)}

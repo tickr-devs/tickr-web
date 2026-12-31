@@ -1,0 +1,21 @@
+{% extends "account/base_entrance.html" %}
+{% load i18n static %}
+{% block head_title %}{% translate "Reset password" %}{% endblock head_title %}
+{% block content %}{% get_current_language as LANG %}
+<div id="ra" style="display:contents" data-page="forgot" data-bot-api="{{ bot_api }}" data-csrf="{{ csrf_token }}" data-lang="{{ LANG }}" data-method="password_reset">
+<div class="head" data-state="ask"><h1 class="h1">{% translate "Reset your password" %}</h1><p class="lede">{% translate "We email you a link. After it you enter a code from your authenticator app and choose a new password." %}</p></div>
+<div class="head" data-state="sent" hidden><h1 class="h1">{% translate "Check your email" %}</h1><p class="lede">{% translate "If an account uses this address, a reset link is on its way. It works once and for 1 hour." %}</p></div>
+{% include "account/_auth_page.html" %}
+<section class="card mcard" aria-labelledby="fp-l" data-state="ask">
+<div class="sh"><span class="tick"></span><h2 class="lbl" id="fp-l">{% translate "Your account email" %}</h2></div>
+<form class="fstack" data-ask>
+<div class="frow"><span class="it" style="--itc:var(--tile-blue)">{% include "icons/mail.svg" %}</span><label class="sr" for="fp-email">{% translate "Email" %}</label><input type="email" id="fp-email" name="email" placeholder="{% translate 'Email' %}" autocomplete="username" required></div>
+<button class="b-pri" type="submit">{% translate "Send reset link" %}</button>
+</form>
+<p class="hint">{% translate "Still have your passkey? Sign in with it and change the password under Security. No reset link is needed." %}</p>
+</section>
+<section class="card mcard" data-state="sent" hidden><div class="pkart">{% include "icons/mail.svg" %}</div><div class="who"><span class="it" style="--itc:var(--tile-blue)">{% include "icons/mail.svg" %}</span><span class="em" data-sent-to></span></div><p class="pkp">{% translate "No email after a few minutes? Check spam, or ask for a new link in 5 minutes." %}</p><a class="b-sec" href="{% url 'account_login' %}">{% translate "Back to sign in" %}</a></section>
+{% include "account/_auth_words.html" %}
+</div>
+{% endblock content %}
+{% block extra_body %}{{ block.super }}<script src="{% static 'web/tickrauth.js' %}" defer></script><script src="{% static 'web/recovery.js' %}" defer></script>{% endblock %}

@@ -113,6 +113,18 @@ the person's sessions here and mails the new link; `POST /app/people/<id>/remove
 and ends its sessions. The invite token is used for that one email and never stored or logged.
 Early access no longer creates accounts by its own form then (405).
 
+### Ways back in through tickr-auth
+
+While the site grant is on: `/account/help` (what did you lose), `/account/forgot` (a reset link,
+`password/reset/request`), `/account/reset#<token>` (authenticator code, new password, sign-in;
+`revocation_pending` is asked again with the same token), `/account/noauth`, `/account/recover`
+(the start link by email, `recovery/link`; with `#<token>` the script opens the recovery after the
+page loads and shows the wait with Cancel), `/account/recover/cancel#<token>` (cancels once the
+page has loaded) and `/account/recover/setup#<token>` (the new passkey, then the same setup as an
+invite). Mail tokens are in the fragment and every page sends `Referrer-Policy: no-referrer`. A
+way that tickr-auth's `methods` does not list (`password_reset`, `account_recovery`) is shown as
+not available; the sign-in page shows "Forgot password?" only when it is listed.
+
 ## Configuration
 
 `tickrweb/settings.py` is the configuration; every number in it has a comment. Per-server values

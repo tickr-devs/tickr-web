@@ -16,9 +16,10 @@
 <div class="or">{% translate "or with your backup" %}</div>
 <form class="fstack" data-password>
 <div><div class="frow"><span class="it" style="--itc:var(--tile-blue)">{% include "icons/mail.svg" %}</span><label class="sr" for="si-email">{% translate "Email" %}</label><input type="email" id="si-email" name="email" placeholder="{% translate 'Email' %}" autocomplete="username" required></div></div>
-<div><div class="frow"><span class="it">{% include "icons/lock.svg" %}</span><label class="sr" for="si-pw">{% translate "Password" %}</label><input type="password" id="si-pw" name="password" placeholder="{% translate 'Password' %}" autocomplete="current-password" required></div></div>
+<div><div class="frow"><span class="it">{% include "icons/lock.svg" %}</span><label class="sr" for="si-pw">{% translate "Password" %}</label><input type="password" id="si-pw" name="password" placeholder="{% translate 'Password' %}" autocomplete="current-password" required></div><div class="actions" style="justify-content:flex-end" data-method="password_reset" hidden><a class="b-lnk" href="{% url 'forgot' %}">{% translate "Forgot password?" %}</a></div></div>
 <button type="submit" class="b-sec">{% include "icons/arrow.svg" %}{% translate "Continue" %}</button>
 </form>
+<a class="rw" href="{% url 'signin_help' %}"><span class="it soft">{% include "icons/shield.svg" %}</span><span class="sp">{% translate "Can’t sign in?" %}</span><span class="cc">{% include "icons/chev.svg" %}</span></a>
 </section>
 <section class="card" aria-labelledby="si-c" data-step="code" data-signin hidden>
 <div class="sh"><span class="tick"></span><h2 class="lbl" id="si-c">{% translate "Enter your code" %}</h2></div>
@@ -29,6 +30,7 @@
 <button type="submit" class="b-pri">{% translate "Sign in" %}</button>
 </form>
 <div class="actions" style="justify-content:space-between"><span class="note">{% translate "Codes change every 30 seconds." %}</span><button type="button" class="b-lnk" data-back>{% translate "Back" %}</button></div>
+<a class="rw" href="{% url 'noauth' %}"><span class="it soft">{% include "icons/shield.svg" %}</span><span class="sp">{% translate "No access to the authenticator?" %}</span><span class="cc">{% include "icons/chev.svg" %}</span></a>
 </section>
 {% include "account/_setup.html" %}
 <template data-words><p data-k="cancel"><b>{% translate 'No passkey was used' %}</b><span>{% translate 'The window was closed before it finished. Try again.' %}</span></p><p data-k="wrongpw"><b>{% translate 'Email or password is wrong' %}</b><span>{% translate 'Check both and try again, or use your passkey.' %}</span></p><p data-k="wrongcode"><b>{% translate 'That code didn’t match' %}</b><span>{% translate 'Enter the code the app shows now, or go back and start again.' %}</span></p><p data-k="busy"><b>{% translate 'Too many tries' %}</b><span>{% translate 'Wait a few minutes, then try again.' %}</span></p><p data-k="setup"><b>{% translate 'Your setup isn’t finished' %}</b><span>{% translate 'Open the link from your invite email to finish it.' %}</span></p><p data-k="refused"><b>{% translate 'This account can’t sign in here' %}</b><span>{% translate 'Ask the owner of tickr.bot to check your invite.' %}</span></p><p data-k="down"><b>{% translate 'Sign-in isn’t answering' %}</b><span>{% translate 'Try again in a minute.' %}</span></p>{% include "account/_setup_words.html" %}</template>
