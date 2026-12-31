@@ -312,8 +312,13 @@
   };
   const fillSetup = (docs) => {
     const setup = setupOf(docs);
+    const ended = setup === null && box.hidden;
     steps.hidden = setup === null;
     box.hidden = setup !== null;
+    if (ended) { // the first start: the bot's own cards come back with what is already read
+      if (docs.broker) fillBroker(docs.broker);
+      if (docs.events) fillJournal(docs.events);
+    }
     if (setup === null) return;
     brk.hidden = true;
     journal.hidden = true;

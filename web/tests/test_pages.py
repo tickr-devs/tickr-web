@@ -668,6 +668,10 @@ def test_the_setup_steps_follow_what_the_bot_says_until_it_has_started():
     assert "phone: setup.alert_phone === true, start: false" in js
     # A refused key is not connected; a first key is once its account is picked.
     assert "(active.state === 'working' || active.state === 'checking') ? active : first" in js
+    # The first start brings the hidden cards back with what is already read.
+    assert "const ended = setup === null && box.hidden;" in js
+    assert "if (docs.broker) fillBroker(docs.broker);" in js
+    assert "if (docs.events) fillJournal(docs.events);" in js
     # No status before the first start is not a silent bot; without a setup it is.
     assert "return 'status' in docs && 'onboarding' in docs ? false : null;" in js
     css = (BASE / "tickrweb" / "static" / "web" / "app.css").read_text()
