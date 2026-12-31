@@ -1,0 +1,49 @@
+"""/login: the sign-in through tickr-auth while the site grant is on (views.login_page)."""
+
+import pytest
+from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from django.test import Client, override_settings
+
+pytestmark = pytest.mark.django_db
+
+ON = {
+    "SITE_GRANT_AUDIENCE": "https://tickr.bot/site",
+    "SITE_GRANT_ISSUER": "https://api.tickr.bot/auth",
+    "BOT_API_ORIGIN": "https://api.tickr.bot",
+}
+
+
+@override_settings(**ON)
+def test_on_the_page_signs_in_at_tickr_auth():
+    r = Client().get("/login?next=/app/bot")
+    html = r.content.decode()
+    assert r.status_code == 200
+    assert 'data-bot-api="https://api.tickr.bot"' in html
+    assert 'data-next="/app/bot"' in html
+    assert "web/signin.js" in html
+    assert "Sign in with passkey" in html
+    assert "Email me a sign-in code" not in html
+    assert 'data-csrf="' in html and "csrftoken" in r.cookies
+
+
+@override_settings(**ON)
+def test_on_a_signed_in_person_goes_to_the_overview():
+    call_command("invite", "anna@example.com")
+    c = Client()
+    c.force_login(get_user_model().objects.get(email="anna@example.com"))
+    r = c.get("/login")
+    assert r.status_code == 302 and r["Location"] == "/app"
+
+
+@override_settings(**ON)
+def test_on_the_page_takes_no_form_post():
+    assert Client().post("/login", {"login": "a@example.com", "password": "x"}).status_code == 405
+
+
+@pytest.mark.parametrize("off", [{"SITE_GRANT_AUDIENCE": ""}, {"BOT_API_ORIGIN": ""}])
+def test_off_it_is_allauths_sign_in(off):
+    with override_settings(**{**ON, **off}):
+        html = Client().get("/login").content.decode()
+    assert "web/signin.js" not in html
+    assert 'name="login"' in html

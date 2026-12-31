@@ -9,6 +9,7 @@ from functools import cache, wraps
 from pathlib import Path
 
 from allauth.account.models import EmailAddress
+from allauth.account.views import login as allauth_login
 from allauth.mfa.models import Authenticator
 from allauth.usersessions.models import UserSession
 from cryptography.exceptions import UnsupportedAlgorithm
@@ -317,3 +318,19 @@ def set_role(request, pk):
     if target == request.user and not make_admin:
         return redirect("cabinet")
     return redirect("people")
+
+
+def login_page(request):
+    """/login: while the site grant is on (and the bot's API is configured), the sign-in through
+    tickr-auth (account/login_auth.html, web/signin.js); otherwise allauth's sign-in."""
+    if not (settings.SITE_GRANT_AUDIENCE and settings.BOT_API_ORIGIN):
+        return allauth_login(request)
+    if request.method != "GET":
+        return HttpResponse(status=405, headers={"Allow": "GET"})
+    if request.user.is_authenticated:
+        return redirect("cabinet")
+    return render(
+        request,
+        "account/login_auth.html",
+        {"bot_api": settings.BOT_API_ORIGIN, "next": request.GET.get("next", "")},
+    )
