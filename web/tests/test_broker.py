@@ -188,7 +188,7 @@ def test_the_first_key_is_called_connected_only_when_its_account_was_picked(work
     assert "env.change.kind === 'replace' && env.change.state !== 'refused'" in JS
     done = _page(_owner_client("en"), worker_key)
     done = done[done.index('data-f="done"'):done.index("</section>", done.index('data-f="done"'))]
-    assert 'href="/app/apps"' in done and 'href="/app"' in done
+    assert 'action="/app/apps/get"' in done and 'href="/app"' in done
 
 
 def test_the_look_waits_for_the_paper_card_and_a_picks_error_stays():

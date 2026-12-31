@@ -662,7 +662,7 @@ def test_the_setup_steps_follow_what_the_bot_says_until_it_has_started():
         html = _owner_client("en").get("/app").content.decode()
     card = html.split("data-setup hidden>")[1].split("</section>")[0]
     assert re.findall(r'data-step="(\w+)"', card) == ["server", "webull", "phone", "start"]
-    assert 'href="/app/broker"' in card and 'href="/app/apps"' in card
+    assert 'href="/app/broker"' in card and 'action="/app/apps/get"' in card
     js = (BASE / "tickrweb" / "static" / "web" / "overview.js").read_text()
     # A phone counts only when the bot says it gets the alerts; an unread registration is not yes.
     assert "phone: setup.alert_phone === true, start: false" in js

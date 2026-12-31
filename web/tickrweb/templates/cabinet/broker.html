@@ -36,7 +36,7 @@
 <h2 tabindex="-1" data-f="done-title">{% translate "Webull is connected" %}</h2>
 <p class="note" data-f="done-line"></p>
 <div class="lrow"><span class="it" style="--itc:var(--violet)">{% include "icons/phone.svg" %}</span><span class="sp">{% translate "Next: the app on your iPhone or iPad" %}<small>{% translate "The bot sends its alerts there and does not start without one." %}</small></span></div>
-<a class="b-pri full" href="{% url 'apps' %}">{% include "icons/phone.svg" %}{% translate "Get the app" %}</a>
+<form method="post" action="{% url 'get_app' %}">{% csrf_token %}<button class="b-pri full" type="submit">{% include "icons/phone.svg" %}{% translate "Get the app" %}</button></form>
 <a class="b-lnk" href="{% url 'cabinet' %}">{% translate "To Overview" %}</a>
 </section>
 <p class="note" data-f="none" hidden>{% translate "Your bot reports no broker environments yet." %}</p>

@@ -26,6 +26,7 @@ from django.utils.translation import get_language, ngettext
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
+from . import app_invite
 from .invites import invite
 from .mail import failure_summary
 from .models import Subscriber
@@ -190,6 +191,32 @@ def apps(request):
     live = bool(settings.BOT_API_ORIGIN) and is_admin(request.user)
     bot_api = settings.BOT_API_ORIGIN if live else ""
     return render(request, "cabinet/apps.html", {"bot_api": bot_api})
+
+
+@login_required
+@require_http_methods(["GET", "POST"])
+def get_app(request):
+    """How to get the iPhone and iPad app. A POST mails its TestFlight link to the person's own
+    address: once per session, then only when asked `again`, and not at once."""
+    if request.method == "POST":
+        if not app_invite.sent(request) or "again" in request.POST:
+            if app_invite.may_send(request):
+                try:
+                    app_invite.send(request)
+                except Exception as error:
+                    log.error("app invitation not sent: %s", failure_summary(error))
+                    messages.error(request, _("The invitation could not be sent. Try again later."))
+                else:
+                    if "again" in request.POST:
+                        messages.success(request, _("Invitation sent."))
+            elif settings.TESTFLIGHT_URL:
+                messages.warning(
+                    request, _("It was sent a moment ago. Try again in a few minutes.")
+                )
+        return redirect("get_app")
+    return render(request, "cabinet/get_app.html", {
+        "ready": bool(settings.TESTFLIGHT_URL), "sent": app_invite.sent(request),
+    })
 
 
 def admin_only(view):

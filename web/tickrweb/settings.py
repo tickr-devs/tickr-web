@@ -43,6 +43,19 @@ _ORIGIN = r"https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]+)?"
 if BOT_API_ORIGIN and not re.fullmatch(_ORIGIN, BOT_API_ORIGIN):
     raise ImproperlyConfigured("TICKR_WEB_BOT_API_ORIGIN must be https://host[:port], lower case.")
 
+# Public TestFlight link of the iPhone and iPad app, "https://testflight.apple.com/join/<code>".
+# Empty: "Get the app" says the invitation is not ready and mails nothing. Read by
+# tickrweb.app_invite.
+TESTFLIGHT_URL = _optional("TICKR_WEB_TESTFLIGHT_URL")
+if TESTFLIGHT_URL and not re.fullmatch(
+    r"https://testflight\.apple\.com/join/[A-Za-z0-9]+", TESTFLIGHT_URL
+):
+    raise ImproperlyConfigured(
+        "TICKR_WEB_TESTFLIGHT_URL must be https://testflight.apple.com/join/<code>."
+    )
+# Seconds before the app's invitation may be mailed again in one session (tickrweb.app_invite).
+APP_INVITE_RESEND_SECONDS = 5 * 60
+
 ALLOWED_HOSTS = [SITE_HOST]
 CSRF_TRUSTED_ORIGINS = [f"https://{SITE_HOST}"]
 
