@@ -244,6 +244,25 @@ BOT_API_AUDIENCE = "https://api.tickr.bot"
 BROKER_WORKER_KEY_FILE = BASE_DIR / "tickrweb" / "broker-worker-key.txt"
 # Seconds a bot grant is valid: the app redeems it at the bot right away.
 BOT_GRANT_SECONDS = 60
+# --- One passkey opens the site: tickr-auth's site grant (tickrweb/sitegrant.py) ---
+# `aud` of tickr-auth's site grants (its [site] grant_audience, e.g. "https://tickr.bot/site").
+# Empty: POST /api/site/session answers 404 and the site signs in only its own way.
+SITE_GRANT_AUDIENCE = _optional("TICKR_WEB_SITE_GRANT_AUDIENCE")
+# `iss` of tickr-auth's grants (its [grant] issuer, e.g. "https://api.tickr.bot/auth"); needed
+# while SITE_GRANT_AUDIENCE is set.
+SITE_GRANT_ISSUER = _optional("TICKR_WEB_SITE_GRANT_ISSUER")
+if SITE_GRANT_AUDIENCE and not SITE_GRANT_ISSUER:
+    raise ImproperlyConfigured("TICKR_WEB_SITE_GRANT_ISSUER is not set.")
+# tickr-auth's public grant key (PEM), pinned in this release: the same file as tickr-bot's
+# config/signin/tickr-auth.pem. Read by tickrweb.sitegrant.
+SITE_GRANT_KEY_FILE = BASE_DIR / "tickrweb" / "keys" / "tickr-auth.pem"
+# Longest site grant accepted, exp - iat in seconds (tickr-auth signs [site] grant_lifetime_seconds,
+# 60); a longer one is refused.
+SITE_GRANT_MAX_SECONDS = 60
+# Clock difference allowed between tickr-auth's server and this one when checking iat and exp,
+# seconds.
+SITE_GRANT_LEEWAY_SECONDS = 5
+
 # Apple team id that signs the apps (public: it is in every signed app). tickr.bot names it in
 # /.well-known/apple-app-site-association so the apps can use passkeys for tickr.bot.
 APPLE_TEAM_ID = "2C66ZTA2N4"
