@@ -1,6 +1,6 @@
 {% extends "app/shell.html" %}
 {% load i18n static %}
-{# Overview (SiteCabinet, "overview"). With the bot's API configured (views.cabinet, admins only) the Today, Open positions, Daily loss limit, Journal and Broker cards are read in the browser by web/overview.js; what is not built yet is marked In development, never shown as broken. #}
+{# Overview (SiteCabinet, "overview"). With the bot's API configured (views.cabinet, admins only) the Today, Open positions, Daily loss limit, Journal and Broker cards are read in the browser by web/overview.js, or until the bot has started once its setup steps (cabinet/setup.html); a member whose bot has no address yet sees those steps with the server being prepared. What is not built yet is marked In development, never shown as broken. #}
 {% block head_title %}{% translate "Overview" %}{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'web/tour.css' %}"><script src="{% static 'web/tour.js' %}" defer></script>{% endblock %}
 {% block content %}
@@ -10,7 +10,6 @@
 {% if not passkey_count %}
 <div class="ban warning mid"><span class="gi">{% include "icons/key.svg" %}</span><span class="bt"><b>{% translate "Add a passkey." %}</b><span>{% translate "Sign in with Face ID or Touch ID. The admin sections and the apps need it." %}</span></span><a class="b-pri sm" href="{% url 'mfa_add_webauthn' %}">{% translate "Add passkey" %}</a></div>
 {% endif %}
-{% if bot_api %}{% include "cabinet/setup.html" %}{% elif bot_wait %}{% include "cabinet/setup.html" with wait=True %}{% endif %}
 <div class="grid2">
 {% if bot_api %}
 <section class="card span2" data-bot-api="{{ bot_api }}"><div class="ch">{% translate "Today" as t %}{% include "app/label.html" with text=t %}<span class="chx"><span class="pill off" data-f="state" hidden><span class="dot"></span><span data-f="state-word"></span></span><span class="badge" data-f="env" hidden></span></span></div>
@@ -59,6 +58,7 @@
 <span data-k="err-cancel">{% translate "Sign-in was cancelled. Try again." %}</span><span data-k="err-refused">{% translate "This passkey cannot open your bot." %}</span><span data-k="err-down">{% translate "Sign-in is not available right now. Try again later." %}</span>
 </template>
 </section>
+{% include "cabinet/setup.html" %}
 <section class="card" data-positions hidden><div class="sh"><span class="tick"></span><h2 class="lbl" data-f="pos-title"></h2></div>
 <div class="opcs" data-f="pos-rows"></div>
 <p class="dim" data-f="flat" hidden>{% translate "No open positions." %}</p>
@@ -77,7 +77,9 @@
 <p class="dim" data-f="broker-note" hidden></p>
 {% url 'broker' as href %}{% translate "Broker" as label %}{% include "app/foot.html" with href=href label=label count=None %}
 </section>
-{% elif not bot_wait %}
+{% elif bot_wait %}
+{% include "cabinet/setup.html" with wait=True %}
+{% else %}
 <section class="card span2"><div class="ch">{% translate "Bot" as t %}{% include "app/label.html" with text=t %}{% include "app/dev.html" %}</div>
 <div class="ghost" aria-hidden="true"><dl class="kv">
 <div><dt>{% translate "Status" %}</dt><dd><span class="pill off"><span class="dot"></span><span class="sk" style="width:56px"></span></span></dd></div>

@@ -257,11 +257,14 @@
   // whole, never shown as fewer environments or as paper.
   const readableEnv = (e) => e && typeof e === 'object' && typeof e.environment === 'string'
     && typeof e.real_money === 'boolean';
+  const environmentsOf = (doc) => {
+    return doc && typeof doc === 'object' && !doc.cause && Array.isArray(doc.environments)
+      && doc.environments.every(readableEnv) ? doc.environments : null;
+  };
   const fillBroker = (doc) => {
     const rows = brk.querySelector('[data-f="broker-rows"]');
     const note = brk.querySelector('[data-f="broker-note"]');
-    const envs = doc && typeof doc === 'object' && !doc.cause && Array.isArray(doc.environments)
-      && doc.environments.every(readableEnv) ? doc.environments : null;
+    const envs = environmentsOf(doc);
     const row = (label, value) => {
       const d = el('div');
       d.append(el('dt', '', label), el('dd', '', value));
@@ -310,20 +313,24 @@
     const o = docs.onboarding;
     return o && typeof o === 'object' && o.setup && typeof o.setup === 'object' ? o.setup : null;
   };
+  // Whether the Broker and Journal cards wait: during a setup, and before a connection has said
+  // whether there is one, unless the bot runs already.
+  const held = (docs) => setupOf(docs) !== null
+    || (!('onboarding' in docs) && !(docs.status && docs.status.status));
   const fillSetup = (docs) => {
     const setup = setupOf(docs);
-    const ended = setup === null && box.hidden;
     steps.hidden = setup === null;
-    box.hidden = setup !== null;
-    if (ended) { // the first start: the bot's own cards come back with what is already read
-      if (docs.broker) fillBroker(docs.broker);
-      if (docs.events) fillJournal(docs.events);
+    // The bot's own card then shows only its "does not answer" banner, while that is up (app.css).
+    box.classList.toggle('setting-up', setup !== null);
+    if (setup === null) {
+      // null = answered and not readable, which each card says itself
+      if ('broker' in docs) fillBroker(docs.broker);
+      if ('events' in docs) fillJournal(docs.events);
+      return;
     }
-    if (setup === null) return;
     brk.hidden = true;
     journal.hidden = true;
-    const envs = docs.broker && Array.isArray(docs.broker.environments) ? docs.broker.environments.filter(readableEnv) : [];
-    const paper = envs.find((e) => !e.real_money);
+    const paper = (environmentsOf(docs.broker) || []).find((e) => !e.real_money);
     // Connected: a key that works or is being checked, or a first one whose account is already picked.
     const active = paper && paper.active;
     const first = paper && !active && paper.change && paper.change.kind === 'replace' && paper.change.state !== 'refused' && paper.change.account_label ? paper.change : null;
@@ -331,7 +338,8 @@
     const done = { server: true, webull: Boolean(key), phone: setup.alert_phone === true, start: false };
     if (key) {
       const line = steps.querySelector('[data-with-key]');
-      line.textContent = fill(line.dataset.withKey, { key: `•••• ${key.key_last4}` });
+      line.textContent = typeof key.key_last4 === 'string' && key.key_last4 !== ''
+        ? fill(line.dataset.withKey, { key: `•••• ${key.key_last4}` }) : line.dataset.bare;
     }
     const list = [...steps.querySelectorAll('[data-step]')];
     const now = list.find((li) => !done[li.dataset.step]);
@@ -365,13 +373,12 @@
       return answers(docs);
     }
     if (watch === 'broker') {
-      fillBroker(docs.broker);
       if (setupOf(docs)) { fillSetup(docs); return true; }
+      if (!held(docs)) fillBroker(docs.broker);
       return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
     }
     if (watch === 'events') {
-      fillJournal(docs.events);
-      if (setupOf(docs)) journal.hidden = true;
+      if (!held(docs)) fillJournal(docs.events);
       return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
     }
     if (watch === 'account') {
@@ -404,7 +411,7 @@
 
   // The pill and badge sit in the card header, outside [data-live], and the Journal, Open positions
   // and Daily loss limit are cards of their own: hide them all when the session ends.
-  box.addEventListener('tickr:signin', () => { box.hidden = false; steps.hidden = true; f('state').hidden = true; f('env').hidden = true; journal.hidden = true; positions.hidden = true; lim.hidden = true; brk.hidden = true; });
+  box.addEventListener('tickr:signin', () => { box.classList.remove('setting-up'); steps.hidden = true; f('state').hidden = true; f('env').hidden = true; journal.hidden = true; positions.hidden = true; lim.hidden = true; brk.hidden = true; });
   const WATCHES = ['status', 'account', 'events', 'broker', { watch: 'onboarding', path: '/account/onboarding' }, 'jobs'];
   const live = window.TickrLive.start(box, { watches: WATCHES.slice(), render });
   // Each open position's minute bars of the bot's day (GET /bars), watched while it is open.

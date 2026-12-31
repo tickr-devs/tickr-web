@@ -669,10 +669,20 @@ def test_the_setup_steps_follow_what_the_bot_says_until_it_has_started():
     # A refused key is not connected; a first key is once its account is picked.
     assert "(active.state === 'working' || active.state === 'checking') ? active : first" in js
     # The first start brings the hidden cards back with what is already read.
-    assert "const ended = setup === null && box.hidden;" in js
-    assert "if (docs.broker) fillBroker(docs.broker);" in js
-    assert "if (docs.events) fillJournal(docs.events);" in js
+    # An unreadable answer (null) comes back too, with the card's own words for it.
+    assert "if ('broker' in docs) fillBroker(docs.broker);" in js
+    assert "if ('events' in docs) fillJournal(docs.events);" in js
+    # One rule says which /broker answers are readable, for the card and for the setup.
+    assert js.count("environmentsOf(") == 2 and js.count(".every(readableEnv)") == 1
+    # A key without its last four has words of its own.
+    assert 'data-bare="Paper trading, no real money."' in card
+    assert ": line.dataset.bare" in js
     # No status before the first start is not a silent bot; without a setup it is.
     assert "return 'status' in docs && 'onboarding' in docs ? false : null;" in js
     css = (BASE / "tickrweb" / "static" / "web" / "app.css").read_text()
+    # A bot that stops answering during the setup is said above the steps: only its banner is left
+    # of the bot's own card, which stands before them.
+    assert (".setting-up>:not([data-down]),.setting-up:has(>[data-down][hidden]){display:none}"
+            in css)
+    assert html.index("data-down") < html.index("data-setup hidden>")
     assert ".card[hidden]{display:none}" in css  # the cards outside the bot's box hide too
