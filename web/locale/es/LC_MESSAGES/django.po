@@ -2382,3 +2382,85 @@ msgstr "Abra el enlace del correo en su teléfono, o en Safari, Chrome o Edge."
 
 msgid "Sign in with your passkey to finish it."
 msgstr "Inicie sesión con su llave de acceso para terminarla."
+
+msgid "Invite someone"
+msgstr "Invitar a alguien"
+
+msgid "Email language"
+msgstr "Idioma del correo"
+
+msgid "Invite with passkey"
+msgstr "Invitar con llave de acceso"
+
+msgid "Your passkey confirms each invite. The person gets a link that works once for 24 hours, and opens their account after a passkey, a backup password and an authenticator app."
+msgstr "Su llave de acceso confirma cada invitación. La persona recibe un enlace que funciona una vez durante 24 horas y abre su cuenta tras crear una llave de acceso, una contraseña de respaldo y una app de autenticación."
+
+msgid "Setup"
+msgstr "Configuración"
+
+msgid "Removed"
+msgstr "Eliminada"
+
+msgid "Invite sent"
+msgstr "Invitación enviada"
+
+msgid "Invite again"
+msgstr "Invitar de nuevo"
+
+msgid "The person’s passkeys, password and authenticator stop working, their sessions end, and a new link goes to their email."
+msgstr "Las llaves de acceso, la contraseña y el autenticador de la persona dejan de funcionar, sus sesiones terminan y le llega un enlace nuevo por correo."
+
+msgid "The account closes and every sign-in on the site and in the apps ends at once."
+msgstr "La cuenta se cierra y todas las sesiones en el sitio y en las apps terminan de inmediato."
+
+msgid "The window was closed before it finished. Nothing changed."
+msgstr "La ventana se cerró antes de terminar. No cambió nada."
+
+msgid "Only the owner’s passkey can do this"
+msgstr "Solo la llave de acceso del dueño puede hacer esto"
+
+msgid "Nothing changed."
+msgstr "No cambió nada."
+
+msgid "This address already has an account"
+msgstr "Esta dirección ya tiene una cuenta"
+
+msgid "Use Invite again on that person instead."
+msgstr "Use Invitar de nuevo con esa persona."
+
+msgid "That isn’t an email address"
+msgstr "Eso no es una dirección de correo"
+
+msgid "Check it and try again."
+msgstr "Revísela e inténtelo de nuevo."
+
+msgid "This person isn’t a member"
+msgstr "Esta persona no es miembro"
+
+msgid "The email couldn’t be sent"
+msgstr "No se pudo enviar el correo"
+
+msgid "The change is made. Use Invite again to send a new link."
+msgstr "El cambio está hecho. Use Invitar de nuevo para enviar un enlace nuevo."
+
+msgid "The site couldn’t finish"
+msgstr "El sitio no pudo terminar"
+
+msgid "The change is made at sign-in. Reload the page and check."
+msgstr "El cambio está hecho en el inicio de sesión. Recargue la página y revise."
+
+msgid "You’re invited to tickr.bot"
+msgstr "Está invitado a tickr.bot"
+
+msgid "Create your passkey to open your account. It takes three short steps: a passkey, a backup password and an authenticator app."
+msgstr "Cree su llave de acceso para abrir su cuenta. Son tres pasos breves: una llave de acceso, una contraseña de respaldo y una app de autenticación."
+
+msgid "You get this because the owner of tickr.bot invited this address. Not expecting it? Ignore this email."
+msgstr "Recibe esto porque el dueño de tickr.bot invitó esta dirección. ¿No lo esperaba? Ignore este correo."
+
+#, python-format
+msgid "This link works once and expires in 24 hours. Your account uses this address, %(email)s."
+msgstr "Este enlace funciona una vez y vence en 24 horas. Su cuenta usa esta dirección, %(email)s."
+
+msgid "Everyone you invited. A person opens their account only after the passkey, backup password and authenticator app are set."
+msgstr "Todas las personas que invitó. Una persona abre su cuenta solo después de crear la llave de acceso, la contraseña de respaldo y la app de autenticación."

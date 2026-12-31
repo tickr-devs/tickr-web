@@ -190,6 +190,12 @@ def apps(request):
     return render(request, "cabinet/apps.html", {"bot_api": bot_api})
 
 
+def members_on() -> bool:
+    """Sign-in, invites and people go through tickr-auth: the site grant and the bot's API are
+    both set."""
+    return bool(settings.SITE_GRANT_AUDIENCE and settings.BOT_API_ORIGIN)
+
+
 def admin_only(view):
     """An admin section: an admin in a session signed in with a passkey or authenticator app."""
 
@@ -208,6 +214,9 @@ def admin_only(view):
 def early_access(request):
     """The early-access list; confirmed addresses without an account can be invited."""
     registered = {e.lower() for e in EmailAddress.objects.values_list("email", flat=True)}
+    if request.method == "POST" and members_on():
+        # Invites go through tickr-auth there (web/members.js, tickrweb/members.py).
+        return HttpResponse(status=405, headers={"Allow": "GET"})
     if request.method == "POST":
         chosen = Subscriber.objects.filter(
             pk__in=request.POST.getlist("invite"), confirmed_at__isnull=False
@@ -257,23 +266,31 @@ def early_access(request):
     return render(
         request,
         "cabinet/early_access.html",
-        {"rows": rows, "invitable": invitable, "counts": counts},
+        {
+            "rows": rows,
+            "invitable": invitable,
+            "counts": counts,
+            "members_on": members_on(),
+            "bot_api": settings.BOT_API_ORIGIN,
+        },
     )
 
 
 @admin_only
 @require_GET
 def people(request):
+    on = members_on()
     users = (
         get_user_model()
-        .objects.filter(is_active=True)
+        # Through tickr-auth a removed person stays listed: Invite again brings them back.
+        .objects.filter(**({} if on else {"is_active": True}))
         .annotate(
             passkeys=Count(
                 "authenticator", filter=Q(authenticator__type=Authenticator.Type.WEBAUTHN)
             ),
             strong=Count("authenticator", filter=Q(authenticator__type__in=STRONG_FACTORS)),
         )
-        .order_by("-is_superuser", "email")
+        .order_by("-is_active", "-is_superuser", "email")
     )
     since = timezone.now() - timedelta(days=RECENT_DAYS)
     counts = {
@@ -284,7 +301,13 @@ def people(request):
     return render(
         request,
         "cabinet/people.html",
-        {"people": users, "admin_count": admins().count(), "counts": counts},
+        {
+            "people": users,
+            "admin_count": admins().count(),
+            "counts": counts,
+            "members_on": on,
+            "bot_api": settings.BOT_API_ORIGIN,
+        },
     )
 
 
@@ -323,7 +346,7 @@ def set_role(request, pk):
 def login_page(request):
     """/login: while the site grant is on (and the bot's API is configured), the sign-in through
     tickr-auth (account/login_auth.html, web/signin.js); otherwise allauth's sign-in."""
-    if not (settings.SITE_GRANT_AUDIENCE and settings.BOT_API_ORIGIN):
+    if not members_on():
         return allauth_login(request)
     if request.method != "GET":
         return HttpResponse(status=405, headers={"Allow": "GET"})
@@ -345,7 +368,7 @@ def welcome(request):
     """/account/welcome#<token>: an invite's link while the site grant is on (account/welcome.html,
     web/welcome.js); 404 otherwise. The token is in the fragment, so it never reaches this server;
     no-referrer keeps the page's address out of any request it makes."""
-    if not (settings.SITE_GRANT_AUDIENCE and settings.BOT_API_ORIGIN):
+    if not members_on():
         raise Http404
     response = render(
         request,

@@ -1,0 +1,7 @@
+{% extends "mail/base.html" %}{% load i18n %}
+{% block symbol %}{% include "mail/symbol.html" with name="star" %}{% endblock %}
+{% block heading %}{% translate "You’re invited to tickr.bot" %}{% endblock %}
+{% block content %}<p>{% translate "Create your passkey to open your account. It takes three short steps: a passkey, a backup password and an authenticator app." %}</p>{% endblock %}
+{% block action %}{% translate "Create your passkey" as label %}{% include "mail/button.html" with url=url label=label %}{% endblock %}
+{% block note %}{% blocktranslate %}This link works once and expires in 24 hours. Your account uses this address, {{ email }}.{% endblocktranslate %}{% endblock %}
+{% block reason %}{% translate "You get this because the owner of tickr.bot invited this address. Not expecting it? Ignore this email." %}{% endblock %}

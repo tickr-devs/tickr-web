@@ -11,14 +11,16 @@
 <div class="card bst"><span class="lbl">{% translate "Waiting for confirmation" %}</span><b class="num{% if not counts.waiting %} dim{% endif %}">{{ counts.waiting }}</b></div>
 <div class="card bst"><span class="lbl">{% translate "With an account" %}</span><b class="num">{{ counts.member }}</b></div>
 </div>{% endif %}
-<form method="post">{% csrf_token %}
+{% if members_on %}<div id="mb" style="display:contents" data-bot-api="{{ bot_api }}" data-csrf="{{ csrf_token }}">
+<div class="ban error" role="alert" data-err hidden><span class="gi">{% include "icons/alert.svg" %}</span><span class="bt"><b data-err-title></b><span data-err-text></span></span></div>{% endif %}
+<form method="post"{% if members_on %} data-invite="{% url 'member_invite' %}"{% endif %}>{% csrf_token %}
 <section class="card">
 {% if rows %}<div class="ch">{% translate "Sign-ups" as t %}{% include "app/label.html" with text=t %}<span class="cn num">{{ counts.all }}</span></div>
 <div class="scroll plist"><table class="tb pick">
 <thead><tr><th class="c"><span class="sr">{% translate "Invite" %}</span></th><th>{% translate "Email" %}</th><th>{% translate "Language" %}</th><th>{% translate "Signed up" %}</th><th>{% translate "Status" %}</th></tr></thead>
 <tbody>
 {% for r in rows %}<tr>
-<td class="c">{% if r.state == "confirmed" %}<input type="checkbox" name="invite" value="{{ r.s.pk }}" aria-label="{% blocktranslate with email=r.s.email %}Invite {{ email }}{% endblocktranslate %}">{% endif %}</td>
+<td class="c">{% if r.state == "confirmed" %}<input type="checkbox" name="invite" value="{{ r.s.pk }}" data-email="{{ r.s.email }}" data-lang="{{ r.s.lang }}" aria-label="{% blocktranslate with email=r.s.email %}Invite {{ email }}{% endblocktranslate %}">{% endif %}</td>
 <td class="full"><span class="av" aria-hidden="true">{{ r.s.email|first|upper }}</span>{{ r.s.email }}</td>
 <td data-l="{% translate 'Language' %}">{{ r.s.get_lang_display }}</td>
 <td class="num dim" data-l="{% translate 'Signed up' %}">{{ r.s.signed_up_at|date:"M j, Y" }}</td>
@@ -31,4 +33,6 @@
 {% endif %}
 </section>
 </form>
+{% if members_on %}{% include "cabinet/_member_words.html" %}</div>{% endif %}
 {% endblock %}
+{% block extra_body %}{{ block.super }}{% if members_on %}{% load static %}<script src="{% static 'web/tickrauth.js' %}" defer></script><script src="{% static 'web/members.js' %}" defer></script>{% endif %}{% endblock %}

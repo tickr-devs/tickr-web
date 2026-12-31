@@ -1,0 +1,11 @@
+{% load i18n %}{% autoescape off %}{% translate "You’re invited to tickr.bot" %}
+
+{% translate "Create your passkey to open your account. It takes three short steps: a passkey, a backup password and an authenticator app." %}
+
+{{ url }}
+
+{% blocktranslate %}This link works once and expires in 24 hours. Your account uses this address, {{ email }}.{% endblocktranslate %}
+
+{% translate "You get this because the owner of tickr.bot invited this address. Not expecting it? Ignore this email." %}
+tickr.bot
+{% endautoescape %}
