@@ -345,6 +345,9 @@ html.ptr-swapped .shell .card{animation:none}
 .drow>summary .chev svg{width:12px;height:12px}
 .drow[open]>summary .chev{transform:rotate(90deg)}
 .drow>.kv,.drow>[data-k=out]{margin:0 0 12px 48px}
+.drow>.kv[hidden]{display:none}
+.drow>.kv+.kv{margin-top:-12px}
+.drow>.kv+.kv>div:first-child{border-top:1px solid var(--line);padding-top:9px}
 .drow>summary:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:10px}
 @media (prefers-reduced-motion:reduce){.drow>summary .chev{transition:none}}
 .chx{display:flex;align-items:center;gap:8px}
@@ -520,6 +523,7 @@ html:not(.js) .tabs [data-more]{display:none} /* More works through app.js only 
 .drow .it[data-tone=phone]{background:var(--violet)}.drow .it[data-tone=laptop]{background:var(--blue)}
 .drow .it[data-tone=globe]{background:var(--teal)}.drow .it[data-tone=devices]{background:var(--tile-grey)}
 .dothers{margin:16px 0 12px}
+.dplaces{margin:16px 0 0}
 [data-f="envs"]~.devnote{margin-top:16px}
 /* Security's summary: how the account is protected, and three marks (passkey, authenticator app,
    recovery codes) lit for each one in place. */

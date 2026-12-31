@@ -22,15 +22,19 @@
 <section class="card">
 <div class="ch"><span class="lbl"><span data-f="count-word"></span></span></div>
 <div class="dlist" data-f="devices"></div>
+<p class="note" data-f="attribution" hidden></p>
 </section>
+<div class="dplaces" data-f="places-box">{% translate "Show city and IP" as t %}{% translate "A passkey check first. Shown on this page only, never saved." as c %}{% include "app/action.html" with icon="icons/globe.svg" title=t consequence=c tone="teal" type="button" note_id="d-places-note" auth=True %}</div>
 <div class="dothers" data-f="others-box" hidden>{% translate "Sign out all other devices" as t %}{% translate "They must sign in again. This browser stays." as c %}{% include "app/action.html" with icon="icons/out.svg" title=t consequence=c tone="red" hold=hold_ms.devices_sign_out_others type="button" note_id="d-others-note" %}</div>
 <p class="note">{% translate "A signed-out device sees nothing more at once. Your stops stay at your broker." %}</p>
 </div>
 <p class="ban error" data-down role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "Your bot does not answer right now. The page tries again in a minute." %}</span></p>
+<p class="ban error" data-places-failed role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "City and IP could not be shown. Try again." %}</span></p>
 <p class="ban error" data-out-failed role="alert" hidden>{% include "icons/alert.svg" %}<span>{% translate "That device was not signed out. Look at the list, then try again." %}</span></p>
 <template data-row>
 <details class="drow"><summary><span class="it soft" data-k="icon"></span><span class="sp"><b><span data-k="name"></span> <span class="badge teal" data-k="this" hidden></span></b><small data-k="line"></small><small data-k="when"></small></span><span class="chev">{% include "icons/chev.svg" %}</span></summary>
 <dl class="kv"><div><dt>{% translate "App" %}</dt><dd data-k="app"></dd></div><div><dt>{% translate "System" %}</dt><dd data-k="os"></dd></div><div><dt>{% translate "Signed in" %}</dt><dd data-k="signed"></dd></div><div><dt>{% translate "Last active" %}</dt><dd data-k="active"></dd></div></dl>
+<dl class="kv" data-k="from-box" hidden><div><dt>{% translate "Signed in from" %}</dt><dd data-k="from"></dd></div><div><dt>{% translate "Last used from" %}</dt><dd data-k="last-from"></dd></div></dl>
 <div data-k="out">{% translate "Sign out this device" as t %}{% translate "It must sign in again. Alerts to it stop at once." as c %}{% include "app/action.html" with icon="icons/out.svg" title=t consequence=c tone="red" hold=hold_ms.device_sign_out type="button" note_id="d-row-note" %}</div>
 </details>
 </template>

@@ -19,7 +19,8 @@
 //   {status, body} (body null without a reply), for a page that reads the answer (the Broker page).
 // - brokerGrant(request) runs the fresh passkey check for one broker-key step at tickr-auth
 //   (POST /passkey/challenge with purpose broker-key, then POST /broker/grant) and resolves to the
-//   grant; nothing of it is kept.
+//   grant; placesProof(binding) does the same for one showing of the device list's places
+//   (purpose device-places, then POST /places/proof). Nothing of either is kept.
 // - rewatch(watches) replaces the page's watches while it runs; now() is the bot's time as the
 //   socket's beats tell it, for a page that marks "now" on the bot's day; each beat is also a
 //   "tickr:beat" event on the box.
@@ -275,15 +276,16 @@
     });
     const send = (method, path, body = null) => ask(method, path, body).then((r) => r.status);
 
-    // A fresh passkey check for one broker-key step at tickr-auth: the challenge carries the
-    // request it covers, and the grant names exactly that. Resolves to {grant, read_grant, ...};
-    // rejects with .cancelled only when the passkey prompt itself ended without a passkey, and
-    // otherwise with .status (tickr-auth's answer, or 0 when no readable answer came).
-    const brokerGrant = async (request) => {
-      const failed = (x) => Object.assign(new Error('broker-grant'), { status: x && x.status ? x.status : NO_ANSWER });
+    // A fresh passkey check at tickr-auth for one named thing: the challenge carries what it
+    // covers (a broker-key request, or the bot's places binding) and the answer names exactly
+    // that. Resolves to tickr-auth's answer; rejects with .cancelled only when the passkey prompt
+    // itself ended without a passkey, and otherwise with .status (tickr-auth's answer, or 0 when
+    // no readable answer came).
+    const proved = async (challenge, route) => {
+      const failed = (x) => Object.assign(new Error('passkey-proof'), { status: x && x.status ? x.status : NO_ANSWER });
       let ch;
       try {
-        ch = await auth('/passkey/challenge', { purpose: 'broker-key', client: CLIENT, request });
+        ch = await auth('/passkey/challenge', { client: CLIENT, ...challenge });
       } catch (x) {
         throw failed(x);
       }
@@ -301,11 +303,15 @@
       }
       if (!cred) throw Object.assign(new Error('passkey'), { cancelled: true });
       try {
-        return await auth('/broker/grant', { credential: json(cred) });
+        return await auth(route, { credential: json(cred) });
       } catch (x) {
         throw failed(x);
       }
     };
+    // One broker-key step: resolves to {grant, read_grant, ...}.
+    const brokerGrant = (request) => proved({ purpose: 'broker-key', request }, '/broker/grant');
+    // One showing of the device list's places: the bot's binding in, {proof, expires_in} out.
+    const placesProof = (binding) => proved({ purpose: 'device-places', binding }, '/places/proof');
     // A page whose watches follow its data (the Overview's minute bars per open position) names
     // the new set; an open socket gets it at once, a later one when it opens.
     const rewatch = (watches) => {
@@ -316,7 +322,7 @@
     };
     // The bot's time as its beats tell it (this browser's clock until the first beat).
     const now = () => Date.now() + skew;
-    return { words, send, ask, brokerGrant, rewatch, now };
+    return { words, send, ask, brokerGrant, placesProof, rewatch, now };
   }
 
   window.TickrLive = { start };

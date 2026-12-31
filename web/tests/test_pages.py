@@ -290,6 +290,40 @@ def test_the_live_pages_send_no_token_and_read_only_over_the_socket():
     assert "waitingOn.get(socket)" in js and "waitingOn.set(ws, waiting)" in js
 
 
+def test_city_and_ip_show_only_after_a_fresh_passkey_and_are_never_kept():
+    static = BASE / "tickrweb" / "static" / "web"
+    js = (static / "live.js").read_text()
+    devices = (static / "devices.js").read_text()
+    # tickr-auth's places proof for the bot's binding, the same ceremony as a broker grant.
+    assert "proved({ purpose: 'device-places', binding }, '/places/proof')" in js
+    assert "proved({ purpose: 'broker-key', request }, '/broker/grant')" in js
+    # One binding, one passkey, one proof back on the socket; nothing stored in the browser.
+    assert devices.count("live.ask('POST', '/devices/places/challenge', {})") == 1
+    assert devices.count("live.placesProof(") == 1
+    assert devices.count("live.ask('POST', '/devices/places', { proof })") == 1
+    assert "localStorage" not in devices and "sessionStorage" not in devices
+    # Dropped when the tab is hidden and when the session ends: a new look needs a new check.
+    assert "if (document.hidden) forget();" in devices
+    signin = devices[devices.index("addEventListener('tickr:signin'"):]
+    assert signin.index("forget();") < signin.index("});")
+    assert "placesFailed.hidden = true;" in signin[:signin.index("});")]
+    # forget() empties the rows itself, so a refused last answer cannot leave a place behind.
+    start = devices.index("const forget = () => {")
+    forget = devices[start:devices.index("// A session that ended takes")]
+    assert "render(" not in forget and "k('from-box').hidden = true;" in forget
+    assert "k('when').textContent = el.dataset.when" in forget
+    # No failure line over the sign-in card; an entry with nothing to name reads "Not known".
+    assert "answer === false || !box.querySelector('[data-signin]').hidden" in devices
+    assert ".filter(Boolean).join(' · ')) || words.unknown" in devices
+    owner = _owner_client("en")
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        html = owner.get("/app/apps").content.decode()
+    assert "Show city and IP" in html and 'data-k="from-box" hidden' in html
+    assert "Signed in from" in html and "Last used from" in html
+    with translation.override("es"):
+        assert translation.gettext("Show city and IP") == "Mostrar ciudad e IP"
+
+
 def test_the_apps_page_lists_devices_only_with_the_api_configured_and_only_for_an_admin():
     owner = _owner_client("en")
     with override_settings(BOT_API_ORIGIN=""):

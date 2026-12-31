@@ -1436,6 +1436,21 @@ msgstr "Última actividad"
 msgid "Sign out this device"
 msgstr "Cerrar sesión en este dispositivo"
 
+msgid "Show city and IP"
+msgstr "Mostrar ciudad e IP"
+
+msgid "A passkey check first. Shown on this page only, never saved."
+msgstr "Primero una comprobación con llave de acceso. Solo se muestra en esta página y no se guarda."
+
+msgid "Signed in from"
+msgstr "Inició sesión desde"
+
+msgid "Last used from"
+msgstr "Último uso desde"
+
+msgid "City and IP could not be shown. Try again."
+msgstr "No se pudo mostrar la ciudad ni la IP. Vuelva a intentarlo."
+
 msgid "It must sign in again. Alerts to it stop at once."
 msgstr "Deberá iniciar sesión de nuevo. Sus alertas se detienen al instante."
 
