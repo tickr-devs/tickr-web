@@ -68,9 +68,17 @@ def test_on_a_next_on_this_site_is_kept():
 def test_on_allauths_sign_in_page_only_leads_to_login():
     r = Client().get("/account/login/?next=/app/bot")
     assert r.status_code == 302 and r["Location"] == "/login?next=%2Fapp%2Fbot"
-    r = Client().post("/account/login/", {"login": "a@example.com", "password": "x"})
+    call_command("invite", "anna@example.com")
+    anna = get_user_model().objects.get(email="anna@example.com")
+    anna.set_password("correct horse battery staple")
+    anna.save()
+    c = Client()
+    r = c.post(
+        "/account/login/",
+        {"login": "anna@example.com", "password": "correct horse battery staple"},
+    )
     assert r.status_code == 302 and r["Location"] == "/login"
-    assert "_auth_user_id" not in Client().session
+    assert "_auth_user_id" not in c.session
 
 
 def test_off_allauths_sign_in_page_is_served():

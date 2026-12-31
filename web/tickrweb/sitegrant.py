@@ -80,10 +80,21 @@ def check(token: str) -> dict:
     ):
         raise Refused("lifetime", 401)
     email, jti = claims["email"], claims["jti"]
-    if not (isinstance(email, str) and email.strip() and isinstance(jti, str) and jti
-            and len(jti) <= JTI_LENGTH and "\x00" not in jti):
+    if not (_storable(email) and email.strip() and _storable(jti) and len(jti) <= JTI_LENGTH):
         raise Refused("invalid", 401)
     return claims
+
+
+def _storable(value) -> bool:
+    """A non-empty string the database takes as text: no NUL, and valid UTF-8 (no lone
+    surrogate)."""
+    if not isinstance(value, str) or not value or "\x00" in value:
+        return False
+    try:
+        value.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
 
 
 def _spend(claims: dict) -> None:
