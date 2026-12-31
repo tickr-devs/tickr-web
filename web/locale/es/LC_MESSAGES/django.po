@@ -2185,7 +2185,7 @@ msgid "Next: the app on your iPhone or iPad"
 msgstr "Siguiente: la app en su iPhone o iPad"
 
 msgid "The bot sends its alerts there and does not start without one."
-msgstr "El bot envía ahí sus alertas y no arranca sin una."
+msgstr "El bot envía ahí sus alertas y no arranca sin un dispositivo."
 
 msgid "Get the app"
 msgstr "Obtener la app"
@@ -2204,3 +2204,46 @@ msgstr "Cuenta simulada {account}, clave {key}. Sin dinero real."
 
 msgid "Paper trading, no real money."
 msgstr "Trading simulado, sin dinero real."
+
+msgid "Set up your bot"
+msgstr "Configure su bot"
+
+msgid "Your bot’s server"
+msgstr "El servidor de su bot"
+
+msgid "Being prepared. This page shows when it is ready; nothing to do here."
+msgstr "En preparación. Esta página avisará cuando esté listo; no tiene que hacer nada."
+
+msgid "Ready. It runs your bot only."
+msgstr "Listo. Solo ejecuta su bot."
+
+msgid "Preparing"
+msgstr "En preparación"
+
+msgid "Your own Webull paper account. No real money."
+msgstr "Su propia cuenta simulada de Webull. Sin dinero real."
+
+msgid "Paper account {key}"
+msgstr "Cuenta simulada {key}"
+
+msgid "The app on your iPhone or iPad"
+msgstr "La app en su iPhone o iPad"
+
+msgid "Sign in there and allow notifications. The bot sends its alerts to it and does not start without one."
+msgstr "Inicie sesión en ella y permita las notificaciones. El bot envía ahí sus alertas y no arranca sin un dispositivo."
+
+msgid "Signed in, notifications on"
+msgstr "Sesión iniciada, notificaciones activadas"
+
+msgid "Start the bot"
+msgstr "Inicie el bot"
+
+msgid "In the app, when the steps above are done."
+msgstr "En la app, cuando los pasos anteriores estén hechos."
+
+msgid "Press Start bot in the app. It trades on paper from the next session it is open for."
+msgstr "Pulse Iniciar bot en la app. Opera en simulado desde la próxima sesión disponible."
+
+#, python-format
+msgid "%(n)s of %(total)s"
+msgstr "%(n)s de %(total)s"
