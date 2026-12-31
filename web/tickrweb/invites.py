@@ -19,9 +19,14 @@ class AlreadyHasAccount(Exception):
     """The address already belongs to an account."""
 
 
+def account_addresses():
+    """The addresses that stand for an account: verified ones only, since an unverified one (any
+    signed-in person can add one) proves nothing."""
+    return EmailAddress.objects.filter(verified=True)
+
+
 def has_account(email: str) -> bool:
-    """A verified address: an unverified one (any signed-in person can add one) proves nothing."""
-    return EmailAddress.objects.filter(email__iexact=email, verified=True).exists()
+    return account_addresses().filter(email__iexact=email).exists()
 
 
 def create_invited_account(email: str, *, staff: bool = False, superuser: bool = False):

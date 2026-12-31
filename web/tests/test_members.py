@@ -297,5 +297,6 @@ def test_early_access_still_offers_a_sign_up_another_account_lists_unverified(ow
     Subscriber.objects.create(email="eve@example.com", lang="en", signed_up_at=timezone.now(),
                               confirmed_at=timezone.now())
     EmailAddress.objects.create(user=owner, email="eve@example.com", verified=False)
-    html = _client(owner).get("/app/early-access").content.decode()
-    assert 'data-email="eve@example.com"' in html
+    client = _client(owner)
+    assert 'data-email="eve@example.com"' in client.get("/app/early-access").content.decode()
+    assert client.get("/app").context["waiting_count"] == 1
