@@ -5,7 +5,9 @@
 // for the day's chart and sessions bar and, per open position, /bars for its card's minute line
 // (the shared day.js); the daily loss gauge, /events for the Journal card (the shared journal.js),
 // and /broker (broker-v1) for the Broker card: per environment its key's state, and for real money
-// whether live trading is on. Words come from the card's <template data-words>.
+// whether live trading is on. Until a new user's bot has started once, the setup card stands in for
+// the bot's cards: /account/onboarding says so and whether a phone gets the alerts, /broker whether
+// the paper key is connected. Words come from the card's <template data-words>.
 (function () {
   const box = document.querySelector('[data-bot-api]');
   if (!box || !window.TickrLive || !window.TickrJournal || !window.TickrDay) return;
@@ -27,6 +29,7 @@
   const positions = document.querySelector('[data-positions]');
   const lim = document.querySelector('[data-limit]');
   const brk = document.querySelector('[data-broker]');
+  const steps = document.querySelector('[data-setup]');
   const base = (document.documentElement.lang || 'en').split('-')[0];
   const locale = `${base}-US`; // US formats in both languages, as the apps
   const f = (name) => box.querySelector(`[data-f="${name}"]`);
@@ -301,6 +304,47 @@
     if (marked === false) live.send('POST', '/account/onboarding/tour-seen', {});
   });
 
+  // The setup card (cabinet/setup.html) while the bot reports a setup: each step is done by what the
+  // bot says of it, the first one left is lit with its button. The start itself ends the setup.
+  const setupOf = (docs) => {
+    const o = docs.onboarding;
+    return o && typeof o === 'object' && o.setup && typeof o.setup === 'object' ? o.setup : null;
+  };
+  const fillSetup = (docs) => {
+    const setup = setupOf(docs);
+    steps.hidden = setup === null;
+    box.hidden = setup !== null;
+    if (setup === null) return;
+    brk.hidden = true;
+    journal.hidden = true;
+    const envs = docs.broker && Array.isArray(docs.broker.environments) ? docs.broker.environments.filter(readableEnv) : [];
+    const paper = envs.find((e) => !e.real_money);
+    // Connected: a key that works or is being checked, or a first one whose account is already picked.
+    const active = paper && paper.active;
+    const first = paper && !active && paper.change && paper.change.kind === 'replace' && paper.change.state !== 'refused' && paper.change.account_label ? paper.change : null;
+    const key = active && (active.state === 'working' || active.state === 'checking') ? active : first;
+    const done = { server: true, webull: Boolean(key), phone: setup.alert_phone === true, start: false };
+    if (key) {
+      const line = steps.querySelector('[data-with-key]');
+      line.textContent = fill(line.dataset.withKey, { key: `•••• ${key.key_last4}` });
+    }
+    const list = [...steps.querySelectorAll('[data-step]')];
+    const now = list.find((li) => !done[li.dataset.step]);
+    list.forEach((li) => {
+      li.classList.toggle('done', done[li.dataset.step]);
+      li.classList.toggle('now', li === now);
+      if (li === now) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    const count = steps.querySelector('[data-setup-count]');
+    count.textContent = fill(count.dataset.of, { n: list.filter((li) => done[li.dataset.step]).length, total: list.length });
+  };
+  // Whether the page has something to show: a status, or a setup before the first start (the bot
+  // writes no status until then); false once both came without either, null while one is awaited.
+  const answers = (docs) => {
+    if ((docs.status && docs.status.status) || setupOf(docs)) return true;
+    return 'status' in docs && 'onboarding' in docs ? false : null;
+  };
+
   const render = (docs, watch) => {
     seen = docs;
     if (watch === 'jobs' || watch.startsWith(window.TickrDay.bars(''))) {
@@ -312,14 +356,17 @@
     }
     if (watch === 'onboarding') {
       tellTour(docs.onboarding);
-      return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
+      fillSetup(docs);
+      return answers(docs);
     }
     if (watch === 'broker') {
       fillBroker(docs.broker);
+      if (setupOf(docs)) { fillSetup(docs); return true; }
       return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
     }
     if (watch === 'events') {
       fillJournal(docs.events);
+      if (setupOf(docs)) journal.hidden = true;
       return docs.status && docs.status.status ? true : null; // the bot's card says whether the bot answers
     }
     if (watch === 'account') {
@@ -330,7 +377,7 @@
       }
       return docs.status && docs.status.status ? true : null;
     }
-    if (!docs.status || !docs.status.status) return false; // no readable status: the bot does not answer
+    if (!docs.status || !docs.status.status) return answers(docs); // no readable status: the bot does not answer, unless it is being set up
     const s = docs.status.status;
     const run = s.bot_state === 'running';
     const pill = f('state');
@@ -352,7 +399,7 @@
 
   // The pill and badge sit in the card header, outside [data-live], and the Journal, Open positions
   // and Daily loss limit are cards of their own: hide them all when the session ends.
-  box.addEventListener('tickr:signin', () => { f('state').hidden = true; f('env').hidden = true; journal.hidden = true; positions.hidden = true; lim.hidden = true; brk.hidden = true; });
+  box.addEventListener('tickr:signin', () => { box.hidden = false; steps.hidden = true; f('state').hidden = true; f('env').hidden = true; journal.hidden = true; positions.hidden = true; lim.hidden = true; brk.hidden = true; });
   const WATCHES = ['status', 'account', 'events', 'broker', { watch: 'onboarding', path: '/account/onboarding' }, 'jobs'];
   const live = window.TickrLive.start(box, { watches: WATCHES.slice(), render });
   // Each open position's minute bars of the bot's day (GET /bars), watched while it is open.

@@ -640,3 +640,35 @@ def test_people_and_early_access_count_what_their_lists_hold():
     }
     assert '<span class="av" aria-hidden="true">E</span>eva@example.com' in html
 
+
+
+def test_a_member_without_a_bot_sees_the_setup_with_its_server_being_prepared():
+    call_command("invite", "member@example.com")
+    member = Client()
+    member.force_login(get_user_model().objects.get(email="member@example.com"))
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        html = member.get("/app").content.decode()
+    card = html.split("data-setup>")[1].split("</section>")[0]  # shown, without scripts
+    assert "0 of 4" in card and card.count("<li ") == 4
+    assert 'data-step="server" class="now" aria-current="step"' in card
+    assert "Being prepared." in card
+    assert "<a " not in card  # nothing to press before the server is there
+    with override_settings(BOT_API_ORIGIN=""):
+        assert "data-setup" not in member.get("/app").content.decode()
+
+
+def test_the_setup_steps_follow_what_the_bot_says_until_it_has_started():
+    with override_settings(BOT_API_ORIGIN="https://api.tickr.bot"):
+        html = _owner_client("en").get("/app").content.decode()
+    card = html.split("data-setup hidden>")[1].split("</section>")[0]
+    assert re.findall(r'data-step="(\w+)"', card) == ["server", "webull", "phone", "start"]
+    assert 'href="/app/broker"' in card and 'href="/app/apps"' in card
+    js = (BASE / "tickrweb" / "static" / "web" / "overview.js").read_text()
+    # A phone counts only when the bot says it gets the alerts; an unread registration is not yes.
+    assert "phone: setup.alert_phone === true, start: false" in js
+    # A refused key is not connected; a first key is once its account is picked.
+    assert "(active.state === 'working' || active.state === 'checking') ? active : first" in js
+    # No status before the first start is not a silent bot; without a setup it is.
+    assert "return 'status' in docs && 'onboarding' in docs ? false : null;" in js
+    css = (BASE / "tickrweb" / "static" / "web" / "app.css").read_text()
+    assert ".card[hidden]{display:none}" in css  # the cards outside the bot's box hide too

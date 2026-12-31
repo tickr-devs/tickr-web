@@ -10,6 +10,7 @@
 {% if not passkey_count %}
 <div class="ban warning mid"><span class="gi">{% include "icons/key.svg" %}</span><span class="bt"><b>{% translate "Add a passkey." %}</b><span>{% translate "Sign in with Face ID or Touch ID. The admin sections and the apps need it." %}</span></span><a class="b-pri sm" href="{% url 'mfa_add_webauthn' %}">{% translate "Add passkey" %}</a></div>
 {% endif %}
+{% if bot_api %}{% include "cabinet/setup.html" %}{% elif bot_wait %}{% include "cabinet/setup.html" with wait=True %}{% endif %}
 <div class="grid2">
 {% if bot_api %}
 <section class="card span2" data-bot-api="{{ bot_api }}"><div class="ch">{% translate "Today" as t %}{% include "app/label.html" with text=t %}<span class="chx"><span class="pill off" data-f="state" hidden><span class="dot"></span><span data-f="state-word"></span></span><span class="badge" data-f="env" hidden></span></span></div>
@@ -76,7 +77,7 @@
 <p class="dim" data-f="broker-note" hidden></p>
 {% url 'broker' as href %}{% translate "Broker" as label %}{% include "app/foot.html" with href=href label=label count=None %}
 </section>
-{% else %}
+{% elif not bot_wait %}
 <section class="card span2"><div class="ch">{% translate "Bot" as t %}{% include "app/label.html" with text=t %}{% include "app/dev.html" %}</div>
 <div class="ghost" aria-hidden="true"><dl class="kv">
 <div><dt>{% translate "Status" %}</dt><dd><span class="pill off"><span class="dot"></span><span class="sk" style="width:56px"></span></span></dd></div>
