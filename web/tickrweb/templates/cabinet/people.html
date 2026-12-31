@@ -3,7 +3,7 @@
 {# Admin › People (SiteCabinet, "people"). #}
 {% block head_title %}{% translate "People" %}{% endblock %}
 {% block content %}
-{% get_current_language as LANG %}{% if members_on %}<div id="mb" style="display:contents" data-bot-api="{{ bot_api }}" data-csrf="{{ csrf_token }}">{% endif %}
+{% get_current_language as LANG %}{% if members_on %}<div id="mb" style="display:contents" data-page="people" data-bot-api="{{ bot_api }}" data-csrf="{{ csrf_token }}">{% endif %}
 <div class="ph"><h1 class="h1">{% translate "People" %}</h1></div>
 {% if members_on %}<p class="lede">{% translate "Everyone you invited. A person opens their account only after the passkey, backup password and authenticator app are set." %}</p>{% else %}<p class="lede">{% translate "Everyone with an account. Admins see Early access and People and can change roles; they open these sections only when signed in with a passkey or an authenticator app." %}</p>{% endif %}
 <div class="bstats ptiles">
@@ -25,7 +25,7 @@
 <section class="card"><div class="ch">{% translate "Accounts" as t %}{% include "app/label.html" with text=t %}<span class="cn num">{{ counts.all }}</span></div><div class="scroll plist"><table class="tb">
 <thead><tr><th>{% translate "Email" %}</th><th>{% translate "Role" %}</th>{% if members_on %}<th>{% translate "Setup" %}</th>{% else %}<th>{% translate "Passkeys" %}</th>{% endif %}<th>{% translate "Last sign-in" %}</th><th><span class="sr">{% translate "Role" %}</span></th></tr></thead>
 <tbody>
-{% for p in people %}<tr>
+{% for p in people %}<tr data-email="{{ p.email|lower }}">
 <td class="full"><span class="av" aria-hidden="true">{{ p.email|first|upper }}</span>{{ p.email }}{% if p == user %} <span class="note">· {% translate "you" %}</span>{% endif %}</td>
 <td>{% if p.is_staff and p.is_superuser %}<span class="badge teal">{% translate "Admin" %}</span>{% else %}<span class="badge">{% translate "Member" %}</span>{% endif %}</td>
 {% if members_on %}<td data-l="{% translate 'Setup' %}">{% if not p.is_active %}<span class="badge pink">{% translate "Removed" %}</span>{% elif p.last_login %}<span class="badge green">{% translate "Open" %}</span>{% else %}<span class="badge">{% translate "Invite sent" %}</span>{% endif %}</td>{% else %}<td class="num" data-l="{% translate 'Passkeys' %}">{{ p.passkeys }}</td>{% endif %}

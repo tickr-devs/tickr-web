@@ -100,7 +100,8 @@ def _language(email: str, body: dict) -> str:
     return translation.get_language() if translation.get_language() in languages else "en"
 
 
-def _receipt(request, body: dict, change: str, email: str, invite: str | None = None) -> None:
+def _receipt(request, body: dict, change: tuple[str, ...], email: str,
+             invite: str | None = None) -> None:
     """tickr-auth's receipt for this very change, made by the signed-in admin (sitegrant.receipt):
     without one the site changes nothing."""
     try:
@@ -166,7 +167,9 @@ def invite(request):
     body = _body(request)
     email, token = _email(body), _token(body)
     lang = _language(email, body)
-    _receipt(request, body, "invite", email, token)
+    # An invite whose answer was lost is made again at tickr-auth as invite-again (it answers
+    # account_exists to a second invite/create) for a person this site does not have yet.
+    _receipt(request, body, ("invite", "invite-again"), email, token)
     with transaction.atomic():
         try:
             create_invited_account(email)
@@ -189,7 +192,7 @@ def invite_again(request, pk):
     body = _body(request)
     token = _token(body)
     lang = _language(person.email, body)
-    _receipt(request, body, "invite-again", person.email, token)
+    _receipt(request, body, ("invite-again",), person.email, token)
     _end_sessions(person)
     _reopen(person)
     return _send(person.email, token, lang)
@@ -203,7 +206,7 @@ def remove(request, pk):
     if person == request.user:
         raise _Refused("is_you", 409)
     body = _body(request)
-    _receipt(request, body, "remove", person.email)
+    _receipt(request, body, ("remove",), person.email)
     if is_admin(person):
         # A removed admin comes back, if invited anew, as a member; the admins hear of it.
         set_admin(person, False, by=request.user)

@@ -35,7 +35,16 @@
   };
   // One change for one person: tickr-auth first, then this site with tickr-auth's receipt.
   const change = async (kind, email, url, lang) => {
-    const done = await A.call(api, ROUTE[kind], { proof: await proof(kind), email });
+    let done;
+    try {
+      done = await A.call(api, ROUTE[kind], { proof: await proof(kind), email });
+    } catch (e) {
+      // An earlier invite whose answer was lost: tickr-auth has the person, this site does not
+      // (People lists every account here), so the invite is made again at tickr-auth.
+      const known = box.querySelector(`tr[data-email="${CSS.escape(email.toLowerCase())}"]`);
+      if (!(kind === 'invite' && e && e.code === 'account_exists' && box.dataset.page === 'people' && !known)) throw e;
+      done = await A.call(api, ROUTE.again, { proof: await proof('again'), email });
+    }
     const body = { receipt: done.receipt };
     if (kind !== 'remove') Object.assign(body, { email, invite: done.invite });
     if (lang) body.lang = lang;

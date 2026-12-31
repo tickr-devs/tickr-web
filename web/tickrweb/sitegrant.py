@@ -99,13 +99,14 @@ def check(token: str) -> dict:
     return _verify(token, TYPE, USE, REQUIRED)
 
 
-def receipt(token, *, change: str, email: str, by: str, invite: str | None = None) -> None:
-    """Spends a tickr-auth member receipt that names this change, this person's email, the
+def receipt(token, *, change: tuple[str, ...], email: str, by: str,
+            invite: str | None = None) -> None:
+    """Spends a tickr-auth member receipt that names one of these changes, this person's email, the
     signed-in admin's email as the one who made it and, for an invite, the hash of the token the
     site mails; Refused otherwise. The site does its part of a people change only with one, so a
     change exists here only once tickr-auth made it with the owner's passkey."""
     claims = _verify(token, RECEIPT_TYPE, RECEIPT_USE, RECEIPT_REQUIRED)
-    named = claims["change"] == change and all(
+    named = claims["change"] in change and all(
         isinstance(claims[k], str) and claims[k].lower() == v.lower()
         for k, v in (("email", email), ("by", by))
     )
