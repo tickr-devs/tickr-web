@@ -45,19 +45,24 @@
     return doc;
   };
   const canPasskey = () => !!(window.PublicKeyCredential && navigator.credentials);
-  // A passkey sign-in: tickr-auth's answer, or null when the person closed the passkey sheet.
-  const passkeySignIn = async (api) => {
-    const ch = await call(api, '/passkey/challenge', { client: CLIENT });
+  // The passkey sheet for a challenge: the credential, or null when the person closed the sheet.
+  // Anything else (no WebAuthn here, a malformed challenge) throws, and reads as not answering.
+  const assertion = async (ch) => {
     let cred;
     try {
       cred = await navigator.credentials.get({
         publicKey: { challenge: bytes(ch.challenge), rpId: ch.rp_id, timeout: ch.timeout_ms, userVerification: ch.user_verification },
       });
     } catch (e) {
-      return null;
+      if (e && (e.name === 'NotAllowedError' || e.name === 'AbortError')) return null;
+      throw e;
     }
-    if (!cred) return null;
-    return call(api, '/passkey/sign-in', { credential: credentialJSON(cred) });
+    return cred ? credentialJSON(cred) : null;
+  };
+  // A passkey sign-in: tickr-auth's answer, or null when the person closed the passkey sheet.
+  const passkeySignIn = async (api) => {
+    const cred = await assertion(await call(api, '/passkey/challenge', { client: CLIENT }));
+    return cred ? call(api, '/passkey/sign-in', { credential: cred }) : null;
   };
   // Both sessions from a sign-in's grants. Answers 'ok', or the word key of what went wrong.
   const openSessions = async (api, csrf, done) => {
@@ -80,10 +85,21 @@
     }
     return 'ok';
   };
-  const safeNext = (next, fallback) => (next && next.startsWith('/') && !next.startsWith('//') ? next : fallback);
-  // One banner [data-err] with [data-err-title] and [data-err-text], words from a <template data-words>.
+  // A path on this site, or null: a link's next goes nowhere else.
+  const sameSite = (next) => {
+    if (!next) return null;
+    try {
+      const u = new URL(next, window.location.origin);
+      return u.origin === window.location.origin ? u.pathname + u.search + u.hash : null;
+    } catch (e) { return null; }
+  };
+  // One banner [data-err] with [data-err-title] and [data-err-text]; its words are a <template
+  // data-words> of <p data-k> elements, the title in <b> and the text in <span>, read as text.
   const banner = (box) => {
-    const words = JSON.parse(box.querySelector('template[data-words]').innerHTML);
+    const words = {};
+    box.querySelector('template[data-words]').content.querySelectorAll('[data-k]').forEach((el) => {
+      words[el.dataset.k] = [el.querySelector('b').textContent, el.querySelector('span').textContent];
+    });
     const err = box.querySelector('[data-err]');
     return {
       words,
@@ -97,6 +113,6 @@
     };
   };
   window.TickrAuth = {
-    CLIENT, bytes, credentialJSON, creationOptions, call, canPasskey, passkeySignIn, openSessions, safeNext, banner,
+    CLIENT, bytes, credentialJSON, creationOptions, call, canPasskey, assertion, passkeySignIn, openSessions, sameSite, banner,
   };
 })();

@@ -24,7 +24,8 @@
     }
     const opened = await A.openSessions(api, csrf, done);
     if (opened !== 'ok') { show(opened); return; }
-    window.location.assign(A.safeNext(box.dataset.next, '/app'));
+    // The server already kept only a path on this site (views.safe_next); checked again here.
+    window.location.assign(A.sameSite(box.dataset.next) || '/app');
   };
   const reason = (e, fallback) => {
     if (e && e.status === 429) return 'busy';
@@ -52,6 +53,8 @@
     const f = ev.currentTarget;
     try {
       const r = await A.call(api, '/password/sign-in', { email: f.email.value, password: f.password.value, client: A.CLIENT });
+      if (r.setup) { show('setup'); return; }
+      if (typeof r.pending !== 'string' || !r.pending) { show('down'); return; }
       pending = r.pending;
       f.password.value = '';
       first.hidden = true;

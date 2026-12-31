@@ -227,16 +227,23 @@
       err.hidden = true;
       go.setAttribute('aria-busy', 'true');
       go.disabled = true;
+      let ch;
+      try {
+        ch = await auth('/passkey/challenge', { client: CLIENT });
+      } catch (e) {
+        failed('err-down'); // refused, or not reached at all: no passkey sheet was shown
+        return;
+      }
       let cred;
       try {
-        const ch = await auth('/passkey/challenge', { client: CLIENT });
         cred = await navigator.credentials.get({
           publicKey: { challenge: bytes(ch.challenge), rpId: ch.rp_id, timeout: ch.timeout_ms, userVerification: ch.user_verification },
         });
       } catch (e) {
-        failed(e && e.status ? 'err-down' : 'err-cancel');
+        failed(e && (e.name === 'NotAllowedError' || e.name === 'AbortError') ? 'err-cancel' : 'err-down');
         return;
       }
+      if (!cred) { failed('err-cancel'); return; }
       try {
         const done = await auth('/passkey/sign-in', { credential: json(cred) });
         const r = await fetch(`${api}/web/session`, {

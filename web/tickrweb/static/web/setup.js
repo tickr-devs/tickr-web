@@ -22,10 +22,21 @@
     const fail = (e, fallback) => {
       busy(false);
       if (e && e.status === 429) return banner.show('busy');
-      if (e && e.code === 'setup_refused') return banner.show('setupgone');
+      if (e && e.code === 'setup_refused') { lost(); return banner.show('setupgone'); }
       if (e && e.code && banner.words[e.code]) return banner.show(e.code);
       if (e && (e.status === 401 || e.status === 400)) return banner.show(fallback);
       return banner.show('down');
+    };
+    const focusIn = (name) => {
+      const first = box.querySelector(`[data-part="${name}"] input:not([readonly]), [data-part="${name}"] .b-pri`);
+      if (first) first.focus();
+    };
+    // The setup token ran out: the step's form goes, and a passkey sign-in in its place answers a
+    // new token (or the grants, if the setup was already complete), so the person goes on here.
+    const lost = () => {
+      token = null; enrollment = null;
+      parts.forEach((p) => { p.hidden = p.dataset.part !== 'again'; });
+      focusIn('again');
     };
     const go = (name) => {
       banner.hide();
@@ -39,9 +50,7 @@
         li.classList.toggle('now', n === at);
       });
       box.querySelector('[data-steps]').hidden = false;
-      if (name === 'totp') enroll();
-      const first = box.querySelector(`[data-part="${name}"] input:not([readonly]), [data-part="${name}"] .b-pri`);
-      if (first) first.focus();
+      if (name === 'totp') enroll(); else focusIn(name); // the authenticator's focus waits for its key
     };
     const next = () => go(missing.length ? missing[0] : 'done');
 
@@ -70,6 +79,7 @@
         enrollment = r.enrollment;
         const key = r.secret.replace(/\s+/g, '').match(new RegExp(`.{1,${KEY_GROUP}}`, 'g')).join(' ');
         totp.querySelectorAll('[data-key]').forEach((el) => { el.value = key; });
+        totp.querySelectorAll('[data-copy]').forEach((b) => { b.textContent = b.dataset.label; });
         totp.querySelectorAll('[data-otpauth]').forEach((el) => { el.href = r.uri; });
         totp.querySelectorAll('[data-qr]').forEach((el) => {
           el.replaceChildren();
@@ -80,10 +90,12 @@
           } catch (e) { el.hidden = true; /* the key stays: it is the same secret */ }
         });
         busy(false);
+        focusIn('totp');
       } catch (e) {
         fail(e, 'down');
       }
     };
+    totp.querySelectorAll('[data-copy]').forEach((b) => { b.dataset.label = b.textContent; });
     totp.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
       const v = totp.querySelector('[data-key]').value.replace(/\s+/g, '');
       try { await navigator.clipboard.writeText(v); b.textContent = b.dataset.copied; } catch (e) { /* the field stays selectable */ }
@@ -105,12 +117,13 @@
       }
     });
 
-    box.querySelector('[data-part="done"] [data-tour]').addEventListener('click', async () => {
+    // The last step, and the way on after a lost token: a passkey sign-in, then the tour.
+    const signIn = async () => {
       banner.hide();
       busy(true);
       try {
         const done = await A.passkeySignIn(api);
-        if (!done) { busy(false); banner.show('cancel'); return; }
+        if (!done) { busy(false); banner.show('signin_cancel'); return; }
         if (done.setup) { token = done.setup; missing = done.missing.slice(); next(); return; }
         const opened = await A.openSessions(api, csrf, done);
         if (opened !== 'ok') { busy(false); banner.show(opened); return; }
@@ -118,7 +131,9 @@
       } catch (e) {
         fail(e, 'refused');
       }
-    });
+    };
+    box.querySelectorAll('[data-part="done"] [data-tour], [data-part="again"] [data-resume]')
+      .forEach((b) => b.addEventListener('click', signIn));
     next();
   };
   window.TickrSetup = { start };

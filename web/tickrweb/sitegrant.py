@@ -1,10 +1,10 @@
 """One passkey opens the site: a tickr-auth site grant becomes this site's own session.
 
-The page signs in at tickr-auth (static/web/live.js); for the site's client tickr-auth answers,
-beside the bot's web grant, a site grant (`typ` tickr-site-grant+jwt, `token_use` site-session,
-`aud` the site). The page posts it to POST /api/site/session; this checks it with the pinned key,
-refuses a used one, and signs in the active account with its email. The grant opens nothing at
-the bot, and the site never holds anything that does.
+For the site's client tickr-auth answers, beside the bot's web grant, a site grant (`typ`
+tickr-site-grant+jwt, `token_use` site-session, `aud` the site). The sign-in page
+(account/login_auth.html, static/web/signin.js) posts it to POST /api/site/session, which checks
+it with the pinned key, refuses a used one, and signs in the active account whose verified address
+is its email. The grant opens nothing at the bot, and the site never holds anything that does.
 """
 
 import json
@@ -25,6 +25,7 @@ from .models import UsedSiteGrant
 from .roles import SITE_GRANT_METHOD
 
 log = logging.getLogger(__name__)
+JTI_LENGTH = UsedSiteGrant._meta.get_field("jti").max_length  # longest jti the store keeps
 
 TYPE = "tickr-site-grant+jwt"  # tickr-auth grant.SITE_TYPE
 USE = "site-session"  # tickr-auth grant.SITE_USE
@@ -78,7 +79,9 @@ def check(token: str) -> dict:
         claims["exp"] - claims["iat"] > settings.SITE_GRANT_MAX_SECONDS
     ):
         raise Refused("lifetime", 401)
-    if not isinstance(claims["email"], str) or not isinstance(claims["jti"], str):
+    email, jti = claims["email"], claims["jti"]
+    if not (isinstance(email, str) and email.strip() and isinstance(jti, str) and jti
+            and len(jti) <= JTI_LENGTH and "\x00" not in jti):
         raise Refused("invalid", 401)
     return claims
 
@@ -96,10 +99,15 @@ def _spend(claims: dict) -> None:
 
 
 def _account(email: str):
-    """The one active account with this email (its allauth address or its own field)."""
-    users = get_user_model().objects.filter(is_active=True)
-    by_address = users.filter(emailaddress__email__iexact=email).distinct()
-    found = list(by_address) or list(users.filter(email__iexact=email))
+    """The one active account whose verified address is this email: an unverified address proves
+    nothing (any signed-in person can add one), as on the site's own sign-in."""
+    found = list(
+        get_user_model()
+        .objects.filter(
+            is_active=True, emailaddress__email__iexact=email, emailaddress__verified=True
+        )
+        .distinct()
+    )
     if len(found) != 1:
         raise Refused("no_account", 403)
     return found[0]

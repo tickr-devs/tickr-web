@@ -13,15 +13,9 @@
   const ROUTE = { invite: '/invite/create', again: '/invite/again', remove: '/member/remove' };
   const failure = (status, code) => Object.assign(new Error(String(status)), { status, code });
   const proof = async (kind) => {
-    const ch = await A.call(api, '/passkey/challenge', { purpose: PURPOSE[kind] });
-    let cred = null;
-    try {
-      cred = await navigator.credentials.get({
-        publicKey: { challenge: A.bytes(ch.challenge), rpId: ch.rp_id, timeout: ch.timeout_ms, userVerification: ch.user_verification },
-      });
-    } catch (e) { cred = null; }
+    const cred = await A.assertion(await A.call(api, '/passkey/challenge', { purpose: PURPOSE[kind] }));
     if (!cred) throw failure(0, 'cancel');
-    return A.credentialJSON(cred);
+    return cred;
   };
   const site = async (url, body) => {
     const r = await fetch(url, {

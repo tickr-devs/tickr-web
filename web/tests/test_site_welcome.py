@@ -1,6 +1,5 @@
 """An invite's page and the setup after the first passkey (views.welcome, account/_setup.html)."""
 
-import json
 import re
 
 import pytest
@@ -16,7 +15,9 @@ ON = {
 
 
 def _words(html):
-    return json.loads(re.search(r"<template data-words>(.*?)</template>", html, re.S).group(1))
+    body = re.search(r"<template data-words>(.*?)</template>", html, re.S).group(1)
+    return {k: [t, x] for k, t, x in re.findall(
+        r'<p data-k="(\w+)"><b>(.*?)</b><span>(.*?)</span></p>', body, re.S)}
 
 
 @override_settings(**ON)
@@ -29,15 +30,16 @@ def test_on_the_invite_page_sends_no_referrer_and_runs_the_setup():
     assert 'data-bot-api="https://api.tickr.bot"' in html
     for script in ("web/tickrauth.js", "web/qr.js", "web/setup.js", "web/welcome.js"):
         assert script in html
-    for part in ('data-part="password"', 'data-part="totp"', 'data-part="done"'):
+    for part in ('data-part="password"', 'data-part="totp"', 'data-part="done"',
+                 'data-part="again"'):
         assert part in html
     assert 'minlength="15"' in html
 
 
 @override_settings(**ON)
-def test_on_the_pages_words_are_json_with_every_setup_reason():
+def test_on_the_pages_words_carry_every_setup_reason():
     keys = {"mismatch", "password_length", "password_breached", "password_invalid", "code_refused",
-            "setupgone", "busy", "down", "cancel", "refused"}
+            "setupgone", "busy", "down", "cancel", "refused", "signin_cancel"}
     for page in ("/account/welcome", "/login"):
         words = _words(Client().get(page).content.decode())
         assert keys <= set(words), page

@@ -2464,3 +2464,5 @@ msgstr "Este enlace funciona una vez y vence en 24 horas. Su cuenta usa esta dir
 
 msgid "Everyone you invited. A person opens their account only after the passkey, backup password and authenticator app are set."
 msgstr "Todas las personas que invitó. Una persona abre su cuenta solo después de crear la llave de acceso, la contraseña de respaldo y la app de autenticación."
+msgid "Sign in with the passkey you just created, and the setup goes on where you stopped."
+msgstr "Inicie sesión con la llave de acceso que acaba de crear y la configuración sigue donde se quedó."

@@ -47,3 +47,31 @@ def test_off_it_is_allauths_sign_in(off):
         html = Client().get("/login").content.decode()
     assert "web/signin.js" not in html
     assert 'name="login"' in html
+
+
+@override_settings(**ON)
+@pytest.mark.parametrize(
+    "nxt", ["/\\evil.example", "/%09/evil.example", "//evil.example", "https://evil.example"]
+)
+def test_on_a_next_off_this_site_is_dropped(nxt):
+    html = Client().get(f"/login?next={nxt}").content.decode()
+    assert 'data-next=""' in html
+
+
+@override_settings(**ON)
+def test_on_a_next_on_this_site_is_kept():
+    html = Client().get("/login?next=/app/bot%3Fx%3D1").content.decode()
+    assert 'data-next="/app/bot?x=1"' in html
+
+
+@override_settings(**ON)
+def test_on_allauths_sign_in_page_only_leads_to_login():
+    r = Client().get("/account/login/?next=/app/bot")
+    assert r.status_code == 302 and r["Location"] == "/login?next=%2Fapp%2Fbot"
+    r = Client().post("/account/login/", {"login": "a@example.com", "password": "x"})
+    assert r.status_code == 302 and r["Location"] == "/login"
+    assert "_auth_user_id" not in Client().session
+
+
+def test_off_allauths_sign_in_page_is_served():
+    assert 'name="login"' in Client().get("/account/login/").content.decode()
