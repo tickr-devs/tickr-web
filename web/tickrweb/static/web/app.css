@@ -543,3 +543,33 @@ html:not(.js) .tabs [data-more]{display:none} /* More works through app.js only 
 .plist .tb .av{display:inline-grid;place-items:center;width:28px;height:28px;margin-right:10px;border-radius:99px;vertical-align:middle;font:700 12px/1 var(--text);color:var(--bg);background:var(--av,var(--teal))}
 .plist .tb tbody tr:nth-child(5n+2) .av{--av:var(--violet)}.plist .tb tbody tr:nth-child(5n+3) .av{--av:var(--blue)}
 .plist .tb tbody tr:nth-child(5n+4) .av{--av:var(--amber)}.plist .tb tbody tr:nth-child(5n) .av{--av:var(--pink)}
+
+/* Invite and setup (account/welcome.html, account/_setup.html; mockup row ideas-signup). */
+.msteps{display:flex;gap:8px;list-style:none;margin:0;padding:0}
+.msteps li{flex:1;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:1px solid var(--line);background:var(--card);font:500 13px/1.2 var(--text);color:var(--dim)}
+.msteps .sn{display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--line2);font:600 11px var(--text)}
+.msteps .sn svg{width:12px;height:12px}
+.msteps li.now{color:var(--tx);border-color:color-mix(in srgb,var(--teal) 55%,var(--line2))}
+.msteps li.now .sn{border-color:var(--teal);color:var(--teal2);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 14%,transparent)}
+.msteps li.done{color:var(--mut)}
+.msteps li.done .sn{background:var(--teal);border-color:var(--teal);color:var(--onprim)}
+.who{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px;border-radius:12px;background:var(--deep);border:1px solid var(--line)}
+.who .em{flex:1 1 160px;min-width:0;font:500 15px var(--text);color:var(--tx);overflow-wrap:break-word}
+.who .src{flex:none;margin-left:auto;display:inline-flex;align-items:center;gap:5px;font:600 12px var(--text);color:var(--dim)}.who .src svg{width:13px;height:13px}
+.hint{font:400 13px/1.45 var(--text);color:var(--dim);margin:0}
+.mcard{display:flex;flex-direction:column;gap:12px;padding:16px}
+.pkart{display:grid;place-items:center;width:64px;height:64px;margin:4px auto 0;border-radius:20px;color:var(--teal2);background:color-mix(in srgb,var(--teal) 14%,transparent)}
+.pkart svg{width:30px;height:30px}
+.pkp{text-align:center;margin:0;font:400 14px/1.5 var(--text);color:var(--mut)}
+.mtotp{display:flex;flex-direction:column;align-items:center;gap:12px}
+.mtotp .qr{width:184px;height:184px;padding:10px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.mtotp .apps{font:400 13px var(--text);color:var(--dim);text-align:center}
+.keyrow{display:flex;align-items:center;gap:8px;width:100%}.keyrow input{flex:1;font:500 13px var(--mono);letter-spacing:.04em}
+@media (max-width:560px){.msteps{gap:6px}.msteps li{flex-direction:column;justify-content:center;gap:5px;padding:8px 4px;text-align:center;font-size:12px;min-width:0}.msteps li>span:last-child{overflow-wrap:break-word;max-width:100%}}
+.onphone{display:none}
+@media (max-width:860px){.ondesk{display:none!important}.onphone{display:block}.mtotp.onphone{display:flex}}
+.qrmore{width:100%}.qrmore summary{cursor:pointer;list-style:none;text-align:center;font:600 13px var(--text);color:var(--blue2)}.qrmore summary::-webkit-details-marker{display:none}
+.qrmore[open] summary{margin-bottom:12px}
+.alldone{display:grid;place-items:center;width:64px;height:64px;margin:4px auto 0;border-radius:50%;color:var(--onprim);background:var(--teal)}.alldone svg{width:30px;height:30px}
+.msteps .sn svg{display:none}.msteps li.done .sn svg{display:block}.msteps li.done .sn .n{display:none}
+.mtotp .qr svg{display:block;width:100%;height:100%}

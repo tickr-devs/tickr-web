@@ -1,0 +1,6 @@
+{% load i18n %}{# The setup's step list (board site/welcome): web/setup.js and web/welcome.js mark the step. #}
+<ol class="msteps" data-steps{% if hidden %} hidden{% endif %} aria-label="{% translate 'Setup steps' %}">
+<li{% if at == 1 %} class="now"{% endif %}><span class="sn"><span class="n">1</span>{% include "icons/check.svg" %}</span><span>{% translate "Passkey" %}</span></li>
+<li><span class="sn"><span class="n">2</span>{% include "icons/check.svg" %}</span><span>{% translate "Password" %}</span></li>
+<li><span class="sn"><span class="n">3</span>{% include "icons/check.svg" %}</span><span>{% translate "Authenticator" %}</span></li>
+</ol>

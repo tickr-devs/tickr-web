@@ -1,13 +1,16 @@
 {% extends "account/base_entrance.html" %}
 {% load i18n static %}
 {# Sign-in through tickr-auth (mockup row ideas-signup-signin, board site/login): one passkey opens
-   the site and the bot. Shown while the site grant is on (views.login_page); web/signin.js runs it. #}
+   the site and the bot. Shown while the site grant is on (views.login_page); web/signin.js runs it.
+   An invited account that stopped half way goes on with its setup here (account/_setup.html). #}
 {% block head_title %}{% translate "Sign in" %}{% endblock head_title %}
 {% block content %}
-<div class="head"><h1 class="h1">{% translate "Sign in to tickr.bot" %}</h1><p class="lede">{% translate "One passkey opens your account and your bot." %}</p></div>
 <div id="si" style="display:contents" data-bot-api="{{ bot_api }}" data-next="{{ next }}" data-csrf="{{ csrf_token }}">
+<div class="head" data-signin><h1 class="h1">{% translate "Sign in to tickr.bot" %}</h1><p class="lede">{% translate "One passkey opens your account and your bot." %}</p></div>
+{% include "account/_setup_heads.html" %}
+{% include "account/_setup_steps.html" with hidden=True %}
 <div class="ban error" role="alert" data-err hidden><span class="gi">{% include "icons/alert.svg" %}</span><span class="bt"><b data-err-title></b><span data-err-text></span></span></div>
-<section class="card fcard" aria-labelledby="si-l" data-step="first">
+<section class="card fcard" aria-labelledby="si-l" data-step="first" data-signin>
 <div class="sh"><span class="tick"></span><h2 class="lbl" id="si-l">{% translate "Sign in" %}</h2></div>
 <button type="button" class="b-pri" data-passkey><span class="kg">{% include "icons/key.svg" %}</span>{% translate "Sign in with passkey" %}</button>
 <div class="or">{% translate "or with your backup" %}</div>
@@ -17,7 +20,7 @@
 <button type="submit" class="b-sec">{% include "icons/arrow.svg" %}{% translate "Continue" %}</button>
 </form>
 </section>
-<section class="card" aria-labelledby="si-c" data-step="code" hidden>
+<section class="card" aria-labelledby="si-c" data-step="code" data-signin hidden>
 <div class="sh"><span class="tick"></span><h2 class="lbl" id="si-c">{% translate "Enter your code" %}</h2></div>
 <p class="hint">{% translate "The 6-digit code from your authenticator app." %}</p>
 <form class="fstack" data-code>
@@ -27,7 +30,8 @@
 </form>
 <div class="actions" style="justify-content:space-between"><span class="note">{% translate "Codes change every 30 seconds." %}</span><button type="button" class="b-lnk" data-back>{% translate "Back" %}</button></div>
 </section>
-<template data-words>{"cancel":["{% translate 'No passkey was used' %}","{% translate 'The window was closed before it finished. Try again.' %}"],"wrongpw":["{% translate 'Email or password is wrong' %}","{% translate 'Check both and try again, or use your passkey.' %}"],"wrongcode":["{% translate 'That code didn’t match' %}","{% translate 'Enter the code the app shows now, or go back and start again.' %}"],"busy":["{% translate 'Too many tries' %}","{% translate 'Wait a few minutes, then try again.' %}"],"setup":["{% translate 'Your setup isn’t finished' %}","{% translate 'Open the link from your invite email to finish it.' %}"],"refused":["{% translate 'This account can’t sign in here' %}","{% translate 'Ask the owner of tickr.bot to check your invite.' %}"],"down":["{% translate 'Sign-in isn’t answering' %}","{% translate 'Try again in a minute.' %}"]}</template>
+{% include "account/_setup.html" %}
+<template data-words>{"cancel":["{% translate 'No passkey was used' %}","{% translate 'The window was closed before it finished. Try again.' %}"],"wrongpw":["{% translate 'Email or password is wrong' %}","{% translate 'Check both and try again, or use your passkey.' %}"],"wrongcode":["{% translate 'That code didn’t match' %}","{% translate 'Enter the code the app shows now, or go back and start again.' %}"],"busy":["{% translate 'Too many tries' %}","{% translate 'Wait a few minutes, then try again.' %}"],"setup":["{% translate 'Your setup isn’t finished' %}","{% translate 'Sign in with your passkey to finish it.' %}"],"refused":["{% translate 'This account can’t sign in here' %}","{% translate 'Ask the owner of tickr.bot to check your invite.' %}"],"down":["{% translate 'Sign-in isn’t answering' %}","{% translate 'Try again in a minute.' %}"],{% include "account/_setup_words.html" %}}</template>
 </div>
 {% endblock content %}
-{% block extra_body %}{{ block.super }}<script src="{% static 'web/signin.js' %}" defer></script>{% endblock %}
+{% block extra_body %}{{ block.super }}<script src="{% static 'web/tickrauth.js' %}" defer></script><script src="{% static 'web/qr.js' %}" defer></script><script src="{% static 'web/setup.js' %}" defer></script><script src="{% static 'web/signin.js' %}" defer></script>{% endblock %}
