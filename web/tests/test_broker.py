@@ -158,3 +158,33 @@ def test_what_the_page_has_no_word_for_claims_nothing(worker_key):
     assert "refused this step for a cause this page does not know" in words
     assert "say(card, refusedBy(att.cause));" in _body("showAttempt")
     assert "say(card, refusedBy(r.body.refused));" in _body("settle")
+
+
+def test_without_a_paper_key_the_page_guides_to_one(worker_key):
+    html = _page(_owner_client("en"), worker_key)
+    first = html[html.index('data-head="first"'):]
+    assert first.split("</div>")[0].startswith('data-head="first" hidden>')
+    assert "Connect Webull</h1>" in first
+    guide = html[html.index('data-f="guide"'):html.index('data-f="envs"')]
+    assert guide.count("<li>") == 5 and "Generate Key" in guide
+    assert 'href="https://www.webull.com" target="_blank" rel="noopener"' in guide
+    # The guide starts only with a paper environment that has neither a key nor a change, and ends
+    # with a key there, unless this visit connected it.
+    render = _body("render")
+    assert "find((env) => env && env.real_money === false)" in render
+    assert "else if (!paper.active && !paper.change) first = true;" in render
+    assert "if (!workerKey || !owner || !paper) first = false;" in render
+
+
+def test_the_first_key_is_called_connected_only_when_its_account_was_picked(worker_key):
+    assert re.findall(r"connected = (\w+);", JS) == ["false", "true", "false"]
+    assert "connected = true;" in _body("firstPicked")
+    assert "firstPicked(card);" in _body("choose")
+    assert "if (att.state === 'selected') firstPicked(card);" in _body("showAttempt")
+    # A key Webull refuses afterwards is not called connected.
+    assert "paper.active.state === 'refused')) connected = false;" in _body("render")
+    # No local name hides it: choose() has its own radio button to read.
+    assert "const firstPicked" not in _body("choose")
+    done = _page(_owner_client("en"), worker_key)
+    done = done[done.index('data-f="done"'):done.index("</section>", done.index('data-f="done"'))]
+    assert 'href="/app/apps"' in done and 'href="/app"' in done

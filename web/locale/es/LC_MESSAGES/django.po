@@ -1873,8 +1873,8 @@ msgstr "No llegó una respuesta clara. La página muestra lo que dice su bot aho
 msgid "Your bot could not take this step. Nothing was changed."
 msgstr "Su bot no pudo dar este paso. No se cambió nada."
 
-msgid "Webull refused this key. Check it on the Webull developer page."
-msgstr "Webull rechazó esta clave. Revísela en la página de desarrolladores de Webull."
+msgid "Webull refused this key. Check both values, or press Reset Key at Webull and enter the new ones."
+msgstr "Webull rechazó esta clave. Revise ambos valores, o pulse Reset Key en Webull e introduzca los nuevos."
 
 msgid "This does not look like a Webull key. Check both fields."
 msgstr "Esto no parece una clave de Webull. Revise ambos campos."
@@ -2153,3 +2153,54 @@ msgstr "Sin posiciones"
 
 msgid "watched by the bot"
 msgstr "vigilado por el bot"
+
+msgid "Connect Webull"
+msgstr "Conectar Webull"
+
+msgid "Your own Webull account, connected with its key. The key is kept encrypted and only your bot can read it. This page never shows it again."
+msgstr "Su propia cuenta de Webull, conectada con su clave. La clave se guarda cifrada y solo su bot puede leerla. Esta página no vuelve a mostrarla."
+
+msgid "Get your key at Webull"
+msgstr "Obtenga su clave en Webull"
+
+msgid "Log in at <a href=\"https://www.webull.com\" target=\"_blank\" rel=\"noopener\">webull.com</a>, open the menu under your picture and choose <b>Developer Console</b>."
+msgstr "Inicie sesión en <a href=\"https://www.webull.com\" target=\"_blank\" rel=\"noopener\">webull.com</a>, abra el menú bajo su foto y elija <b>Developer Console</b>."
+
+msgid "At the top left choose <b>paperTrade</b> and confirm the switch."
+msgstr "Arriba a la izquierda elija <b>paperTrade</b> y confirme el cambio."
+
+msgid "Open <b>API Keys</b> and press <b>Apply for OpenAPI for PaperTrade</b>. Webull approves it by itself, usually within a few minutes."
+msgstr "Abra <b>API Keys</b> y pulse <b>Apply for OpenAPI for PaperTrade</b>. Webull lo aprueba automáticamente, normalmente en unos minutos."
+
+msgid "Press <b>Register an API Application</b>, give it any name and keep both permissions: <b>Market Data</b> and <b>Trading</b>."
+msgstr "Pulse <b>Register an API Application</b>, póngale cualquier nombre y deje los dos permisos: <b>Market Data</b> y <b>Trading</b>."
+
+msgid "Press <b>Generate Key</b> and copy both values here before you close the window. Webull shows them once."
+msgstr "Pulse <b>Generate Key</b> y copie aquí los dos valores antes de cerrar la ventana. Webull los muestra una sola vez."
+
+msgid "Webull is connected"
+msgstr "Webull está conectado"
+
+msgid "Next: the app on your iPhone or iPad"
+msgstr "Siguiente: la app en su iPhone o iPad"
+
+msgid "The bot sends its alerts there and does not start without one."
+msgstr "El bot envía ahí sus alertas y no arranca sin una."
+
+msgid "Get the app"
+msgstr "Obtener la app"
+
+msgid "To Overview"
+msgstr "Ir al resumen"
+
+msgid "Sealed in this browser before it is sent. A passkey check follows."
+msgstr "Se sella en este navegador antes de enviarse. Después se pide la llave de acceso."
+
+msgid "Later"
+msgstr "Más tarde"
+
+msgid "Paper account {account}, key {key}. No real money."
+msgstr "Cuenta simulada {account}, clave {key}. Sin dinero real."
+
+msgid "Paper trading, no real money."
+msgstr "Trading simulado, sin dinero real."
