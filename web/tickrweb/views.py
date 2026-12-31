@@ -218,7 +218,11 @@ def admin_only(view):
 @require_http_methods(["GET", "POST"])
 def early_access(request):
     """The early-access list; confirmed addresses without an account can be invited."""
-    registered = {e.lower() for e in EmailAddress.objects.values_list("email", flat=True)}
+    # Verified addresses only: an unverified one (any signed-in person can add one) is no account.
+    registered = {
+        e.lower()
+        for e in EmailAddress.objects.filter(verified=True).values_list("email", flat=True)
+    }
     if request.method == "POST" and members_on():
         # Invites go through tickr-auth there (web/members.js, tickrweb/members.py).
         return HttpResponse(status=405, headers={"Allow": "GET"})

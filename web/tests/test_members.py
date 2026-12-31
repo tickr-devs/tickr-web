@@ -117,7 +117,8 @@ def test_invite_brings_back_a_removed_person_as_not_yet_set_up(owner):
     {"email": "a@b..c", "invite": TOKEN}, {"email": "a" * 140 + "@example.com", "invite": TOKEN},
     {"email": "anna@example.com", "invite": "short"},
     {"email": "anna@example.com", "invite": TOKEN, "lang": "fr"},
-    {"email": "anna@example.com", "invite": TOKEN, "lang": 5}, []])
+    {"email": "anna@example.com", "invite": TOKEN, "lang": 5},
+    {"email": "anna@example.com", "invite": TOKEN, "lang": []}, []])
 def test_invite_refuses_a_bad_body(owner, body):
     r = _post(_client(owner), "/app/people/invite", body)
     assert r.status_code == 400 and r.json() == {"error": "bad_request"}
@@ -281,3 +282,20 @@ def test_off_the_routes_answer_404(owner, on):
     client = _client(owner)
     assert _invite(client, "a@example.com").status_code == 404
     assert "web/members.js" not in client.get("/app/people").content.decode()
+
+
+def test_an_address_still_held_as_another_accounts_username_is_invited(owner):
+    max_ = _account("max@example.com")
+    EmailAddress.objects.filter(user=max_).update(email="max2@example.com")
+    assert _invite(_client(owner), "max@example.com").status_code == 204
+    new = EmailAddress.objects.get(email="max@example.com", verified=True).user
+    assert new != max_ and new.username != "max@example.com"
+
+
+def test_early_access_still_offers_a_sign_up_another_account_lists_unverified(owner):
+    from tickrweb.models import Subscriber
+    Subscriber.objects.create(email="eve@example.com", lang="en", signed_up_at=timezone.now(),
+                              confirmed_at=timezone.now())
+    EmailAddress.objects.create(user=owner, email="eve@example.com", verified=False)
+    html = _client(owner).get("/app/early-access").content.decode()
+    assert 'data-email="eve@example.com"' in html
