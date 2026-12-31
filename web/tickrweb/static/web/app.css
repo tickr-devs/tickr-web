@@ -118,6 +118,7 @@ input[type=checkbox]{width:18px;height:18px;margin:0;accent-color:var(--prim);ve
 .ban.error{--bc:var(--pink);--bc2:var(--pink2)}.ban.warning{--bc:var(--amber);--bc2:var(--amber2)}.ban.info{--bc:var(--blue);--bc2:var(--blue2)}
 .ban .gi{display:grid;place-items:center;flex-shrink:0;width:28px;height:28px;border-radius:8px;color:var(--bc2);background:color-mix(in srgb,var(--bc) 14%,transparent)}
 .ban .gi svg{width:16px;height:16px}
+.ban>svg{flex:none;width:18px;height:18px;margin-top:1px;color:var(--bc2)}
 .ban .bt{display:flex;flex-direction:column;gap:2px;flex-grow:1;min-width:0;padding-top:3px;font-size:14px}
 .ban b{font-weight:600}
 .ban span{color:var(--mut)}
@@ -228,7 +229,7 @@ ul.errorlist{margin:6px 0 0;padding:0;list-style:none;font-size:13px;color:var(-
 /* Bot and Apps pages */
 .num.big{font-size:28px;font-weight:700}
 .num.neg{color:var(--pink2)}.num.pos{color:var(--green2)}
-[data-bot-api] [hidden],.ph [hidden]{display:none}
+[data-bot-api] [hidden],.ph [hidden],.card[hidden]{display:none}
 /* Bot page, live (board Site2Bot): four stat tiles, positions, the apps strip. */
 .bstack:not([hidden]){display:flex;flex-direction:column;gap:16px}
 .bstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
@@ -518,6 +519,34 @@ html:not(.js) .tabs [data-more]{display:none} /* More works through app.js only 
 .bsteps li{font-size:12px;color:var(--mut);padding-top:12px;position:relative}
 .bsteps li::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;border-radius:99px;background:var(--line)}
 .bsteps li.on{color:var(--tx)}.bsteps li.on::before{background:linear-gradient(90deg,var(--teal),var(--green))}
+/* Connect Webull (boards broker-connect, -account, -done): the guide beside the form, then one column. */
+.brk-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.brk-narrow{max-width:560px}
+.brk-how{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:how}
+.brk-how li{counter-increment:how;display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;font-size:14px;line-height:1.45;color:var(--mut)}
+.brk-how li::before{content:counter(how);display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:color-mix(in srgb,var(--blue) 16%,transparent);color:var(--blue2);font:600 12px var(--text)}
+.brk-how b{color:var(--tx);font-weight:600}
+.brk-ok{display:grid;place-items:center;width:64px;height:64px;margin:6px auto 0;border-radius:50%;color:var(--onprim);background:var(--teal)}.brk-ok svg{width:30px;height:30px}
+.brk-done h2{margin:0;text-align:center;font:700 20px/1.3 var(--text);outline:0}.brk-done>.note{margin:0;text-align:center}
+.brk-done>.b-lnk{align-self:center}
+@media (max-width:860px){.brk-grid{grid-template-columns:minmax(0,1fr)}}
+/* A new user's setup steps on the Overview (cabinet/setup.html). */
+[data-own]>.ban{margin-bottom:16px}
+.setting-up>:not([data-down]),.setting-up:has(>[data-down][hidden]){display:none}
+.setup ol{list-style:none;margin:0;padding:0;display:grid}
+.setup li{display:flex;align-items:center;gap:14px;padding:14px 0;border-top:1px solid var(--line)}
+.setup li:first-child{border-top:0}
+.setup .sn{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:50%;border:1.5px solid var(--line2);color:var(--dim)}
+.setup .sn b{font:600 13px var(--text)}.setup .sn svg{display:none;width:15px;height:15px}
+.setup .st{flex:1 1 0;min-width:0}.setup h3{margin:0;font:600 15px/1.35 var(--text);color:var(--mut)}
+.setup .st p{margin:0;font-size:13.5px;line-height:1.45;color:var(--dim)}
+.setup .ok,.setup .act,.setup .done .todo,.setup .go{display:none}
+.setup .done .sn{background:var(--teal);border-color:var(--teal);color:var(--onprim)}
+.setup .done .sn b{display:none}.setup .done .sn svg{display:block}.setup .done .ok{display:block}
+.setup .now .sn{border-color:var(--teal);color:var(--teal2);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 14%,transparent)}
+.setup .now h3{color:var(--tx)}.setup .now .st p{color:var(--mut)}
+.setup .now .go{display:inline-flex}.setup .now .act{display:block}.setup .now .todo:has(+.act){display:none}
+@media (max-width:860px){.setup li{flex-wrap:wrap}.setup .now .go{flex:1 0 100%}}
 /* Device rows on Apps (board PSiteLook): each kind of device in its own tone. */
 .drow .it[data-tone]{color:#fff}
 .drow .it[data-tone=phone]{background:var(--violet)}.drow .it[data-tone=laptop]{background:var(--blue)}
