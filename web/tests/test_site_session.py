@@ -5,6 +5,7 @@ import time
 
 import jwt
 import pytest
+from allauth.account.models import EmailAddress
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from django.contrib.auth import get_user_model
@@ -104,6 +105,9 @@ def test_the_email_matches_without_case():
         (lambda: grant(lifetime=3600), "lifetime"),
         (lambda: grant(jti=None), "invalid"),
         (lambda: grant(email=None), "invalid"),
+        (lambda: grant(email=""), "invalid"),
+        (lambda: grant(jti=""), "invalid"),
+        (lambda: grant(jti="j" * 129), "invalid"),
         (lambda: "not.a.token", "malformed"),
     ],
 )
@@ -125,6 +129,49 @@ def test_an_unknown_or_inactive_account_is_refused():
     r = post(Client(), grant())
     assert r.status_code == 403 and r.json() == {"error": "no_account"}
     assert UsedSiteGrant.objects.count() == 0
+
+
+def test_an_unverified_address_on_another_account_neither_blocks_nor_opens_it():
+    anna = member()
+    call_command("invite", "max@example.com")
+    max_ = get_user_model().objects.get(email="max@example.com")
+    # max adds anna's address, unverified: anna still signs in, as herself.
+    EmailAddress.objects.create(user=max_, email="anna@example.com", verified=False)
+    c = Client()
+    assert post(c, grant()).status_code == 204
+    assert c.session["_auth_user_id"] == str(anna.pk)
+    # max adds an address no account has: its holder at tickr-auth is not signed in as max.
+    EmailAddress.objects.create(user=max_, email="eve@example.com", verified=False)
+    r = post(Client(), grant(email="eve@example.com"))
+    assert r.status_code == 403 and r.json() == {"error": "no_account"}
+
+
+def test_an_account_field_alone_is_not_an_address():
+    get_user_model().objects.create(username="bare", email="bare@example.com")
+    r = post(Client(), grant(email="bare@example.com"))
+    assert r.status_code == 403 and r.json() == {"error": "no_account"}
+
+
+def test_a_site_grant_session_opens_the_admin_sections_for_an_admin_only():
+    call_command("invite", "owner@example.com", "--superuser")
+    admin = Client()
+    assert post(admin, grant(email="owner@example.com")).status_code == 204
+    assert admin.get("/app/people").status_code == 200
+    member()
+    plain = Client()
+    assert post(plain, grant()).status_code == 204
+    assert plain.get("/app/people").status_code == 403
+
+
+def test_an_emailed_code_session_still_does_not_open_them():
+    call_command("invite", "owner@example.com", "--superuser")
+    c = Client()
+    c.force_login(get_user_model().objects.get(email="owner@example.com"))
+    session = c.session
+    session["account_authentication_methods_user"] = c.session["_auth_user_id"]
+    session["account_authentication_methods"] = [{"at": 0, "method": "code"}]
+    session.save()
+    assert c.get("/app/people").status_code == 403
 
 
 def test_bodies_out_of_shape_are_refused():

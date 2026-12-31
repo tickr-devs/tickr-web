@@ -80,12 +80,12 @@ start, and the bot then refuses every app sign-in until its pinned PEM is replac
 
 While `TICKR_WEB_SITE_GRANT_AUDIENCE` is set (with `TICKR_WEB_SITE_GRANT_ISSUER`), a sign-in at
 tickr-auth for the site's client also answers a site grant (`typ` tickr-site-grant+jwt, `token_use`
-site-session, `aud` that audience). The page posts it to `POST /api/site/session {"site_grant"}`
+site-session, `aud` that audience). `POST /api/site/session {"site_grant"}` takes it
 (`tickrweb/sitegrant.py`), which checks it offline with tickr-auth's public key pinned in
 `tickrweb/keys/tickr-auth.pem` (the same file as tickr-bot's `config/signin/tickr-auth.pem`), the
 issuer, the audience and a lifetime of at most 60 seconds, refuses a grant whose `jti` it has seen
-(`UsedSiteGrant`, kept until the grant's end), and signs in the one active account with the grant's
-email. Refusals are `{"error": cause}` (`malformed` 400; `wrong_type`, `invalid`, `expired`,
+(`UsedSiteGrant`, kept until the grant's end), and signs in the one active account whose verified
+address is the grant's email. Refusals are `{"error": cause}` (`malformed` 400; `wrong_type`, `invalid`, `expired`,
 `lifetime`, `used` 401; `no_account` 403). Unset, the route answers 404. The grant opens nothing at
 the bot.
 
