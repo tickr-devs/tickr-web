@@ -442,8 +442,8 @@ def test_the_policy_is_built_from_parts_and_the_api_origin_must_be_one_https_ori
     ok = ["https://api.tickr.bot", "https://api.tickr.bot:8767"]
     bad = ["http://api.tickr.bot", "https://api.tickr.bot/", "https://a.b; script-src *",
            "https://a.b *", "https://a.b#x", "https://a.b?x", "https://A.b", "https://'a.b'"]
-    assert all(_re.fullmatch(site_settings._ORIGIN, o) for o in ok)
-    assert not any(_re.fullmatch(site_settings._ORIGIN, o) for o in bad)
+    assert all(_re.fullmatch(site_settings.BOT_ORIGIN_SHAPE, o) for o in ok)
+    assert not any(_re.fullmatch(site_settings.BOT_ORIGIN_SHAPE, o) for o in bad)
 
 
 def test_the_daily_loss_limit_in_force_is_one_rule_for_every_page():

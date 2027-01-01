@@ -4,6 +4,7 @@ import base64
 import binascii
 import json
 import logging
+import re
 from datetime import timedelta
 from functools import cache, wraps
 from pathlib import Path
@@ -136,15 +137,22 @@ WORKER_KEY_MIN_BITS = 3072
 
 
 class WorkerKeyBroken(Exception):
-    """The pinned worker key file is there but holds no usable key; its one cause is the text."""
+    """There is no telling the bot's worker key: its address is not one, or its file holds no usable
+    key. The text is the one cause."""
 
 
-def _worker_key():
-    """The pinned worker key (base64 SPKI DER of an RSA key, one line), or "" when the release has
-    no file: the page then offers no form. A file that is there but unreadable or not such a key
-    raises WorkerKeyBroken: the page says so instead of acting as if the key were off."""
+def _worker_key(bot_api):
+    """The pinned key of the worker beside the bot at `bot_api` (base64 SPKI DER of an RSA key, one
+    line), or "" when the release has no file for that bot: the page then offers no form, and never
+    another bot's key. An address that is not https://host[:port], and a file that is there but
+    unreadable or not such a key, raise WorkerKeyBroken: the page says so instead of acting as if
+    the key were off."""
+    if not re.fullmatch(settings.BOT_ORIGIN_SHAPE, bot_api):
+        raise WorkerKeyBroken("the bot's address is not https://host[:port]")
+    name = bot_api.removeprefix("https://").replace(":", "_")
+    file = settings.BROKER_WORKER_KEY_DIR / f"{name}.txt"
     try:
-        text = settings.BROKER_WORKER_KEY_FILE.read_text(encoding="ascii").strip()
+        text = file.read_text(encoding="ascii").strip()
     except FileNotFoundError:
         return ""
     except (OSError, UnicodeDecodeError) as e:
@@ -171,9 +179,9 @@ def broker(request):
     worker_key, broken = "", False
     if live:
         try:
-            worker_key = _worker_key()
+            worker_key = _worker_key(settings.BOT_API_ORIGIN)
         except WorkerKeyBroken as e:
-            log.error("broker worker key file refused: %s", e)  # the cause only, never the content
+            log.error("broker worker key refused: %s", e)  # the cause only, never the content
             broken = True
     return render(request, "cabinet/broker.html", {
         "bot_api": settings.BOT_API_ORIGIN if live else "",
