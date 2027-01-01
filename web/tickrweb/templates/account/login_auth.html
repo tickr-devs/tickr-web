@@ -2,7 +2,8 @@
 {% load i18n static %}
 {# Sign-in through tickr-auth (mockup row ideas-signup-signin, board site/login): one passkey opens
    the site and the bot. Shown while the site grant is on (views.login_page); web/signin.js runs it.
-   An invited account that stopped half way goes on with its setup here (account/_setup.html). #}
+   An account that lacks a password or an authenticator (invited and stopped half way, or older)
+   goes on with its setup here (account/_setup.html); ?setup shows the page with a session open. #}
 {% block head_title %}{% translate "Sign in" %}{% endblock head_title %}
 {% block content %}
 <div id="si" style="display:contents" data-bot-api="{{ bot_api }}" data-next="{{ next }}" data-csrf="{{ csrf_token }}">

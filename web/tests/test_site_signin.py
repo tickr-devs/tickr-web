@@ -98,8 +98,19 @@ def test_a_signed_in_person_sent_to_finish_a_setup_gets_the_page():
     assert r.status_code == 200 and "data-passkey" in r.content.decode()
     static = pathlib.Path(settings.BASE_DIR) / "tickrweb/static/web"
     live = (static / "live.js").read_text()
-    assert ("typeof done.setup === 'string') { window.location.assign('/login?setup=1'); return; }"
-            in live)
+    assert 'data-setup="/login?setup=1"' in c.get("/app").content.decode()
+    assert "if (at) { window.location.assign(at); return; }" in live
+    assert "failed('err-refused');" in live[live.index("done.setup"):]
     assert live.index("done.setup") < live.index("grant: done.grant")
     signin = (static / "signin.js").read_text()
     assert "has('setup')) banner.show('setup');" in signin
+
+
+@override_settings(SITE_GRANT_AUDIENCE="", BOT_API_ORIGIN="https://api.tickr.bot")
+def test_with_the_site_grant_off_the_bot_sign_in_card_has_no_setup_page():
+    # /login is allauth's then, which sends a signed-in person back to /app: no redirect loop.
+    call_command("invite", "owner@example.com", "--superuser")
+    c = Client()
+    c.force_login(get_user_model().objects.get(email="owner@example.com"))
+    html = c.get("/app").content.decode()
+    assert "data-bot-api=" in html and "data-setup=" not in html

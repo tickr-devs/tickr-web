@@ -34,6 +34,8 @@ def frame(request):
         "nav_active": active,
         "nav_admin": is_admin(request.user),
         "admin_session": admin_session(request),
+        # Whether /login runs tickr-auth's sign-in, so a setup can be finished there (web/live.js).
+        "setup_at_login": bool(settings.SITE_GRANT_AUDIENCE and settings.BOT_API_ORIGIN),
     }
 
 

@@ -18,7 +18,8 @@
   const show = (key) => { banner.show(key); busy(false); };
   const open = async (done) => {
     if (done.setup) {
-      // An invited account still in setup: the rest of it on this page, the sign-in cards gone.
+      // An account still in setup (invited, or lacking a backup factor): the rest of it on this
+      // page, the sign-in cards gone.
       box.querySelectorAll('[data-signin]').forEach((el) => { el.hidden = true; });
       window.TickrSetup.start({ api, csrf, box, banner, answer: done });
       return;
