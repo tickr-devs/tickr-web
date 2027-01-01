@@ -82,7 +82,10 @@
   // No answer (a lost network, too many tries, an error there) is asked again; a refusal is not.
   const noAnswer = (e) => e.code !== 'unreadable' && (!e.status || e.status === 429 || e.status >= 500);
   const watching = new Map(); // each card's token now looked at: a newer one ends the older's looks
-  const unanswered = new Set(); // cards with their buttons off and a banner saying why
+  // Whose message the banner shows: a card whose buttons are off while tickr-auth does not answer,
+  // 'change' for any other, null for none. A look takes down only its own card's.
+  let says = null;
+  const quiet = () => { says = null; banner.hide(); };
   const follow = (card, token, wait) => {
     watching.set(card, token);
     if (wait) setTimeout(look, WATCH_MS, card, token); else look(card, token);
@@ -101,13 +104,14 @@
     if (watching.get(card) !== token) return;
     if (told && told.closing) {
       showSteps(card, told);
-      if (unanswered.delete(card) && !running) banner.hide();
+      if (says === card) quiet();
     }
     if (running || (told ? told.closing : noAnswer(failed))) {
-      // Loaded with a removal under way and no answer yet: the card's buttons are off, so say why.
-      if (failed && !running && !buttons(card).hidden && !unanswered.has(card)) {
-        unanswered.add(card);
+      // Loaded with a removal under way and no answer yet: the card's buttons are off, so say why,
+      // unless the banner holds a change's refusal, which is to be read first.
+      if (failed && !running && !buttons(card).hidden && says === null) {
         say(failed);
+        says = card;
       }
       follow(card, token, true);
       return;
@@ -118,7 +122,7 @@
       watching.delete(card);
       if (failed.status === 401) forget(card);
       showButtons(card);
-      banner.show(failed.code === 'unreadable' ? 'unreadable' : 'watch_ended');
+      say(failed.code === 'unreadable' ? failed : failure(failed.status, 'watch_ended'));
       return;
     }
     busy(true);
@@ -163,6 +167,7 @@
   const say = (e) => {
     const key = e && e.code && banner.words[e.code] ? e.code
       : e && e.status === 429 ? 'busy' : e && (e.status === 401 || e.status === 403) ? 'refused' : 'down';
+    says = 'change';
     banner.show(key);
   };
   // One change at a time: every control is off while one runs, and comes back as it was.
@@ -187,7 +192,7 @@
   if (form) {
     form.addEventListener('submit', async (ev) => {
       ev.preventDefault();
-      banner.hide();
+      quiet();
       // Early access: the ticked rows; People: the typed address.
       const picked = Array.from(form.querySelectorAll('input[name="invite"]:checked'))
         .map((c) => ({ email: c.dataset.email, lang: c.dataset.lang, row: c }));
@@ -211,7 +216,7 @@
   // without the fragment (a same-address navigation with one only scrolls).
   // The hold buttons' b-held event bubbles to the wrapper that names the change and the person.
   box.querySelectorAll('[data-member]').forEach((b) => b.addEventListener('b-held', async (ev) => {
-    banner.hide();
+    quiet();
     busy(true);
     try {
       if (await change(b.dataset.member, b.dataset.email, b.dataset.url)) {

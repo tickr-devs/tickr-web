@@ -321,6 +321,9 @@ def test_the_script_follows_a_removal_to_its_receipt_and_guesses_nothing():
     # One watcher per card, checked again after the answer; only no answer is asked again.
     assert look.count("if (watching.get(card) !== token) return;") == 2
     assert "e.status === 429 || e.status >= 500" in js
+    # A look takes down only its own banner, and shows one only where no other stands.
+    assert "if (says === card) quiet();" in look and "says === null" in look
+    assert "banner." not in look and js.count("banner.hide()") == 1
     assert "new CustomEvent('b-reset'" in js[:js.index("const look = async")]
 
 

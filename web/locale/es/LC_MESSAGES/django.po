@@ -2906,11 +2906,11 @@ msgstr "Se está quitando a esta persona"
 msgid "Hold Remove again to see how far it is."
 msgstr "Mantenga pulsado Quitar otra vez para ver cómo va."
 
-msgid "This page lost track of the removal"
-msgstr "Esta página perdió el seguimiento de la eliminación"
+msgid "This page doesn’t follow the removal any more"
+msgstr "Esta página ya no sigue la eliminación"
 
-msgid "It goes on without this page. Hold Remove again to see how far it is."
-msgstr "Continúa sin esta página. Mantenga pulsado Quitar otra vez para ver cómo va."
+msgid "Reload the page and check the person’s line under Accounts."
+msgstr "Vuelva a cargar la página y revise la línea de la persona en Cuentas."
 
 msgid "Sign-in gave an answer this page can’t read"
 msgstr "El inicio de sesión dio una respuesta que esta página no puede leer"
