@@ -1,8 +1,9 @@
 // The sign-in page while the site grant is on (account/login_auth.html): one sign-in at tickr-auth
 // opens both sessions (web/tickrauth.js). Passkey, or email and password and then an authenticator
-// code. A passkey sign-in of an invited account that stopped half way answers a setup token
-// instead, and the setup goes on here (web/setup.js). Every request is sent once; a failure shows
-// one reason from the page's <template data-words> and the page stays as it was.
+// code. A passkey sign-in of an account that lacks a backup factor (an invited one that stopped half
+// way, or one made before setups existed) answers a setup token instead, and the setup goes on
+// here (web/setup.js). Every request is sent once; a failure shows one reason from the page's
+// <template data-words> and the page stays as it was.
 (function () {
   const box = document.getElementById('si');
   if (!box) return;
@@ -33,6 +34,9 @@
     if (e && (e.status === 401 || e.status === 403)) return fallback;
     return 'down';
   };
+
+  // Sent here to finish a setup (views.login_page ?setup): say so before the sign-in.
+  if (new URLSearchParams(window.location.search).has('setup')) banner.show('setup');
 
   // Links to a way back that tickr-auth lists now (methods); the rest stay hidden.
   A.call(api, '/methods', {}).then((r) => {

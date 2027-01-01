@@ -1,6 +1,9 @@
 """/login: the sign-in through tickr-auth while the site grant is on (views.login_page)."""
 
+import pathlib
+
 import pytest
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import Client, override_settings
@@ -83,3 +86,20 @@ def test_on_allauths_sign_in_page_only_leads_to_login():
 
 def test_off_allauths_sign_in_page_is_served():
     assert 'name="login"' in Client().get("/account/login/").content.decode()
+
+
+@override_settings(**ON)
+def test_a_signed_in_person_sent_to_finish_a_setup_gets_the_page():
+    # web/live.js sends a person whose bot sign-in answered a setup to /login?setup=1.
+    call_command("invite", "anna@example.com")
+    c = Client()
+    c.force_login(get_user_model().objects.get(email="anna@example.com"))
+    r = c.get("/login?setup=1")
+    assert r.status_code == 200 and "data-passkey" in r.content.decode()
+    static = pathlib.Path(settings.BASE_DIR) / "tickrweb/static/web"
+    live = (static / "live.js").read_text()
+    assert ("typeof done.setup === 'string') { window.location.assign('/login?setup=1'); return; }"
+            in live)
+    assert live.index("done.setup") < live.index("grant: done.grant")
+    signin = (static / "signin.js").read_text()
+    assert "has('setup')) banner.show('setup');" in signin

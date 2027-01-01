@@ -417,7 +417,9 @@ def login_page(request):
         return allauth_login(request)
     if request.method != "GET":
         return HttpResponse(status=405, headers={"Allow": "GET"})
-    if request.user.is_authenticated:
+    # ?setup: a bot sign-in elsewhere on the site answered a setup (web/live.js), so a person with
+    # an open session still gets this page to finish it.
+    if request.user.is_authenticated and "setup" not in request.GET:
         return redirect("cabinet")
     return render(
         request,

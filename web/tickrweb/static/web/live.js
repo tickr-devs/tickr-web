@@ -246,6 +246,9 @@
       if (!cred) { failed('err-cancel'); return; }
       try {
         const done = await auth('/passkey/sign-in', { credential: json(cred) });
+        // An account that still lacks a backup factor gets a setup token, not a grant: the setup
+        // runs on /login (web/signin.js, web/setup.js), which opens both sessions at its end.
+        if (done && typeof done.setup === 'string') { window.location.assign('/login?setup=1'); return; }
         const r = await fetch(`${api}/web/session`, {
           method: 'POST', credentials: 'include',
           headers: { 'Content-Type': 'application/json', ...SITE_HEADER },
