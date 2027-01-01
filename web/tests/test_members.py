@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import time
 
 import jwt
@@ -300,3 +301,37 @@ def test_early_access_still_offers_a_sign_up_another_account_lists_unverified(ow
     client = _client(owner)
     assert 'data-email="eve@example.com"' in client.get("/app/early-access").content.decode()
     assert client.get("/app").context["waiting_count"] == 1
+
+
+def test_an_invite_made_again_for_a_signed_in_person_ends_their_sessions(owner):
+    # A stale People tab: the person is active and signed in here, tickr-auth started them over.
+    anna = _account("anna@example.com")
+    member = _client(anna)
+    assert member.get("/app").status_code == 200
+    body = {"email": "anna@example.com", "invite": TOKEN,
+            "receipt": receipt("invite-again", "anna@example.com", TOKEN)}
+    assert _post(_client(owner), "/app/people/invite", body).status_code == 204
+    assert member.get("/app").status_code == 302
+    anna.refresh_from_db()
+    assert anna.is_active and anna.last_login is None
+
+
+@pytest.mark.parametrize("again", [False, True])
+def test_a_closed_account_that_kept_its_role_flags_comes_back_a_member(owner, again):
+    gone = _account("gone@example.com", "--superuser")
+    get_user_model().objects.filter(pk=gone.pk).update(is_active=False)
+    client = _client(owner)
+    answer = _again(client, gone) if again else _invite(client, "gone@example.com")
+    assert answer.status_code == 204
+    gone.refresh_from_db()
+    assert gone.is_active and not gone.is_staff and not gone.is_superuser
+
+
+def test_a_removed_person_is_listed_but_not_counted(owner):
+    removed = _account("max@example.com")
+    removed.is_active = False
+    removed.save()
+    html = _client(owner).get("/app/people").content.decode()
+    assert '<tr data-email="max@example.com">' in html
+    tiles = re.findall(r'<span class="lbl">([^<]+)</span><b class="num[^"]*">(\d+)</b>', html)
+    assert ("Accounts", "1") in tiles and ("Never signed in", "0") in tiles
