@@ -4,6 +4,9 @@
 {% block head_title %}{% translate "Security" %}{% endblock %}
 {% block content %}
 <div class="ph"><h1 class="h1">{% translate "Security" %}</h1></div>
+{% if setup_at_login %}{# /login is tickr-auth's (context_processors.frame): what this page sets no longer signs in, so it shows where sign-in went instead of its controls. #}
+<div class="ban warning mid" role="note"><span class="gi">{% include "icons/alert.svg" %}</span><span class="bt"><b>{% translate "Sign-in has moved to tickr.bot’s own sign-in" %}</b><span>{% translate "The password, authenticator app and passkeys that were set here no longer open tickr.bot. You set your password and authenticator app at your next sign-in with your passkey. This page will manage them soon." %}</span></span></div>
+{% else %}
 <p class="lede">{% translate "Sign in with Face ID, Touch ID or your device's lock. Needed for the admin sections." %}</p>
 {% with n=authenticators.webauthn|length unused=authenticators.recovery_codes.get_unused_codes|length %}
 <section class="card shero{% if not n %} weak{% endif %}"><span class="it">{% include "icons/shield.svg" %}</span>
@@ -44,4 +47,5 @@
 </section>
 {% endif %}
 </div>
+{% endif %}
 {% endblock %}

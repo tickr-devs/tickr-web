@@ -686,3 +686,19 @@ def test_the_setup_steps_follow_what_the_bot_says_until_it_has_started():
             in css)
     assert html.index("data-down") < html.index("data-setup hidden>")
     assert ".card[hidden]{display:none}" in css  # the cards outside the bot's box hide too
+
+
+@pytest.mark.parametrize("language,title", [
+    ("en", "Sign-in has moved to tickr.bot’s own sign-in"),
+    ("es", "El inicio de sesión se ha trasladado al de tickr.bot"),
+])
+def test_while_sign_in_is_tickr_auths_security_shows_a_notice_not_the_old_controls(
+        settings, language, title):
+    settings.SITE_GRANT_AUDIENCE = "https://tickr.bot/site"
+    settings.SITE_GRANT_ISSUER = "https://api.tickr.bot/auth"
+    settings.BOT_API_ORIGIN = "https://api.tickr.bot"
+    html = _owner_client(language).get("/account/2fa/").content.decode()
+    assert title in html
+    for old in ('class="card shero', "/account/2fa/webauthn/add/", "/account/password/",
+                "/account/2fa/totp/"):
+        assert old not in html, old

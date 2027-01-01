@@ -2917,3 +2917,9 @@ msgstr "El inicio de sesión dio una respuesta que esta página no puede leer"
 
 msgid "The change may be made. Reload the page and check."
 msgstr "Es posible que el cambio se haya hecho. Vuelva a cargar la página y compruébelo."
+
+msgid "Sign-in has moved to tickr.bot’s own sign-in"
+msgstr "El inicio de sesión se ha trasladado al de tickr.bot"
+
+msgid "The password, authenticator app and passkeys that were set here no longer open tickr.bot. You set your password and authenticator app at your next sign-in with your passkey. This page will manage them soon."
+msgstr "La contraseña, la app de autenticación y las llaves de acceso configuradas aquí ya no abren tickr.bot. Configurará su contraseña y su app de autenticación la próxima vez que inicie sesión con su llave de acceso. Pronto podrá gestionarlas en esta página."
