@@ -2557,3 +2557,78 @@ msgstr "Pulse Iniciar bot en la app. Opera en simulado desde la próxima sesión
 #, python-format
 msgid "%(n)s of %(total)s"
 msgstr "%(n)s de %(total)s"
+
+msgid "The tickr.bot app for your iPhone or iPad"
+msgstr "La app de tickr.bot para su iPhone o iPad"
+
+msgid "The app is in private testing. Install Apple's TestFlight first, then open this link on the iPhone or iPad:"
+msgstr "La app está en pruebas privadas. Instale primero TestFlight, de Apple, y luego abra este enlace en el iPhone o iPad:"
+
+msgid "The app is in private testing. Install Apple's TestFlight first, then press the button on the iPhone or iPad."
+msgstr "La app está en pruebas privadas. Instale primero TestFlight, de Apple, y luego pulse el botón en el iPhone o iPad."
+
+msgid "Then sign in with the same passkey as on the site and allow notifications."
+msgstr "Después inicie sesión con la misma llave de acceso que en el sitio y permita las notificaciones."
+
+msgid "You get this because you asked for the app on tickr.bot."
+msgstr "Recibe este mensaje porque pidió la app en tickr.bot."
+
+msgid "View in TestFlight"
+msgstr "Ver en TestFlight"
+
+msgid "The app is in private testing, so it comes by invitation. Your iPhone or iPad needs iOS 26 or later."
+msgstr "La app está en pruebas privadas, así que llega por invitación. Su iPhone o iPad necesita iOS 26 o posterior."
+
+msgid "On your iPhone or iPad"
+msgstr "En su iPhone o iPad"
+
+msgid "Install TestFlight"
+msgstr "Instale TestFlight"
+
+msgid "Apple’s own app for trying apps before the App Store. Free."
+msgstr "La app de Apple para probar apps antes de la App Store. Gratis."
+
+msgid "Open the invitation"
+msgstr "Abra la invitación"
+
+#, python-format
+msgid "We sent it to <b>%(email)s</b>. Open the email on the iPhone or iPad and press <b>View in TestFlight</b>, then <b>Install</b>."
+msgstr "La enviamos a <b>%(email)s</b>. Abra el correo en el iPhone o iPad y pulse <b>Ver en TestFlight</b> y luego <b>Instalar</b>."
+
+#, python-format
+msgid "It goes to <b>%(email)s</b>. Open the email on the iPhone or iPad and press <b>View in TestFlight</b>, then <b>Install</b>."
+msgstr "Se envía a <b>%(email)s</b>. Abra el correo en el iPhone o iPad y pulse <b>Ver en TestFlight</b> y luego <b>Instalar</b>."
+
+#, python-format
+msgid "It is not ready yet. It will go to <b>%(email)s</b>."
+msgstr "Aún no está lista. Se enviará a <b>%(email)s</b>."
+
+msgid "With the same passkey as here."
+msgstr "Con la misma llave de acceso que aquí."
+
+msgid "Allow notifications"
+msgstr "Permita las notificaciones"
+
+msgid "The bot sends its alerts there and does not start without them."
+msgstr "El bot envía ahí sus alertas y no arranca sin ellas."
+
+msgid "Get TestFlight"
+msgstr "Obtener TestFlight"
+
+msgid "Send the invitation again"
+msgstr "Enviar la invitación de nuevo"
+
+msgid "Send the invitation"
+msgstr "Enviar la invitación"
+
+msgid "This step is marked done by itself once the app is signed in and notifications are on."
+msgstr "Este paso se marca solo cuando la app tiene la sesión iniciada y las notificaciones activadas."
+
+msgid "The invitation could not be sent. Try again later."
+msgstr "No se pudo enviar la invitación. Inténtelo más tarde."
+
+msgid "Invitation sent."
+msgstr "Invitación enviada."
+
+msgid "It was sent a moment ago. Try again in a few minutes."
+msgstr "Se envió hace un momento. Inténtelo de nuevo en unos minutos."

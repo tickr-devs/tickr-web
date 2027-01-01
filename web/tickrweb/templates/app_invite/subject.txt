@@ -1,0 +1,1 @@
+{% load i18n %}{% translate "The tickr.bot app for your iPhone or iPad" %}

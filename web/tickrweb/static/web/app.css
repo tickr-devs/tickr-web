@@ -546,7 +546,7 @@ html:not(.js) .tabs [data-more]{display:none} /* More works through app.js only 
 .setup .now .sn{border-color:var(--teal);color:var(--teal2);box-shadow:0 0 0 4px color-mix(in srgb,var(--teal) 14%,transparent)}
 .setup .now h3{color:var(--tx)}.setup .now .st p{color:var(--mut)}
 .setup .now .go{display:inline-flex}.setup .now .act{display:block}.setup .now .todo:has(+.act){display:none}
-@media (max-width:860px){.setup li{flex-wrap:wrap}.setup .now .go{flex:1 0 100%}}
+@media (max-width:860px){.setup li{flex-wrap:wrap}.setup .now .go{flex:1 0 100%}.setup form.go>button{flex:1}}
 /* Device rows on Apps (board PSiteLook): each kind of device in its own tone. */
 .drow .it[data-tone]{color:#fff}
 .drow .it[data-tone=phone]{background:var(--violet)}.drow .it[data-tone=laptop]{background:var(--blue)}

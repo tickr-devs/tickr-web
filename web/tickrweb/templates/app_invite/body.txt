@@ -1,0 +1,11 @@
+{% load i18n %}{% autoescape off %}{% translate "The tickr.bot app for your iPhone or iPad" %}
+
+{% translate "The app is in private testing. Install Apple's TestFlight first, then open this link on the iPhone or iPad:" %}
+
+{{ testflight_url }}
+
+{% translate "Then sign in with the same passkey as on the site and allow notifications." %}
+
+{% translate "You get this because you asked for the app on tickr.bot." %}
+tickr.bot
+{% endautoescape %}
