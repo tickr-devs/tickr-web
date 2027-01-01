@@ -1,0 +1,7 @@
+{% extends "mail/base.html" %}{% load i18n %}
+{% block symbol %}{% include "mail/symbol.html" with name="star" %}{% endblock %}
+{% block heading %}{% translate "The tickr.bot app for your iPhone or iPad" %}{% endblock %}
+{% block content %}<p>{% translate "The app is in private testing. Install Apple's TestFlight first, then press the button on the iPhone or iPad." %}</p>{% endblock %}
+{% block action %}{% translate "View in TestFlight" as label %}{% include "mail/button.html" with url=testflight_url label=label %}{% endblock %}
+{% block note %}{% translate "Then sign in with the same passkey as on the site and allow notifications." %}{% endblock %}
+{% block reason %}{% translate "You get this because you asked for the app on tickr.bot." %}{% endblock %}

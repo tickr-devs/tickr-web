@@ -442,8 +442,8 @@ def test_the_policy_is_built_from_parts_and_the_api_origin_must_be_one_https_ori
     ok = ["https://api.tickr.bot", "https://api.tickr.bot:8767"]
     bad = ["http://api.tickr.bot", "https://api.tickr.bot/", "https://a.b; script-src *",
            "https://a.b *", "https://a.b#x", "https://a.b?x", "https://A.b", "https://'a.b'"]
-    assert all(_re.fullmatch(site_settings._ORIGIN, o) for o in ok)
-    assert not any(_re.fullmatch(site_settings._ORIGIN, o) for o in bad)
+    assert all(_re.fullmatch(site_settings.BOT_ORIGIN_SHAPE, o) for o in ok)
+    assert not any(_re.fullmatch(site_settings.BOT_ORIGIN_SHAPE, o) for o in bad)
 
 
 def test_the_daily_loss_limit_in_force_is_one_rule_for_every_page():
@@ -662,7 +662,7 @@ def test_the_setup_steps_follow_what_the_bot_says_until_it_has_started():
         html = _owner_client("en").get("/app").content.decode()
     card = html.split("data-setup hidden>")[1].split("</section>")[0]
     assert re.findall(r'data-step="(\w+)"', card) == ["server", "webull", "phone", "start"]
-    assert 'href="/app/broker"' in card and 'href="/app/apps"' in card
+    assert 'href="/app/broker"' in card and 'action="/app/apps/get"' in card
     js = (BASE / "tickrweb" / "static" / "web" / "overview.js").read_text()
     # A phone counts only when the bot says it gets the alerts; an unread registration is not yes.
     assert "phone: setup.alert_phone === true, start: false" in js

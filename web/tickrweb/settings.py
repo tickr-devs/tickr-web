@@ -38,10 +38,24 @@ DEBUG = _optional("TICKR_WEB_DEBUG") == "1"
 # cookie session the API issues; the site server never sees a token), and the Content Security
 # Policy lets pages connect to this origin only. Read by tickrweb.security and views.bot.
 BOT_API_ORIGIN = _optional("TICKR_WEB_BOT_API_ORIGIN")
-# It goes into the Content Security Policy verbatim, so only https://host[:port] passes.
-_ORIGIN = r"https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]+)?"
-if BOT_API_ORIGIN and not re.fullmatch(_ORIGIN, BOT_API_ORIGIN):
+# The shape of a bot's address, https://host[:port]. It goes into the Content Security Policy
+# verbatim and names the bot's worker key file, so nothing else passes. Read here and by views.
+BOT_ORIGIN_SHAPE = r"https://[a-z0-9]([a-z0-9.-]*[a-z0-9])?(:[0-9]+)?"
+if BOT_API_ORIGIN and not re.fullmatch(BOT_ORIGIN_SHAPE, BOT_API_ORIGIN):
     raise ImproperlyConfigured("TICKR_WEB_BOT_API_ORIGIN must be https://host[:port], lower case.")
+
+# Public TestFlight link of the iPhone and iPad app, "https://testflight.apple.com/join/<code>".
+# Empty: "Get the app" says the invitation is not ready and mails nothing. Read by
+# tickrweb.app_invite.
+TESTFLIGHT_URL = _optional("TICKR_WEB_TESTFLIGHT_URL")
+if TESTFLIGHT_URL and not re.fullmatch(
+    r"https://testflight\.apple\.com/join/[A-Za-z0-9]+", TESTFLIGHT_URL
+):
+    raise ImproperlyConfigured(
+        "TICKR_WEB_TESTFLIGHT_URL must be https://testflight.apple.com/join/<code>."
+    )
+# Seconds before the app's invitation may be mailed again in one session (tickrweb.app_invite).
+APP_INVITE_RESEND_SECONDS = 5 * 60
 
 ALLOWED_HOSTS = [SITE_HOST]
 CSRF_TRUSTED_ORIGINS = [f"https://{SITE_HOST}"]
@@ -237,11 +251,13 @@ with open(_required("TICKR_WEB_GRANT_KEY_FILE"), encoding="ascii") as _key:
     BOT_GRANT_PRIVATE_KEY = _key.read()
 # The bot API, the only audience a grant is for (the bot's remote_signin_audience).
 BOT_API_AUDIENCE = "https://api.tickr.bot"
-# The credentials worker's public key that the Broker page seals a broker key to (base64 of its
-# SPKI DER on one line, as the worker's `public-key` prints it). Pinned in this release, never read
-# from the API: an API that could name the key could read what is sealed to it. Without the file
-# the page shows the keys but offers no form. Read by views.broker.
-BROKER_WORKER_KEY_FILE = BASE_DIR / "tickrweb" / "broker-worker-key.txt"
+# The public keys of the credentials workers that the Broker page seals a broker key to. Each bot's
+# server has a worker of its own, so there is one file per bot, named after its API's host, and its
+# port when the address has one (`api.tickr.bot.txt`, `api.tickr.bot_8443.txt`): base64 of the key's
+# SPKI DER on one line, as the worker's `public-key` prints it. Pinned in this release, never read
+# from the API: an API that could name the key could read what is sealed to it. Without its bot's
+# file the page shows the keys but offers no form. Read by views.broker.
+BROKER_WORKER_KEY_DIR = BASE_DIR / "tickrweb" / "broker-worker-keys"
 # Seconds a bot grant is valid: the app redeems it at the bot right away.
 BOT_GRANT_SECONDS = 60
 # --- One passkey opens the site: tickr-auth's site grant (tickrweb/sitegrant.py) ---
