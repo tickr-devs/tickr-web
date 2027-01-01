@@ -278,6 +278,9 @@ SITE_GRANT_MAX_SECONDS = 60
 # Clock difference allowed between tickr-auth's server and this one when checking iat and exp,
 # seconds.
 SITE_GRANT_LEEWAY_SECONDS = 5
+# Characters a backup password needs at least, shown on the setup's password step; tickr-auth's
+# [password] min_length in tickr-bot config/auth.toml decides it, so the two change together.
+SETUP_PASSWORD_MIN = 15
 
 # Apple team id that signs the apps (public: it is in every signed app). tickr.bot names it in
 # /.well-known/apple-app-site-association so the apps can use passkeys for tickr.bot.

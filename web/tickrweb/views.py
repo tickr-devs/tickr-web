@@ -21,7 +21,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
-from django.http import HttpResponse
+from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
@@ -397,5 +397,25 @@ def login_page(request):
     return render(
         request,
         "account/login_auth.html",
-        {"bot_api": settings.BOT_API_ORIGIN, "next": safe_next(request)},
+        {
+            "bot_api": settings.BOT_API_ORIGIN,
+            "next": safe_next(request),
+            "password_min": settings.SETUP_PASSWORD_MIN,
+        },
     )
+
+
+@require_GET
+def welcome(request):
+    """/account/welcome#<token>: an invite's link while the site grant is on (account/welcome.html,
+    web/welcome.js); 404 otherwise. The token is in the fragment, so it never reaches this server;
+    no-referrer keeps the page's address out of any request it makes."""
+    if not (settings.SITE_GRANT_AUDIENCE and settings.BOT_API_ORIGIN):
+        raise Http404
+    response = render(
+        request,
+        "account/welcome.html",
+        {"bot_api": settings.BOT_API_ORIGIN, "password_min": settings.SETUP_PASSWORD_MIN},
+    )
+    response["Referrer-Policy"] = "no-referrer"
+    return response

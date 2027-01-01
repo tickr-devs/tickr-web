@@ -89,6 +89,19 @@ address is the grant's email. Refusals are `{"error": cause}` (`malformed` 400; 
 `lifetime`, `used` 401; `no_account` 403). Unset, the route answers 404. The grant opens nothing at
 the bot.
 
+### Invites and setup
+
+The owner's invite mails a link `/account/welcome#<token>` (`views.welcome`, 404 while the site grant
+or `TICKR_WEB_BOT_API_ORIGIN` is unset). The token stays in the fragment, so no request, log or
+Referer carries it; the page also sends `Referrer-Policy: no-referrer`. `web/welcome.js` shows the
+invited email from tickr-auth's `invite/register/start` (it spends nothing), creates the passkey and
+finishes at `invite/register/finish`, which answers a setup token. `web/setup.js` then asks for the
+backup password (`setup/password`) and an authenticator (`setup/totp/enroll`, confirmed at
+`totp/enroll/confirm`), and the last step signs in with the passkey and opens `/app?tour=1`. The
+authenticator's QR is drawn in the browser (`web/qr.js`), so its secret never reaches this server.
+The setup token lives only in the page's memory: a person who stops half way signs in at `/login`
+with the passkey, tickr-auth answers a new setup token, and the same steps go on there.
+
 ## Configuration
 
 `tickrweb/settings.py` is the configuration; every number in it has a comment. Per-server values

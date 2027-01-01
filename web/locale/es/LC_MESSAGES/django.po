@@ -2215,10 +2215,6 @@ msgid "Your setup isn’t finished"
 msgstr "Su configuración no está terminada"
 
 #: tickrweb/templates/account/login_auth.html
-msgid "Open the link from your invite email to finish it."
-msgstr "Abra el enlace del correo de invitación para terminarla."
-
-#: tickrweb/templates/account/login_auth.html
 msgid "This account can’t sign in here"
 msgstr "Esta cuenta no puede iniciar sesión aquí"
 
@@ -2233,6 +2229,158 @@ msgstr "El inicio de sesión no responde"
 #: tickrweb/templates/account/login_auth.html
 msgid "Try again in a minute."
 msgstr "Inténtelo de nuevo en un minuto."
+
+msgid "Backup sign-in"
+msgstr "Acceso de respaldo"
+
+msgid "From your invite"
+msgstr "De su invitación"
+
+msgid "Repeat password"
+msgstr "Repita la contraseña"
+
+msgid "Can’t scan? Type this key into the app:"
+msgstr "¿No puede escanear? Escriba esta clave en la app:"
+
+msgid "Key"
+msgstr "Clave"
+
+msgid "Copied"
+msgstr "Copiada"
+
+msgid "Copy"
+msgstr "Copiar"
+
+msgid "Add to an authenticator app"
+msgstr "Agregar a una app de autenticación"
+
+msgid "Opens Passwords or the authenticator app you use. Or copy the key:"
+msgstr "Abre Contraseñas o la app de autenticación que usa. O copie la clave:"
+
+msgid "Show a QR code for another device"
+msgstr "Mostrar un código QR para otro dispositivo"
+
+msgid "Finish setup"
+msgstr "Terminar la configuración"
+
+msgid "New key"
+msgstr "Clave nueva"
+
+msgid "A short tour shows where everything is. It uses an example day: nothing is sent anywhere."
+msgstr "Un recorrido breve le muestra dónde está todo. Usa un día de ejemplo: no se envía nada a ningún lado."
+
+msgid "Sign in and start the tour"
+msgstr "Iniciar sesión y empezar el recorrido"
+
+#, python-format
+msgid "At least %(n)s characters."
+msgstr "Al menos %(n)s caracteres."
+
+msgid "Set a backup password"
+msgstr "Establezca una contraseña de respaldo"
+
+msgid "If you lose your passkey, you sign in with this password and a code from an authenticator app. You need both."
+msgstr "Si pierde su llave de acceso, inicia sesión con esta contraseña y un código de una app de autenticación. Necesita ambos."
+
+msgid "Add an authenticator app"
+msgstr "Agregue una app de autenticación"
+
+msgid "Scan the code with Apple Passwords, Google Authenticator or any authenticator app, then enter the 6-digit code it shows."
+msgstr "Escanee el código con Contraseñas de Apple, Google Authenticator o cualquier app de autenticación y escriba el código de 6 dígitos que muestra."
+
+msgid "Add the key to Apple Passwords, Google Authenticator or any authenticator app on this phone, then enter the 6-digit code it shows."
+msgstr "Agregue la clave a Contraseñas de Apple, Google Authenticator o cualquier app de autenticación de este teléfono y escriba el código de 6 dígitos que muestra."
+
+msgid "You’re all set"
+msgstr "Todo listo"
+
+msgid "Your account is open. Next time, sign in with your passkey. The password and the code are your backup."
+msgstr "Su cuenta está abierta. La próxima vez, inicie sesión con su llave de acceso. La contraseña y el código son su respaldo."
+
+msgid "Setup steps"
+msgstr "Pasos de configuración"
+
+msgid "Passkey"
+msgstr "Llave de acceso"
+
+msgid "Authenticator"
+msgstr "Autenticador"
+
+msgid "The passwords don’t match"
+msgstr "Las contraseñas no coinciden"
+
+msgid "Type the same password twice."
+msgstr "Escriba la misma contraseña dos veces."
+
+msgid "That password is too short"
+msgstr "Esa contraseña es demasiado corta"
+
+msgid "This password appears in known data leaks"
+msgstr "Esta contraseña aparece en filtraciones de datos conocidas"
+
+msgid "Choose another one."
+msgstr "Elija otra."
+
+msgid "That password can’t be used"
+msgstr "Esa contraseña no se puede usar"
+
+msgid "Enter the code the app shows now. If it keeps failing, take a new key."
+msgstr "Escriba el código que muestra la app ahora. Si sigue fallando, pida una clave nueva."
+
+msgid "This setup step timed out"
+msgstr "Este paso de la configuración caducó"
+
+msgid "Sign in with your passkey to go on where you stopped."
+msgstr "Inicie sesión con su llave de acceso para seguir donde se quedó."
+
+#, python-format
+msgid "Use at least %(n)s characters."
+msgstr "Use al menos %(n)s caracteres."
+
+msgid "Welcome"
+msgstr "Bienvenida"
+
+msgid "Welcome to tickr.bot"
+msgstr "Bienvenido a tickr.bot"
+
+msgid "Three short steps and your account is ready. Each one is needed."
+msgstr "Tres pasos breves y su cuenta está lista. Cada uno es necesario."
+
+msgid "This invite link doesn’t work"
+msgstr "Este enlace de invitación no funciona"
+
+msgid "An invite link works once and for 24 hours. Ask the owner of tickr.bot to invite you again."
+msgstr "Un enlace de invitación funciona una vez y durante 24 horas. Pida al dueño de tickr.bot que lo invite de nuevo."
+
+msgid "Create your passkey"
+msgstr "Cree su llave de acceso"
+
+msgid "You sign in with Face ID, Touch ID or your device’s lock. The passkey stays on this device and in your iCloud Keychain or Google Password Manager."
+msgstr "Inicia sesión con Face ID, Touch ID o el bloqueo de su dispositivo. La llave de acceso queda en este dispositivo y en su Llavero de iCloud o el Administrador de contraseñas de Google."
+
+msgid "Create passkey"
+msgstr "Crear llave de acceso"
+
+msgid "Already set up? Sign in with your passkey instead."
+msgstr "¿Ya configuró su cuenta? Inicie sesión con su llave de acceso."
+
+msgid "Go to sign in"
+msgstr "Ir a iniciar sesión"
+
+msgid "No passkey was created"
+msgstr "No se creó ninguna llave de acceso"
+
+msgid "This browser can’t create passkeys"
+msgstr "Este navegador no puede crear llaves de acceso"
+
+msgid "Open the link from the email on your phone, or in Safari, Chrome or Edge."
+msgstr "Abra el enlace del correo en su teléfono, o en Safari, Chrome o Edge."
+
+msgid "Sign in with your passkey to finish it."
+msgstr "Inicie sesión con su llave de acceso para terminarla."
+
+msgid "Sign in with your passkey, and the setup goes on where you stopped."
+msgstr "Inicie sesión con su llave de acceso y la configuración sigue donde se quedó."
 
 msgid "Connect Webull"
 msgstr "Conectar Webull"

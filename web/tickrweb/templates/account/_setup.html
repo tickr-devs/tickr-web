@@ -1,0 +1,34 @@
+{% load i18n %}{% comment %}The cards of an invited account's setup after its passkey (mockup row ideas-signup,
+boards site/password, site/authenticator, site/done), run by web/setup.js; hidden until it starts.
+Their headings are account/_setup_heads.html, the step list account/_setup_steps.html.{% endcomment %}
+<section class="card mcard" aria-labelledby="sp-l" data-part="password" hidden>
+<div class="sh"><span class="tick"></span><h2 class="lbl" id="sp-l">{% translate "Backup sign-in" %}</h2></div>
+<form class="fstack">
+<div class="who"><span class="it" style="--itc:var(--tile-blue)">{% include "icons/mail.svg" %}</span><span class="em" data-email></span><span class="src">{% include "icons/lock.svg" %}{% translate "From your invite" %}</span></div>
+<input type="email" name="email" autocomplete="username" data-email-field hidden>
+<div><div class="frow"><span class="it">{% include "icons/lock.svg" %}</span><label class="sr" for="sp-pw">{% translate "New password" %}</label><input type="password" id="sp-pw" name="password" placeholder="{% translate 'New password' %}" autocomplete="new-password" minlength="{{ password_min }}" required></div></div>
+<div><div class="frow"><span class="it">{% include "icons/lock.svg" %}</span><label class="sr" for="sp-rp">{% translate "Repeat password" %}</label><input type="password" id="sp-rp" name="repeat" placeholder="{% translate 'Repeat password' %}" autocomplete="new-password" minlength="{{ password_min }}" required></div></div>
+<p class="hint">{% blocktranslate with n=password_min %}At least {{ n }} characters.{% endblocktranslate %}</p>
+<button class="b-pri" type="submit">{% translate "Continue" %}</button>
+</form>
+</section>
+<section class="card mcard" aria-labelledby="st-l" data-part="totp" hidden>
+<div class="sh"><span class="tick"></span><h2 class="lbl" id="st-l">{% translate "Authenticator app" %}</h2></div>
+<div class="mtotp ondesk"><div class="qr" data-qr="{% translate 'QR code for your authenticator app' %}"></div><span class="apps">{% translate "Can’t scan? Type this key into the app:" %}</span>
+<div class="keyrow"><label class="sr" for="st-k1">{% translate "Key" %}</label><input class="secret" id="st-k1" type="text" readonly data-key><button class="b-sec sm" type="button" data-copy data-copied="{% translate 'Copied' %}">{% translate "Copy" %}</button></div></div>
+<div class="mtotp onphone"><a class="b-sec full" href="#" data-otpauth>{% include "icons/key.svg" %}{% translate "Add to an authenticator app" %}</a><span class="apps">{% translate "Opens Passwords or the authenticator app you use. Or copy the key:" %}</span>
+<div class="keyrow"><label class="sr" for="st-k2">{% translate "Key" %}</label><input class="secret" id="st-k2" type="text" readonly data-key><button class="b-sec sm" type="button" data-copy data-copied="{% translate 'Copied' %}">{% translate "Copy" %}</button></div>
+<details class="qrmore"><summary>{% translate "Show a QR code for another device" %}</summary><div class="mtotp"><div class="qr" data-qr="{% translate 'QR code for your authenticator app' %}"></div></div></details></div>
+<form class="fstack">
+<label class="sr" for="st-code">{% translate "Code" %}</label>
+<input class="code" id="st-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="······" required>
+<button class="b-pri" type="submit">{% translate "Finish setup" %}</button>
+</form>
+<div class="actions" style="justify-content:space-between"><span class="note">{% translate "Codes change every 30 seconds." %}</span><button type="button" class="b-lnk" data-again>{% translate "New key" %}</button></div>
+</section>
+<section class="card mcard" data-part="done" hidden><div class="alldone">{% include "icons/check.svg" %}</div>
+<p class="pkp">{% translate "A short tour shows where everything is. It uses an example day: nothing is sent anywhere." %}</p>
+<button class="b-pri" type="button" data-tour><span class="kg">{% include "icons/key.svg" %}</span>{% translate "Sign in and start the tour" %}</button></section>
+<section class="card mcard" data-part="again" hidden><div class="pkart">{% include "icons/key.svg" %}</div>
+<p class="pkp">{% translate "Sign in with your passkey, and the setup goes on where you stopped." %}</p>
+<button class="b-pri" type="button" data-resume><span class="kg">{% include "icons/key.svg" %}</span>{% translate "Sign in with passkey" %}</button></section>
