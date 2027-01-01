@@ -19,6 +19,7 @@ from django.contrib.auth import get_user_model
 from django.core import mail
 from django.core.management import call_command
 from django.test import Client, override_settings
+from django.urls import reverse
 from django.utils import timezone, translation
 
 from tickrweb import views
@@ -686,3 +687,81 @@ def test_the_setup_steps_follow_what_the_bot_says_until_it_has_started():
             in css)
     assert html.index("data-down") < html.index("data-setup hidden>")
     assert ".card[hidden]{display:none}" in css  # the cards outside the bot's box hide too
+
+
+def _site_grant_on(settings):
+    settings.SITE_GRANT_AUDIENCE = "https://tickr.bot/site"
+    settings.SITE_GRANT_ISSUER = "https://api.tickr.bot/auth"
+    settings.BOT_API_ORIGIN = "https://api.tickr.bot"
+
+
+@pytest.mark.parametrize("language,title", [
+    ("en", "Sign-in has moved to tickr.bot’s own sign-in"),
+    ("es", "El inicio de sesión se ha trasladado al de tickr.bot"),
+])
+def test_while_sign_in_is_tickr_auths_security_keeps_only_the_controls_that_revoke(
+        settings, language, title):
+    # The old credentials still sign in to the apps, so what removes or changes one stays.
+    _site_grant_on(settings)
+    client = _owner_client(language)
+    user = get_user_model().objects.get(email="owner@example.com")
+    passkey = Authenticator.objects.get(user=user, type=Authenticator.Type.WEBAUTHN)
+    TOTP.activate(user, generate_totp_secret())
+    RecoveryCodes.activate(user)
+    user.set_password("a long enough test password 1")
+    user.save()
+    client.force_login(user)
+    html = client.get("/account/2fa/").content.decode()
+    assert title in html
+    for kept in (reverse("mfa_remove_webauthn", kwargs={"pk": passkey.pk}),
+                 reverse("account_change_password"), reverse("mfa_deactivate_totp"),
+                 reverse("mfa_generate_recovery_codes")):
+        assert f'href="{kept}"' in html, kept
+    for gone in ('class="card shero', reverse("mfa_add_webauthn")):
+        assert gone not in html, gone
+
+
+def test_while_sign_in_is_tickr_auths_nothing_offers_to_add_an_old_credential(settings):
+    _site_grant_on(settings)
+    client = _owner_client("en")
+    user = get_user_model().objects.get(email="owner@example.com")
+    Authenticator.objects.filter(user=user).delete()
+    user.set_unusable_password()
+    user.save()
+    client.force_login(user)
+    security = client.get("/account/2fa/").content.decode()
+    for gone in (reverse("mfa_add_webauthn"), reverse("account_set_password"),
+                 reverse("mfa_activate_totp"), "Available after you set up an authenticator app",
+                 "you sign in with a passkey or an emailed code"):
+        assert gone not in security, gone
+    overview = client.get("/app").content.decode()
+    assert "Add a passkey." not in overview
+    assert reverse("mfa_add_webauthn") not in overview
+    assert "None yet" not in overview
+    # The pages that add one lead back to Security by address too.
+    for page in (reverse("mfa_add_webauthn"), reverse("account_set_password"),
+                 reverse("mfa_activate_totp")):
+        answer = client.get(page)
+        assert answer.status_code == 302 and answer["Location"] == reverse("mfa_index"), page
+
+
+@pytest.mark.parametrize("audience,origin", [("", "https://api.tickr.bot"),
+                                             ("https://tickr.bot/site", "")])
+def test_without_the_whole_switch_security_and_overview_are_as_before(settings, audience, origin):
+    settings.SITE_GRANT_AUDIENCE = audience
+    settings.SITE_GRANT_ISSUER = "https://api.tickr.bot/auth"
+    settings.BOT_API_ORIGIN = origin
+    client = _owner_client("en")
+    user = get_user_model().objects.get(email="owner@example.com")
+    Authenticator.objects.filter(user=user).delete()
+    user.set_unusable_password()
+    user.save()
+    client.force_login(user)
+    security = client.get("/account/2fa/").content.decode()
+    assert "Sign-in has moved" not in security
+    assert "you sign in with a passkey or an emailed code" in security
+    for offered in ('class="card shero', reverse("mfa_add_webauthn"),
+                    reverse("account_set_password"), reverse("mfa_activate_totp")):
+        assert offered in security, offered
+    assert "Add a passkey." in client.get("/app").content.decode()
+    assert client.get(reverse("mfa_activate_totp")).get("Location") != reverse("mfa_index")

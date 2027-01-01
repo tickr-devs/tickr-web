@@ -10,7 +10,10 @@ from functools import cache, wraps
 from pathlib import Path
 
 from allauth.account.views import login as allauth_login
+from allauth.account.views import password_set as allauth_password_set
 from allauth.mfa.models import Authenticator
+from allauth.mfa.totp.views import activate_totp as allauth_activate_totp
+from allauth.mfa.webauthn.views import add_webauthn as allauth_add_webauthn
 from allauth.usersessions.models import UserSession
 from cryptography.exceptions import UnsupportedAlgorithm
 from cryptography.hazmat.primitives import serialization
@@ -408,6 +411,25 @@ def account_login(request):
     if not nxt:
         return redirect("account_login")
     return redirect(f"{reverse('account_login')}?{urlencode({'next': nxt})}")
+
+
+def _old_add(view):
+    """One of allauth's pages that adds a sign-in credential (a passkey, a password, an
+    authenticator app): while sign-in is tickr-auth's (members_on) it only leads back to Security,
+    since a credential added there would not open /login; otherwise allauth's page. Its pages that
+    remove or change an existing credential stay open, so what still signs in can be revoked."""
+
+    def page(request, *args, **kwargs):
+        if members_on():
+            return redirect("mfa_index")
+        return view(request, *args, **kwargs)
+
+    return page
+
+
+old_add_webauthn = _old_add(allauth_add_webauthn)
+old_password_set = _old_add(allauth_password_set)
+old_activate_totp = _old_add(allauth_activate_totp)
 
 
 def login_page(request):

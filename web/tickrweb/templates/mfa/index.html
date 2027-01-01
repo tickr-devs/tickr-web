@@ -4,6 +4,9 @@
 {% block head_title %}{% translate "Security" %}{% endblock %}
 {% block content %}
 <div class="ph"><h1 class="h1">{% translate "Security" %}</h1></div>
+{% if setup_at_login %}{# /login is tickr-auth's (context_processors.frame): what this page set no longer opens it, but allauth's remaining sign-in routes (the headless API under /api/auth/ included) still accept it, so the controls that remove or change an existing credential stay; those that add one are hidden (their pages lead back here, views._old_add). #}
+<div class="ban warning mid" role="note"><span class="gi">{% include "icons/alert.svg" %}</span><span class="bt"><b>{% translate "Sign-in has moved to tickr.bot’s own sign-in" %}</b><span>{% translate "The passkeys, password, authenticator app and recovery codes below belong to the old sign-in. tickr.bot’s sign-in page no longer asks for them, but the old sign-in still accepts them, so remove or change any you no longer trust. What tickr.bot’s sign-in still lacks, a password or an authenticator app, it asks for at your next sign-in with your passkey. This page will manage them soon." %}</span></span></div>
+{% else %}
 <p class="lede">{% translate "Sign in with Face ID, Touch ID or your device's lock. Needed for the admin sections." %}</p>
 {% with n=authenticators.webauthn|length unused=authenticators.recovery_codes.get_unused_codes|length %}
 <section class="card shero{% if not n %} weak{% endif %}"><span class="it">{% include "icons/shield.svg" %}</span>
@@ -11,26 +14,25 @@
 <small class="num">{% blocktranslate count counter=n %}{{ counter }} passkey{% plural %}{{ counter }} passkeys{% endblocktranslate %} · {% if authenticators.totp %}{% translate "authenticator app on" %}{% else %}{% translate "authenticator app off" %}{% endif %}{% if authenticators.recovery_codes %} · {% blocktranslate count counter=unused %}{{ counter }} recovery code left{% plural %}{{ counter }} recovery codes left{% endblocktranslate %}{% endif %}</small></span>
 <span class="ssteps" aria-hidden="true"><i{% if n %} class="on"{% endif %}></i><i{% if authenticators.totp %} class="on"{% endif %}></i><i{% if unused %} class="on"{% endif %}></i></span></section>
 {% endwith %}
+{% endif %}
 <div class="grid2">
 {% with n=authenticators.webauthn|length %}
 <section class="card"><div class="ch">{% translate "Passkeys" as t %}{% include "app/label.html" with text=t %}<span class="note">{{ n }}</span></div>
-{% for a in authenticators.webauthn %}<div class="lrow"><span class="it" style="--itc:var(--green)">{% include "icons/key.svg" %}</span><span class="sp">{{ a.name }}<small class="num">{{ a.instance.created_at|date:"M j, Y" }}</small></span><a class="b-lnk" href="{% url 'mfa_remove_webauthn' pk=a.instance.pk %}">{% translate "Remove" %}</a></div>{% empty %}<p class="lede" style="color:var(--amber2)">{% translate "None yet" %}</p>{% endfor %}
-{% url 'mfa_add_webauthn' as add_url %}{% translate "Add a passkey" as label %}{% include "app/foot.html" with href=add_url label=label count=None %}
+{% for a in authenticators.webauthn %}<div class="lrow"><span class="it" style="--itc:var(--green)">{% include "icons/key.svg" %}</span><span class="sp">{{ a.name }}<small class="num">{{ a.instance.created_at|date:"M j, Y" }}</small></span><a class="b-lnk" href="{% url 'mfa_remove_webauthn' pk=a.instance.pk %}">{% translate "Remove" %}</a></div>{% empty %}{% if setup_at_login %}<p class="lede">{% translate "None" %}</p>{% else %}<p class="lede" style="color:var(--amber2)">{% translate "None yet" %}</p>{% endif %}{% endfor %}
+{% if not setup_at_login %}{% url 'mfa_add_webauthn' as add_url %}{% translate "Add a passkey" as label %}{% include "app/foot.html" with href=add_url label=label count=None %}{% endif %}
 </section>
 {% endwith %}
 <section class="card"><div class="ch">{% translate "Password" as t %}{% include "app/label.html" with text=t %}</div>
-<dl class="kv"><div><dt>{% translate "Password" %}</dt><dd>{% if user.has_usable_password %}{% translate "Set" %}{% else %}<span class="dim">{% translate "Not set: you sign in with a passkey or an emailed code" %}</span>{% endif %}</dd></div></dl>
-{% if user.has_usable_password %}{% url 'account_change_password' as href %}{% translate "Change password" as label %}{% else %}{% url 'account_set_password' as href %}{% translate "Set a password" as label %}{% endif %}
-{% include "app/foot.html" with href=href label=label count=None %}
+<dl class="kv"><div><dt>{% translate "Password" %}</dt><dd>{% if user.has_usable_password %}{% translate "Set" %}{% elif setup_at_login %}<span class="dim">{% translate "Not set" %}</span>{% else %}<span class="dim">{% translate "Not set: you sign in with a passkey or an emailed code" %}</span>{% endif %}</dd></div></dl>
+{% if user.has_usable_password %}{% url 'account_change_password' as href %}{% translate "Change password" as label %}{% include "app/foot.html" with href=href label=label count=None %}{% elif not setup_at_login %}{% url 'account_set_password' as href %}{% translate "Set a password" as label %}{% include "app/foot.html" with href=href label=label count=None %}{% endif %}
 </section>
 {% if "totp" in MFA_SUPPORTED_TYPES %}
 <section class="card"><div class="ch">{% translate "Authenticator app" as t %}{% include "app/label.html" with text=t %}</div>
 <dl class="kv"><div><dt>{% translate "Status" %}</dt><dd>{% if authenticators.totp %}<span class="pill on"><span class="dot"></span>{% translate "On" %}</span>{% else %}<span class="pill off"><span class="dot"></span>{% translate "Off" %}</span>{% endif %}</dd></div></dl>
-{% if authenticators.totp %}{% url 'mfa_deactivate_totp' as href %}{% translate "Turn off" as label %}{% else %}{% url 'mfa_activate_totp' as href %}{% translate "Set up" as label %}{% endif %}
-{% include "app/foot.html" with href=href label=label count=None %}
+{% if authenticators.totp %}{% url 'mfa_deactivate_totp' as href %}{% translate "Turn off" as label %}{% include "app/foot.html" with href=href label=label count=None %}{% elif not setup_at_login %}{% url 'mfa_activate_totp' as href %}{% translate "Set up" as label %}{% include "app/foot.html" with href=href label=label count=None %}{% endif %}
 </section>
 {% endif %}
-{% if "recovery_codes" in MFA_SUPPORTED_TYPES %}
+{% if "recovery_codes" in MFA_SUPPORTED_TYPES and is_mfa_enabled or "recovery_codes" in MFA_SUPPORTED_TYPES and not setup_at_login %}
 <section class="card"><div class="ch">{% translate "Recovery codes" as t %}{% include "app/label.html" with text=t %}</div>
 {% if is_mfa_enabled %}
 {% with unused=authenticators.recovery_codes.get_unused_codes|length %}
