@@ -272,6 +272,25 @@ def test_the_people_page_runs_the_changes_through_tickr_auth(owner):
     assert 'data-page="people"' in html and '<tr data-email="max@example.com">' in html
 
 
+def test_a_person_who_signed_in_is_told_what_happens_to_the_bot_and_has_its_steps(owner):
+    anna, max_ = _account("anna@example.com"), _account("max@example.com")
+    get_user_model().objects.filter(pk=anna.pk).update(last_login=timezone.now())
+    get_user_model().objects.filter(pk=max_.pk).update(last_login=None)
+    html = _client(owner).get("/app/people").content.decode()
+
+    def card(person):
+        return html.split(f'data-person="{person.pk}"')[1].split("</section>")[0]
+
+    assert "The bot stops buying at once" in card(anna)
+    assert "The bot stops buying at once" not in card(max_)  # never signed in: no bot yet
+    for person in (anna, max_):
+        steps = card(person).split("data-removing")[1]
+        assert f'data-url="/app/people/{person.pk}/remove" hidden' in steps
+        assert [s.split('"')[0] for s in steps.split('data-step="')[1:]] == [
+            "waiting", "closing_positions", "deleting_key", "closed"]  # tickr-auth's states
+    assert f'data-person="{owner.pk}"' not in html
+
+
 def test_early_access_invites_only_through_tickr_auth(owner):
     client = _client(owner)
     assert "web/members.js" in client.get("/app/early-access").content.decode()

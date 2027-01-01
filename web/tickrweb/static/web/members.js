@@ -2,6 +2,10 @@
 // on): each change is made at tickr-auth with a fresh passkey proof of the owner made for that one
 // change, then this site does its part (tickrweb/members.py): mails the invite link, ends the
 // person's sessions, closes the account. One passkey per person; every request is sent once.
+// A person with a bot of their own is removed in steps: tickr-auth empties the bot first and closes
+// the account last. Its answer then holds a token that reads how far it is (member/removal), kept in
+// this browser; the page shows the steps, and at the end the site does its part with the receipt.
+// Without the token (another browser) Remove goes on with the same removal and gets a new one.
 (function () {
   const box = document.getElementById('mb');
   if (!box) return;
@@ -33,7 +37,55 @@
     try { doc = await r.json(); } catch (e) { doc = null; }
     throw failure(r.status, doc && doc.error === 'mail_failed' ? 'mail_failed' : 'site');
   };
-  // One change for one person: tickr-auth first, then this site with tickr-auth's receipt.
+  const WATCH_MS = 10000; // between two looks at a removal: the bot reports every few seconds
+  const STEPS = ['waiting', 'closing_positions', 'deleting_key', 'closed'];
+  const locale = `${(document.documentElement.lang || 'en').split('-')[0]}-US`; // as the other pages
+  const day = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'America/New_York' });
+  const keyOf = (card) => `tickr-removal-${card.dataset.person}`;
+  const stored = (card) => { try { return localStorage.getItem(keyOf(card)); } catch (e) { return null; } };
+  const store = (card, token) => { try { localStorage.setItem(keyOf(card), token); } catch (e) { /* blocked: shown until the page is left */ } };
+  const forget = (card) => { try { localStorage.removeItem(keyOf(card)); } catch (e) { /* blocked: nothing to clear */ } };
+  const showSteps = (card, told) => {
+    const list = card.querySelector('[data-removing]');
+    const at = STEPS.indexOf(told.state);
+    list.querySelectorAll('[data-step]').forEach((li, i) => {
+      li.className = i < at ? 'done' : i === at ? 'now' : '';
+      if (i === at) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    list.querySelector('[data-stopped]').textContent = told.buys_stopped_at ? `${day.format(new Date(told.buys_stopped_at))} ET` : '';
+    card.querySelector('[data-changes]').hidden = true;
+    list.hidden = false;
+  };
+  const showButtons = (card) => {
+    card.querySelector('[data-removing]').hidden = true;
+    card.querySelector('[data-changes]').hidden = false;
+  };
+  // Looks until the removal is over. No answer keeps what is shown and is asked again.
+  const watch = async (card, token) => {
+    let told;
+    try {
+      told = await A.call(api, '/member/removal', { watch: token });
+    } catch (e) {
+      if (e && e.status === 401) { forget(card); showButtons(card); return; }
+      setTimeout(watch, WATCH_MS, card, token);
+      return;
+    }
+    if (told.status === 'closing') {
+      showSteps(card, told);
+      setTimeout(watch, WATCH_MS, card, token);
+      return;
+    }
+    try {
+      await site(card.querySelector('[data-removing]').dataset.url, { receipt: told.receipt });
+    } catch (e) {
+      say(e); // the token stays: the next load asks for a new receipt
+      return;
+    }
+    forget(card);
+    window.location.replace(window.location.href.split('#')[0]);
+  };
+  // One change for one person: tickr-auth first, then this site with tickr-auth's receipt. True when
+  // it is made; false for a removal that only started, whose card shows the steps.
   const change = async (kind, email, url, lang) => {
     let done;
     try {
@@ -45,10 +97,18 @@
       if (!(kind === 'invite' && e && e.code === 'account_exists' && box.dataset.page === 'people' && !known)) throw e;
       done = await A.call(api, ROUTE.again, { proof: await proof('again'), email });
     }
+    if (done.status === 'closing') {
+      const card = box.querySelector(`[data-person]:has([data-member="remove"][data-email="${CSS.escape(email)}"])`);
+      store(card, done.watch);
+      showSteps(card, done);
+      setTimeout(watch, WATCH_MS, card, done.watch);
+      return false;
+    }
     const body = { receipt: done.receipt };
     if (kind !== 'remove') Object.assign(body, { email, invite: done.invite });
     if (lang) body.lang = lang;
     await site(url, body);
+    return true;
   };
   const say = (e) => {
     const key = e && e.code && banner.words[e.code] ? e.code
@@ -102,8 +162,11 @@
     banner.hide();
     busy(true);
     try {
-      await change(b.dataset.member, b.dataset.email, b.dataset.url);
-      window.location.replace(window.location.href.split('#')[0]);
+      if (await change(b.dataset.member, b.dataset.email, b.dataset.url)) {
+        window.location.replace(window.location.href.split('#')[0]);
+      } else {
+        busy(false);
+      }
     } catch (e) {
       busy(false);
       say(e);
@@ -111,4 +174,8 @@
       ev.target.dispatchEvent(new CustomEvent('b-reset', { bubbles: true }));
     }
   }));
+  box.querySelectorAll('[data-person]').forEach((card) => {
+    const token = stored(card);
+    if (token) watch(card, token);
+  });
 })();

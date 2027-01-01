@@ -1,0 +1,6 @@
+{% load i18n %}{# A person whose bot is emptied before the account closes (board people-removing): members.js shows it in place of the person's two buttons and lights the steps from tickr-auth's member/removal. #}<div class="setup" data-removing data-url="{% url 'member_remove' p.pk %}" hidden><ol>
+<li data-step="waiting"><span class="sn"><b>1</b>{% include "icons/check.svg" %}</span><div class="st"><h3>{% translate "New buys stopped" %}</h3><p class="todo">{% translate "Waiting for the bot to answer." %}</p><p class="ok num" data-stopped></p></div></li>
+<li data-step="closing_positions"><span class="sn"><b>2</b>{% include "icons/check.svg" %}</span><div class="st"><h3>{% translate "Closing positions" %}</h3><p>{% translate "Their stops stay in place until each one is sold." %}</p></div></li>
+<li data-step="deleting_key"><span class="sn"><b>3</b>{% include "icons/check.svg" %}</span><div class="st"><h3>{% translate "Webull key deleted" %}</h3><p>{% translate "After the last position is closed." %}</p></div></li>
+<li data-step="closed"><span class="sn"><b>4</b>{% include "icons/check.svg" %}</span><div class="st"><h3>{% translate "Account closed" %}</h3><p>{% translate "Every sign-in on the site and in the apps ends." %}</p></div></li>
+</ol></div>

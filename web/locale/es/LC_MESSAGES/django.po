@@ -2872,3 +2872,39 @@ msgstr "Invitación enviada."
 
 msgid "It was sent a moment ago. Try again in a few minutes."
 msgstr "Se envió hace un momento. Inténtelo de nuevo en unos minutos."
+
+msgid "The bot stops buying at once and closes its positions the same day. Then the Webull key is deleted, the account closes and every sign-in ends. The person’s Webull account stays theirs."
+msgstr "El bot deja de comprar de inmediato y cierra sus posiciones el mismo día. Después se elimina la clave de Webull, la cuenta se cierra y terminan todos los inicios de sesión. La cuenta de Webull sigue siendo de la persona."
+
+msgid "New buys stopped"
+msgstr "Compras nuevas detenidas"
+
+msgid "Waiting for the bot to answer."
+msgstr "Esperando la respuesta del bot."
+
+msgid "Closing positions"
+msgstr "Cerrando posiciones"
+
+msgid "Their stops stay in place until each one is sold."
+msgstr "Sus stops siguen activos hasta que se venda cada una."
+
+msgid "Webull key deleted"
+msgstr "Clave de Webull eliminada"
+
+msgid "After the last position is closed."
+msgstr "Después de cerrar la última posición."
+
+msgid "Account closed"
+msgstr "Cuenta cerrada"
+
+msgid "Every sign-in on the site and in the apps ends."
+msgstr "Terminan todos los inicios de sesión en el sitio y en las apps."
+
+msgid "Their bot can’t be stopped from here"
+msgstr "Su bot no se puede detener desde aquí"
+
+msgid "This person is being removed"
+msgstr "Se está quitando a esta persona"
+
+msgid "Hold Remove again to see how far it is."
+msgstr "Mantenga pulsado Quitar otra vez para ver cómo va."
