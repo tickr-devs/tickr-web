@@ -241,6 +241,10 @@ def session(request):
     login(request, user, backend="django.contrib.auth.backends.ModelBackend")
     record_authentication(request, user, METHOD)
     request.session[SUB_KEY] = claims["sub"]
+    # Only a read that came with this grant (or after it) stays: an earlier one may be revoked or
+    # of another tickr-auth account.
+    request.session.pop(READ_KEY, None)
+    request.session.pop(READ_END_KEY, None)
     if body.get("account_read") is not None:
         try:
             keep_read(request, body["account_read"])

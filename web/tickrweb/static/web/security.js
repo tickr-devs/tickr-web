@@ -22,8 +22,9 @@
   const busy = (on) => box.querySelectorAll('button, input:not([readonly])').forEach((b) => { b.disabled = on; });
 
   const hideNotes = () => { banner.hide(); okBox.hidden = true; };
+  // A change's success note; an error the read after it raised stays beside it (hideNotes ran
+  // before the change), so a list that could not be read again is never shown as current.
   const ok = (key) => {
-    banner.hide();
     const [title, text] = banner.words[key];
     okBox.querySelector('[data-ok-title]').textContent = title;
     okBox.querySelector('[data-ok-text]').textContent = text;
@@ -195,6 +196,7 @@
     totp.querySelector('form').reset();
     totp.querySelectorAll('[data-key]').forEach((el) => { el.value = ''; });
     totp.querySelectorAll('[data-qr]').forEach((el) => el.replaceChildren());
+    totp.querySelectorAll('[data-otpauth]').forEach((el) => { el.href = '#'; }); // it holds the secret
     totp.hidden = true;
     totpAct.hidden = false;
   };

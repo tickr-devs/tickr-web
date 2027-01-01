@@ -270,3 +270,13 @@ def test_a_newer_account_read_is_kept_only_for_the_signed_in_account():
 def test_the_account_read_route_is_gone_while_the_site_grant_is_off(settings):
     settings.SITE_GRANT_AUDIENCE = ""
     assert keep(Client(), read()).status_code == 404
+
+
+@pytest.mark.parametrize("second", [None, read(sub="3"), read(key=OTHER)])
+def test_a_new_sign_in_without_a_good_read_drops_the_earlier_one(second):
+    member()
+    c = Client()
+    assert sign_in_with(c, read()).status_code == 204
+    assert sitegrant.READ_KEY in c.session
+    assert sign_in_with(c, second).status_code == 204
+    assert sitegrant.READ_KEY not in c.session and sitegrant.READ_END_KEY not in c.session
