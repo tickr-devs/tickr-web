@@ -2406,9 +2406,6 @@ msgstr "Invitar de nuevo"
 msgid "The person’s passkeys, password and authenticator stop working, their sessions end, and a new link goes to their email."
 msgstr "Las llaves de acceso, la contraseña y el autenticador de la persona dejan de funcionar, sus sesiones terminan y le llega un enlace nuevo por correo."
 
-msgid "The account closes and every sign-in on the site and in the apps ends at once."
-msgstr "La cuenta se cierra y todas las sesiones en el sitio y en las apps terminan de inmediato."
-
 msgid "The window was closed before it finished. Nothing changed."
 msgstr "La ventana se cerró antes de terminar. No cambió nada."
 
@@ -2873,8 +2870,8 @@ msgstr "Invitación enviada."
 msgid "It was sent a moment ago. Try again in a few minutes."
 msgstr "Se envió hace un momento. Inténtelo de nuevo en unos minutos."
 
-msgid "The bot stops buying at once and closes its positions the same day. Then the Webull key is deleted, the account closes and every sign-in ends. The person’s Webull account stays theirs."
-msgstr "El bot deja de comprar de inmediato y cierra sus posiciones el mismo día. Después se elimina la clave de Webull, la cuenta se cierra y terminan todos los inicios de sesión. La cuenta de Webull sigue siendo de la persona."
+msgid "If they have a bot, it stops buying at once, closes its positions the same day, and its Webull key is deleted. Then the account closes and every sign-in ends. Their Webull account stays theirs."
+msgstr "Si tiene un bot, este deja de comprar de inmediato, cierra sus posiciones el mismo día y se elimina su clave de Webull. Después la cuenta se cierra y terminan todos los inicios de sesión. La cuenta de Webull sigue siendo de la persona."
 
 msgid "New buys stopped"
 msgstr "Compras nuevas detenidas"
@@ -2897,8 +2894,8 @@ msgstr "Después de cerrar la última posición."
 msgid "Account closed"
 msgstr "Cuenta cerrada"
 
-msgid "Every sign-in on the site and in the apps ends."
-msgstr "Terminan todos los inicios de sesión en el sitio y en las apps."
+msgid "Every sign-in in the apps ends at once; on the site, when you next open this page."
+msgstr "Los inicios de sesión en las apps terminan de inmediato; en el sitio, la próxima vez que usted abra esta página."
 
 msgid "Their bot can’t be stopped from here"
 msgstr "Su bot no se puede detener desde aquí"
@@ -2908,3 +2905,15 @@ msgstr "Se está quitando a esta persona"
 
 msgid "Hold Remove again to see how far it is."
 msgstr "Mantenga pulsado Quitar otra vez para ver cómo va."
+
+msgid "This page lost track of the removal"
+msgstr "Esta página perdió el seguimiento de la eliminación"
+
+msgid "It goes on without this page. Hold Remove again to see how far it is."
+msgstr "Continúa sin esta página. Mantenga pulsado Quitar otra vez para ver cómo va."
+
+msgid "Sign-in gave an answer this page can’t read"
+msgstr "El inicio de sesión dio una respuesta que esta página no puede leer"
+
+msgid "The change may be made. Reload the page and check."
+msgstr "Es posible que el cambio se haya hecho. Vuelva a cargar la página y compruébelo."

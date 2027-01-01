@@ -125,9 +125,17 @@ A person who owns a bot is removed in steps (`member/remove` answers `closing`):
 bot stop buying, close its positions and delete the Webull key, and only then closes the account.
 The page shows the steps (`cabinet/_removing.html`) from `member/removal`, read with the token of
 the answer, which it keeps in the browser's localStorage (`tickr-removal-<id>`) and nowhere else.
-At the end it gets the receipt there and the site does its part. The site's account therefore
-closes when the owner next has People open in that browser; the bot and the apps are closed by
-tickr-auth without it. In another browser Remove goes on with the same removal.
+At the end it gets the receipt there and the site does its part. Until then the person still signs
+in, here and in the apps, to see and sell what is held. tickr-auth ends the bot and the apps'
+sign-ins without this page; the site's account and sessions end when the owner next has People
+open, as step 4 says. An open site session reads nothing of the bot by then: that takes a grant
+tickr-auth no longer signs.
+
+The token is only a shortcut. Without it (another browser, cleared site data) the person is still
+listed as open: holding Remove goes on with the same removal and answers a new token, and once
+tickr-auth has closed the account, `ok` with a new receipt, which closes the site's. Each
+`member/remove` replaces the token, and inviting the person again ends it at tickr-auth (401), so an
+old one cannot close an account opened anew; the page also drops it for a person already removed.
 
 ### Ways back in through tickr-auth
 
