@@ -786,6 +786,7 @@ def test_with_an_account_read_security_is_tickr_auths_page(settings, language):
     for action in ("passkey-register", "password-set", "totp-enroll"):
         assert f'data-act="{action}"' in html
     assert 'href="?old=1"' in html
+    assert 'data-k="revocation_pending"' in html  # a sign-in right after a change: try shortly
     assert reverse("mfa_add_webauthn") not in html and 'class="card shero weak' not in html
     if language == "en":
         # Every change but adding a passkey is said to sign out the apps before its button.

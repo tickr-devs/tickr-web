@@ -3046,3 +3046,9 @@ msgstr "aún sin usar"
 
 msgid "password set"
 msgstr "contraseña creada"
+
+msgid "The change is still reaching your bot"
+msgstr "El cambio todavía está llegando a su bot"
+
+msgid "Sign in again in a few seconds."
+msgstr "Vuelva a iniciar sesión en unos segundos."
