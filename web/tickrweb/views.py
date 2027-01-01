@@ -332,10 +332,13 @@ def people(request):
         .order_by("-is_active", "-is_superuser", "email")
     )
     since = timezone.now() - timedelta(days=RECENT_DAYS)
+    # The tiles count open accounts, as the Overview's "Accounts" does; removed people are only
+    # listed.
+    active = [u for u in users if u.is_active]
     counts = {
-        "all": len(users),
-        "recent": sum(1 for u in users if u.last_login and u.last_login >= since),
-        "never": sum(1 for u in users if not u.last_login),
+        "all": len(active),
+        "recent": sum(1 for u in active if u.last_login and u.last_login >= since),
+        "never": sum(1 for u in active if not u.last_login),
     }
     return render(
         request,

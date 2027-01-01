@@ -142,10 +142,15 @@ def _member(pk: int):
 
 def _reopen(person) -> None:
     """A person set up anew: the account is open again and reads "Invite sent" until their next
-    sign-in (people.html reads last_login)."""
+    sign-in (people.html reads last_login). A closed account comes back as a member: role flags
+    left on it by a closing outside `remove` do not return with it."""
+    fields = ["is_active", "last_login"]
+    if not person.is_active:
+        person.is_staff = person.is_superuser = False
+        fields += ["is_staff", "is_superuser"]
     person.is_active = True
     person.last_login = None
-    person.save(update_fields=["is_active", "last_login"])
+    person.save(update_fields=fields)
 
 
 def _refusals(view):
@@ -178,6 +183,8 @@ def invite(request):
             person = (get_user_model().objects
                       .filter(emailaddress__email__iexact=email, emailaddress__verified=True)
                       .distinct().get())
+            # tickr-auth has started the person over, so any session here ends too.
+            _end_sessions(person)
             _reopen(person)
     return _send(email, token, lang)
 
