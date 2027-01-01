@@ -248,9 +248,9 @@
         const done = await auth('/passkey/sign-in', { credential: json(cred) });
         // An account that still lacks a backup factor gets a setup token, not a grant: the setup
         // runs on /login (web/signin.js, web/setup.js), which opens both sessions at its end. The
-        // page names that address (base.html data-setup) only while /login is tickr-auth's.
+        // page names that address (base.html data-setup-at) only while /login is tickr-auth's.
         if (done && typeof done.setup === 'string') {
-          const at = document.documentElement.dataset.setup;
+          const at = document.documentElement.dataset.setupAt;
           if (at) { window.location.assign(at); return; }
           failed('err-refused');
           return;

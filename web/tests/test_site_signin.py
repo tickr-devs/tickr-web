@@ -1,6 +1,7 @@
 """/login: the sign-in through tickr-auth while the site grant is on (views.login_page)."""
 
 import pathlib
+import re
 
 import pytest
 from django.conf import settings
@@ -98,7 +99,10 @@ def test_a_signed_in_person_sent_to_finish_a_setup_gets_the_page():
     assert r.status_code == 200 and "data-passkey" in r.content.decode()
     static = pathlib.Path(settings.BASE_DIR) / "tickrweb/static/web"
     live = (static / "live.js").read_text()
-    assert 'data-setup="/login?setup=1"' in c.get("/app").content.decode()
+    overview = c.get("/app").content.decode()
+    assert '<html lang="en" data-setup-at="/login?setup=1">' in overview
+    # [data-setup] is the Overview's setup card alone (web/overview.js finds it by that).
+    assert not re.search(r"<[a-z]+ [^>]*data-setup[ =>]", overview.split("<body", 1)[0])
     assert "if (at) { window.location.assign(at); return; }" in live
     assert "failed('err-refused');" in live[live.index("done.setup"):]
     assert live.index("done.setup") < live.index("grant: done.grant")
@@ -113,4 +117,14 @@ def test_with_the_site_grant_off_the_bot_sign_in_card_has_no_setup_page():
     c = Client()
     c.force_login(get_user_model().objects.get(email="owner@example.com"))
     html = c.get("/app").content.decode()
-    assert "data-bot-api=" in html and "data-setup=" not in html
+    assert "data-bot-api=" in html and "data-setup-at=" not in html
+
+
+@override_settings(**ON)
+def test_with_the_site_grant_on_the_first_data_setup_is_the_overviews_setup_card():
+    call_command("invite", "owner@example.com", "--superuser")
+    c = Client()
+    c.force_login(get_user_model().objects.get(email="owner@example.com"))
+    html = c.get("/app").content.decode()
+    first = re.search(r"<([a-z]+) [^>]*\bdata-setup(?=[ =>])[^>]*>", html)
+    assert first and first.group(1) == "section" and "card setup" in first.group(0)
