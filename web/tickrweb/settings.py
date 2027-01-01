@@ -250,11 +250,13 @@ with open(_required("TICKR_WEB_GRANT_KEY_FILE"), encoding="ascii") as _key:
     BOT_GRANT_PRIVATE_KEY = _key.read()
 # The bot API, the only audience a grant is for (the bot's remote_signin_audience).
 BOT_API_AUDIENCE = "https://api.tickr.bot"
-# The credentials worker's public key that the Broker page seals a broker key to (base64 of its
-# SPKI DER on one line, as the worker's `public-key` prints it). Pinned in this release, never read
-# from the API: an API that could name the key could read what is sealed to it. Without the file
-# the page shows the keys but offers no form. Read by views.broker.
-BROKER_WORKER_KEY_FILE = BASE_DIR / "tickrweb" / "broker-worker-key.txt"
+# The public keys of the credentials workers that the Broker page seals a broker key to. Each bot's
+# server has a worker of its own, so there is one file per bot, named after the host of its API
+# (`api.tickr.bot.txt`): base64 of the key's SPKI DER on one line, as the worker's `public-key`
+# prints it. Pinned in this release, never read from the API: an API that could name the key could
+# read what is sealed to it. Without its bot's file the page shows the keys but offers no form. Read
+# by views.broker.
+BROKER_WORKER_KEY_DIR = BASE_DIR / "tickrweb" / "broker-worker-keys"
 # Seconds a bot grant is valid: the app redeems it at the bot right away.
 BOT_GRANT_SECONDS = 60
 # --- One passkey opens the site: tickr-auth's site grant (tickrweb/sitegrant.py) ---

@@ -33,10 +33,9 @@ def worker_text():
 
 
 @pytest.fixture
-def worker_key(tmp_path, worker_text):
-    path = tmp_path / "worker.txt"
-    path.write_text(worker_text + "\n", encoding="ascii")
-    return path
+def worker_keys(tmp_path, worker_text):
+    (tmp_path / "api.tickr.bot.txt").write_text(worker_text + "\n", encoding="ascii")
+    return tmp_path
 
 
 def _body(name):
@@ -45,13 +44,13 @@ def _body(name):
     return JS[start:JS.index("\n  };", start)]
 
 
-def _page(client, key_file):
-    with override_settings(BOT_API_ORIGIN=API, BROKER_WORKER_KEY_FILE=key_file):
+def _page(client, key_dir):
+    with override_settings(BOT_API_ORIGIN=API, BROKER_WORKER_KEY_DIR=key_dir):
         return client.get("/app/broker").content.decode()
 
 
-def test_an_admin_reads_the_keys_live_and_gets_the_pinned_worker_key(worker_key, worker_text):
-    html = _page(_owner_client("en"), worker_key)
+def test_an_admin_reads_the_keys_live_and_gets_the_pinned_worker_key(worker_keys, worker_text):
+    html = _page(_owner_client("en"), worker_keys)
     assert f'data-bot-api="{API}"' in html
     assert f'data-worker-key="{worker_text}"' in html
     assert html.index("web/live.js") < html.index("web/broker.js")
@@ -59,7 +58,14 @@ def test_an_admin_reads_the_keys_live_and_gets_the_pinned_worker_key(worker_key,
 
 
 def test_without_the_file_adding_a_key_is_off(tmp_path):
-    html = _page(_owner_client("en"), tmp_path / "missing.txt")
+    html = _page(_owner_client("en"), tmp_path)
+    assert "data-worker-key" not in html
+    assert "Adding or changing a key on this site is not switched on yet." in html
+
+
+def test_another_bots_worker_key_is_never_used(worker_keys):
+    (worker_keys / "api.tickr.bot.txt").rename(worker_keys / "second.tickr.bot.txt")
+    html = _page(_owner_client("en"), worker_keys)
     assert "data-worker-key" not in html
     assert "Adding or changing a key on this site is not switched on yet." in html
 
@@ -72,10 +78,9 @@ def test_without_the_file_adding_a_key_is_off(tmp_path):
     base64.b64encode(bytes.fromhex("300b300506032a030403020001")).decode(),
 ])
 def test_a_pinned_key_file_that_holds_no_usable_key_is_said_and_logged(tmp_path, content, caplog):
-    path = tmp_path / "worker.txt"
-    path.write_text(content, encoding="ascii")
+    (tmp_path / "api.tickr.bot.txt").write_text(content, encoding="ascii")
     with caplog.at_level(logging.ERROR, logger="tickrweb.views"):
-        html = _page(_owner_client("en"), path)
+        html = _page(_owner_client("en"), tmp_path)
     assert "data-worker-key" not in html
     assert "pinned key for sealing broker keys cannot be read" in html
     assert "not switched on yet" not in html
@@ -83,19 +88,19 @@ def test_a_pinned_key_file_that_holds_no_usable_key_is_said_and_logged(tmp_path,
     assert content.strip() == "" or content.strip() not in record.getMessage()
 
 
-def test_without_the_api_or_for_a_member_the_page_is_in_development(worker_key):
-    with override_settings(BOT_API_ORIGIN="", BROKER_WORKER_KEY_FILE=worker_key):
+def test_without_the_api_or_for_a_member_the_page_is_in_development(worker_keys):
+    with override_settings(BOT_API_ORIGIN="", BROKER_WORKER_KEY_DIR=worker_keys):
         html = _owner_client("en").get("/app/broker").content.decode()
     assert "data-bot-api" not in html and "web/broker.js" not in html
     call_command("invite", "member@example.com")
     member = Client()
     member.force_login(get_user_model().objects.get(email="member@example.com"))
-    html = _page(member, worker_key)
+    html = _page(member, worker_keys)
     assert "data-bot-api" not in html and "data-worker-key" not in html
 
 
-def test_removal_is_a_hold_followed_by_a_passkey(worker_key):
-    html = _page(_owner_client("en"), worker_key)
+def test_removal_is_a_hold_followed_by_a_passkey(worker_keys):
+    html = _page(_owner_client("en"), worker_keys)
     template = html[html.index("<template data-env>"):html.index("<template data-words>")]
     hold = settings.BUTTON_HOLD_MS["broker_remove"]
     assert template.count(f'data-hold="{hold}"') == 3  # when flat, now, and now instead of waiting
@@ -146,8 +151,8 @@ def test_a_step_under_way_keeps_its_holds_focus_and_flow():
     assert "Number.isFinite(life) && life > 0" in _body("keepReading")
 
 
-def test_what_the_page_has_no_word_for_claims_nothing(worker_key):
-    html = _page(_owner_client("en"), worker_key)
+def test_what_the_page_has_no_word_for_claims_nothing(worker_keys):
+    html = _page(_owner_client("en"), worker_keys)
     words = html[html.index("<template data-words>"):]
     for key in ("state-unknown", "att-unknown", "err-unknown"):
         assert f'data-k="{key}"' in words
@@ -160,8 +165,8 @@ def test_what_the_page_has_no_word_for_claims_nothing(worker_key):
     assert "say(card, refusedBy(r.body.refused));" in _body("settle")
 
 
-def test_without_a_paper_key_the_page_guides_to_one(worker_key):
-    html = _page(_owner_client("en"), worker_key)
+def test_without_a_paper_key_the_page_guides_to_one(worker_keys):
+    html = _page(_owner_client("en"), worker_keys)
     first = html[html.index('data-head="first"'):]
     assert first.split("</div>")[0].startswith('data-head="first" hidden>')
     assert "Connect Webull</h1>" in first
@@ -177,7 +182,7 @@ def test_without_a_paper_key_the_page_guides_to_one(worker_key):
     assert "if (!workerKey || !owner || !paper) first = false;" in render
 
 
-def test_the_first_key_is_called_connected_only_when_its_account_was_picked(worker_key):
+def test_the_first_key_is_called_connected_only_when_its_account_was_picked(worker_keys):
     assert re.findall(r"connected = (\w+);", JS) == ["false", "true", "false", "false"]
     assert "connected = true;" in _body("firstPicked")
     assert "firstPicked(card);" in _body("choose")
@@ -186,7 +191,7 @@ def test_the_first_key_is_called_connected_only_when_its_account_was_picked(work
     assert "if (!paper || !holdsKey(paper)) connected = false;" in _body("render")
     assert "env.active.state === 'working' || env.active.state === 'checking'" in JS
     assert "env.change.kind === 'replace' && env.change.state !== 'refused'" in JS
-    done = _page(_owner_client("en"), worker_key)
+    done = _page(_owner_client("en"), worker_keys)
     done = done[done.index('data-f="done"'):done.index("</section>", done.index('data-f="done"'))]
     assert 'action="/app/apps/get"' in done and 'href="/app"' in done
 

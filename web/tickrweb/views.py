@@ -7,6 +7,7 @@ import logging
 from datetime import timedelta
 from functools import cache, wraps
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from allauth.account.models import EmailAddress
 from allauth.mfa.models import Authenticator
@@ -139,12 +140,14 @@ class WorkerKeyBroken(Exception):
     """The pinned worker key file is there but holds no usable key; its one cause is the text."""
 
 
-def _worker_key():
-    """The pinned worker key (base64 SPKI DER of an RSA key, one line), or "" when the release has
-    no file: the page then offers no form. A file that is there but unreadable or not such a key
+def _worker_key(bot_api):
+    """The pinned key of the worker beside the bot at `bot_api` (base64 SPKI DER of an RSA key, one
+    line), or "" when the release has no file for that bot: the page then offers no form, and never
+    another bot's key. A file that is there but unreadable or not such a key
     raises WorkerKeyBroken: the page says so instead of acting as if the key were off."""
     try:
-        text = settings.BROKER_WORKER_KEY_FILE.read_text(encoding="ascii").strip()
+        file = settings.BROKER_WORKER_KEY_DIR / f"{urlsplit(bot_api).hostname}.txt"
+        text = file.read_text(encoding="ascii").strip()
     except FileNotFoundError:
         return ""
     except (OSError, UnicodeDecodeError) as e:
@@ -171,7 +174,7 @@ def broker(request):
     worker_key, broken = "", False
     if live:
         try:
-            worker_key = _worker_key()
+            worker_key = _worker_key(settings.BOT_API_ORIGIN)
         except WorkerKeyBroken as e:
             log.error("broker worker key file refused: %s", e)  # the cause only, never the content
             broken = True
