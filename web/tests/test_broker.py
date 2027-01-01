@@ -14,6 +14,7 @@ from django.core.management import call_command
 from django.test import Client, override_settings
 
 from tests.test_pages import BASE, _owner_client
+from tickrweb.views import WorkerKeyBroken, _worker_key
 
 pytestmark = pytest.mark.django_db
 
@@ -70,6 +71,25 @@ def test_another_bots_worker_key_is_never_used(worker_keys):
     assert "Adding or changing a key on this site is not switched on yet." in html
 
 
+def test_two_bots_on_one_host_have_a_key_each(worker_keys, worker_text):
+    with override_settings(BROKER_WORKER_KEY_DIR=worker_keys):
+        assert _worker_key(API) == worker_text
+        assert _worker_key(f"{API}:8443") == ""
+        (worker_keys / "api.tickr.bot.txt").rename(worker_keys / "api.tickr.bot_8443.txt")
+        assert _worker_key(f"{API}:8443") == worker_text
+        assert _worker_key(API) == ""
+
+
+@pytest.mark.parametrize("address", ["", "api.tickr.bot", "https://", "https://:443",
+                                     "http://api.tickr.bot", "https://api.tickr.bot/../x"])
+def test_an_address_that_names_no_bot_is_refused(worker_keys, worker_text, address):
+    for name in ("None", "", "_443"):
+        (worker_keys / f"{name}.txt").write_text(worker_text, encoding="ascii")
+    with override_settings(BROKER_WORKER_KEY_DIR=worker_keys), \
+            pytest.raises(WorkerKeyBroken, match="address is not https"):
+        _worker_key(address)
+
+
 @pytest.mark.parametrize("content", [
     "", "not base64!", "YWJj\nZGVm", base64.b64encode(b"spki der bytes").decode(),
     _spki(rsa.generate_private_key(public_exponent=65537, key_size=2048)),
@@ -84,7 +104,7 @@ def test_a_pinned_key_file_that_holds_no_usable_key_is_said_and_logged(tmp_path,
     assert "data-worker-key" not in html
     assert "pinned key for sealing broker keys cannot be read" in html
     assert "not switched on yet" not in html
-    [record] = [r for r in caplog.records if "broker worker key file refused" in r.getMessage()]
+    [record] = [r for r in caplog.records if "broker worker key refused" in r.getMessage()]
     assert content.strip() == "" or content.strip() not in record.getMessage()
 
 
