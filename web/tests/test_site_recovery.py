@@ -48,6 +48,8 @@ def test_the_setup_link_creates_the_passkey_through_the_recovery_routes():
     assert 'data-finish="/recovery/setup/finish"' in html
     assert 'data-field="setup"' in html and 'data-refused="recovery_refused"' in html
     assert "Set up your account again" in html
+    # A recovery has no invite: no step names one as the source of the address.
+    assert "From your invite" not in html and "check your invite" not in html
     invite = Client().get("/account/welcome").content.decode()
     assert 'data-start="/invite/register/start"' in invite and 'data-field="invite"' in invite
 

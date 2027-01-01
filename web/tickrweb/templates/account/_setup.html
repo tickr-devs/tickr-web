@@ -4,7 +4,7 @@ Their headings are account/_setup_heads.html, the step list account/_setup_steps
 <section class="card mcard" aria-labelledby="sp-l" data-part="password" hidden>
 <div class="sh"><span class="tick"></span><h2 class="lbl" id="sp-l">{% translate "Backup sign-in" %}</h2></div>
 <form class="fstack">
-<div class="who"><span class="it" style="--itc:var(--tile-blue)">{% include "icons/mail.svg" %}</span><span class="em" data-email></span><span class="src">{% include "icons/lock.svg" %}{% translate "From your invite" %}</span></div>
+<div class="who"><span class="it" style="--itc:var(--tile-blue)">{% include "icons/mail.svg" %}</span><span class="em" data-email></span><span class="src">{% include "icons/lock.svg" %}{% if recover %}{% translate "Your account" %}{% else %}{% translate "From your invite" %}{% endif %}</span></div>
 <input type="email" name="email" autocomplete="username" data-email-field hidden>
 <div><div class="frow"><span class="it">{% include "icons/lock.svg" %}</span><label class="sr" for="sp-pw">{% translate "New password" %}</label><input type="password" id="sp-pw" name="password" placeholder="{% translate 'New password' %}" autocomplete="new-password" minlength="{{ password_min }}" required></div></div>
 <div><div class="frow"><span class="it">{% include "icons/lock.svg" %}</span><label class="sr" for="sp-rp">{% translate "Repeat password" %}</label><input type="password" id="sp-rp" name="repeat" placeholder="{% translate 'Repeat password' %}" autocomplete="new-password" minlength="{{ password_min }}" required></div></div>
