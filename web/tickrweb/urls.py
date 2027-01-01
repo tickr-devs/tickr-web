@@ -1,16 +1,17 @@
 """URLs. Public marketing pages are static files served by Caddy; Django owns only
 /login, /account/, /app, /api/ and /.well-known/apple-app-site-association (see web/README.md)."""
 
-from allauth.account.views import login
 from django.urls import include, path
 from django.views.i18n import set_language
 
 from . import grants, sitegrant, views, waitlist
 
 urlpatterns = [
+    # Before allauth's URLs: its own sign-in page only leads to /login while the site grant is on.
+    path("account/login/", views.account_login),
     path("account/", include("allauth.urls")),
     # After allauth's URLs, so that reverse("account_login") gives /login.
-    path("login", login, name="account_login"),
+    path("login", views.login_page, name="account_login"),
     path("app", views.cabinet, name="cabinet"),
     path("app/bot", views.bot, name="bot"),
     path("app/settings", views.protection, name="settings"),

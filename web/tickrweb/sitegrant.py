@@ -1,10 +1,10 @@
 """One passkey opens the site: a tickr-auth site grant becomes this site's own session.
 
 For the site's client tickr-auth answers, beside the bot's web grant, a site grant (`typ`
-tickr-site-grant+jwt, `token_use` site-session, `aud` the site). POST /api/site/session takes it
-(no page sends one yet: the sign-in page that does comes next), checks it with the pinned key,
-refuses a used one, and signs in the active account whose verified address is its email. The
-grant opens nothing at the bot, and the site never holds anything that does.
+tickr-site-grant+jwt, `token_use` site-session, `aud` the site). The sign-in page
+(account/login_auth.html, static/web/signin.js) posts it to POST /api/site/session, which checks
+it with the pinned key, refuses a used one, and signs in the active account whose verified address
+is its email. The grant opens nothing at the bot, and the site never holds anything that does.
 """
 
 import json

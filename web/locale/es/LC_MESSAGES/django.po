@@ -2154,6 +2154,86 @@ msgstr "Sin posiciones"
 msgid "watched by the bot"
 msgstr "vigilado por el bot"
 
+#: tickrweb/templates/account/login_auth.html
+msgid "One passkey opens your account and your bot."
+msgstr "Una llave de acceso abre su cuenta y su bot."
+
+#: tickrweb/templates/account/login_auth.html
+msgid "or with your backup"
+msgstr "o con su respaldo"
+
+#: tickrweb/templates/account/login_auth.html
+msgid "Continue"
+msgstr "Continuar"
+
+#: tickrweb/templates/account/login_auth.html
+msgid "Enter your code"
+msgstr "Ingrese su código"
+
+#: tickrweb/templates/account/login_auth.html
+msgid "The 6-digit code from your authenticator app."
+msgstr "El código de 6 dígitos de su app de autenticación."
+
+#: tickrweb/templates/account/login_auth.html
+msgid "Codes change every 30 seconds."
+msgstr "Los códigos cambian cada 30 segundos."
+
+#: tickrweb/templates/account/login_auth.html
+msgid "No passkey was used"
+msgstr "No se usó ninguna llave de acceso"
+
+#: tickrweb/templates/account/login_auth.html
+msgid "The window was closed before it finished. Try again."
+msgstr "La ventana se cerró antes de terminar. Inténtelo de nuevo."
+
+#: tickrweb/templates/account/login_auth.html
+msgid "Email or password is wrong"
+msgstr "El correo o la contraseña no son correctos"
+
+#: tickrweb/templates/account/login_auth.html
+msgid "Check both and try again, or use your passkey."
+msgstr "Revise ambos e inténtelo de nuevo, o use su llave de acceso."
+
+#: tickrweb/templates/account/login_auth.html
+msgid "That code didn’t match"
+msgstr "Ese código no coincide"
+
+#: tickrweb/templates/account/login_auth.html
+msgid "Enter the code the app shows now, or go back and start again."
+msgstr "Ingrese el código que muestra la app ahora, o vuelva atrás y empiece de nuevo."
+
+#: tickrweb/templates/account/login_auth.html
+msgid "Too many tries"
+msgstr "Demasiados intentos"
+
+#: tickrweb/templates/account/login_auth.html
+msgid "Wait a few minutes, then try again."
+msgstr "Espere unos minutos y vuelva a intentarlo."
+
+#: tickrweb/templates/account/login_auth.html
+msgid "Your setup isn’t finished"
+msgstr "Su configuración no está terminada"
+
+#: tickrweb/templates/account/login_auth.html
+msgid "Open the link from your invite email to finish it."
+msgstr "Abra el enlace del correo de invitación para terminarla."
+
+#: tickrweb/templates/account/login_auth.html
+msgid "This account can’t sign in here"
+msgstr "Esta cuenta no puede iniciar sesión aquí"
+
+#: tickrweb/templates/account/login_auth.html
+msgid "Ask the owner of tickr.bot to check your invite."
+msgstr "Pida al dueño de tickr.bot que revise su invitación."
+
+#: tickrweb/templates/account/login_auth.html
+msgid "Sign-in isn’t answering"
+msgstr "El inicio de sesión no responde"
+
+#: tickrweb/templates/account/login_auth.html
+msgid "Try again in a minute."
+msgstr "Inténtelo de nuevo en un minuto."
+
 msgid "Connect Webull"
 msgstr "Conectar Webull"
 
