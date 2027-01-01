@@ -2460,6 +2460,216 @@ msgstr "Este enlace funciona una vez y vence en 24 horas. Su cuenta usa esta dir
 
 msgid "Everyone you invited. A person opens their account only after the passkey, backup password and authenticator app are set."
 msgstr "Todas las personas que invitó. Una persona abre su cuenta solo después de crear la llave de acceso, la contraseña de respaldo y la app de autenticación."
+msgid "Not available yet"
+msgstr "No disponible todavía"
+
+msgid "This way back isn’t turned on yet. Sign in with your passkey, or with your password and authenticator code."
+msgstr "Esta forma de volver aún no está activada. Inicie sesión con su llave de acceso, o con su contraseña y el código del autenticador."
+
+msgid "Ask the owner of tickr.bot to check your account."
+msgstr "Pida al dueño de tickr.bot que revise su cuenta."
+
+msgid "Enter the code the app shows now. After 5 wrong codes this link stops working."
+msgstr "Escriba el código que muestra la app ahora. Tras 5 códigos incorrectos, este enlace deja de funcionar."
+
+msgid "Can’t sign in"
+msgstr "No puedo iniciar sesión"
+
+msgid "Can’t sign in?"
+msgstr "¿No puede iniciar sesión?"
+
+msgid "Pick what you lost. Each way gets you back in."
+msgstr "Elija lo que perdió. Cada opción le permite volver a entrar."
+
+msgid "The passkey is on another device"
+msgstr "La llave de acceso está en otro dispositivo"
+
+msgid "Choose “Use a phone” in the passkey window and scan the code with that phone."
+msgstr "Elija «Usar un teléfono» en la ventana de la llave de acceso y escanee el código con ese teléfono."
+
+msgid "I lost the passkey"
+msgstr "Perdí la llave de acceso"
+
+msgid "I forgot the password"
+msgstr "Olvidé la contraseña"
+
+msgid "No access to the authenticator"
+msgstr "No tengo acceso al autenticador"
+
+msgid "I lost the passkey and the authenticator"
+msgstr "Perdí la llave de acceso y el autenticador"
+
+msgid "Recover your account by email. It opens after 24 hours, and you can cancel it until then."
+msgstr "Recupere su cuenta por correo. Se abre después de 24 horas y puede cancelarla hasta entonces."
+
+msgid "We email you a link. After it you enter a code from your authenticator app and choose a new password."
+msgstr "Le enviamos un enlace por correo. Después escribe un código de su app de autenticación y elige una contraseña nueva."
+
+msgid "If an account uses this address, a reset link is on its way. It works once and for 1 hour."
+msgstr "Si una cuenta usa esta dirección, va en camino un enlace de restablecimiento. Funciona una vez y durante 1 hora."
+
+msgid "Your account email"
+msgstr "El correo de su cuenta"
+
+msgid "Send reset link"
+msgstr "Enviar enlace de restablecimiento"
+
+msgid "No email after a few minutes? Check spam, or ask for a new link in 5 minutes."
+msgstr "¿No llega el correo en unos minutos? Revise el spam o pida un enlace nuevo en 5 minutos."
+
+msgid "Back to sign in"
+msgstr "Volver a iniciar sesión"
+
+msgid "The 6-digit code from your authenticator app. It proves the reset is yours."
+msgstr "El código de 6 dígitos de su app de autenticación. Demuestra que el restablecimiento es suyo."
+
+msgid "Your authenticator code matched."
+msgstr "Su código del autenticador coincidió."
+
+msgid "Your password is changed"
+msgstr "Su contraseña cambió"
+
+msgid "You’re signed in."
+msgstr "Ya inició sesión."
+
+msgid "A reset link works once and for 1 hour. Ask for a new one."
+msgstr "Un enlace de restablecimiento funciona una vez y durante 1 hora. Pida uno nuevo."
+
+msgid "No access to the authenticator?"
+msgstr "¿No tiene acceso al autenticador?"
+
+msgid "Your account"
+msgstr "Su cuenta"
+
+msgid "Save and sign in"
+msgstr "Guardar e iniciar sesión"
+
+msgid "Open tickr.bot"
+msgstr "Abrir tickr.bot"
+
+msgid "Send a new link"
+msgstr "Enviar un enlace nuevo"
+
+#, python-format
+msgid "At least %(n)s characters. Your other devices are signed out, and we email you that the password changed."
+msgstr "Al menos %(n)s caracteres. Sus otros dispositivos cierran sesión y le avisamos por correo que la contraseña cambió."
+
+msgid "No authenticator"
+msgstr "Sin autenticador"
+
+msgid "Your passkey replaces it. Without the passkey, recover your account by email."
+msgstr "Su llave de acceso lo reemplaza. Sin la llave de acceso, recupere su cuenta por correo."
+
+msgid "You still have your passkey"
+msgstr "Todavía tiene su llave de acceso"
+
+msgid "You lost the passkey too"
+msgstr "También perdió la llave de acceso"
+
+msgid "Recover your account by email. For your safety it opens after 24 hours. Until then, your email and each signed-in device can cancel it."
+msgstr "Recupere su cuenta por correo. Por su seguridad, se abre después de 24 horas. Hasta entonces, su correo y cada dispositivo con sesión iniciada pueden cancelarla."
+
+msgid "Recover my account"
+msgstr "Recuperar mi cuenta"
+
+msgid "Recover account"
+msgstr "Recuperar cuenta"
+
+msgid "Recover your account"
+msgstr "Recupere su cuenta"
+
+msgid "For when you lost the passkey and the authenticator."
+msgstr "Para cuando perdió la llave de acceso y el autenticador."
+
+msgid "If an account uses this address, a link to start recovery is on its way. It works once and for 1 hour."
+msgstr "Si una cuenta usa esta dirección, va en camino un enlace para empezar la recuperación. Funciona una vez y durante 1 hora."
+
+msgid "Recovery has started"
+msgstr "La recuperación empezó"
+
+msgid "Your account opens for a new setup on {when}. We email you then."
+msgstr "Su cuenta se abre para una nueva configuración el {when}. Le avisamos por correo entonces."
+
+msgid "The wait is over"
+msgstr "La espera terminó"
+
+msgid "We emailed you the link to set up your account again. Open it to create a new passkey."
+msgstr "Le enviamos por correo el enlace para configurar su cuenta de nuevo. Ábralo para crear una llave de acceso nueva."
+
+msgid "Recovery cancelled"
+msgstr "Recuperación cancelada"
+
+msgid "Nothing changed on your account."
+msgstr "No cambió nada en su cuenta."
+
+msgid "This link doesn’t work"
+msgstr "Este enlace no funciona"
+
+msgid "A recovery link works once, and ends when someone cancels the recovery or signs in. Start again to get a new one."
+msgstr "Un enlace de recuperación funciona una vez y termina cuando alguien cancela la recuperación o inicia sesión. Empiece de nuevo para recibir uno nuevo."
+
+msgid "How it works"
+msgstr "Cómo funciona"
+
+msgid "We email you a link. Open it to start."
+msgstr "Le enviamos un enlace por correo. Ábralo para empezar."
+
+msgid "Wait 24 hours. Your email and each signed-in device can cancel in that time."
+msgstr "Espere 24 horas. Su correo y cada dispositivo con sesión iniciada pueden cancelar en ese tiempo."
+
+msgid "Set up a new passkey, password and authenticator. The old ones stop working."
+msgstr "Configure una llave de acceso, una contraseña y un autenticador nuevos. Los anteriores dejan de funcionar."
+
+msgid "Email me the link"
+msgstr "Enviarme el enlace"
+
+msgid "Nothing changes until you open that link."
+msgstr "Nada cambia hasta que abra ese enlace."
+
+msgid "{h} h {m} min"
+msgstr "{h} h {m} min"
+
+msgid "left until the new setup"
+msgstr "restantes hasta la nueva configuración"
+
+msgid "Why the wait"
+msgstr "Por qué la espera"
+
+msgid "If someone else got into your email, you have a day to stop them. We told your email and each signed-in device."
+msgstr "Si alguien más entró en su correo, tiene un día para detenerlo. Avisamos a su correo y a cada dispositivo con sesión iniciada."
+
+msgid "You can close this page. Your bot keeps running. If you sign in with an old passkey, or a password and code, in the meantime, recovery is cancelled."
+msgstr "Puede cerrar esta página. Su bot sigue funcionando. Si mientras tanto inicia sesión con una llave de acceso anterior, o con contraseña y código, la recuperación se cancela."
+
+msgid "Cancel recovery"
+msgstr "Cancelar la recuperación"
+
+msgid "Not you? Cancel now: nothing has changed yet."
+msgstr "¿No fue usted? Cancele ahora: todavía no cambió nada."
+
+msgid "If you didn’t start it, someone may know your email password. Change it, and check Devices on tickr.bot."
+msgstr "Si usted no la empezó, alguien puede conocer la contraseña de su correo. Cámbiela y revise Dispositivos en tickr.bot."
+
+msgid "Start again"
+msgstr "Empezar de nuevo"
+
+msgid "Cancelling the recovery…"
+msgstr "Cancelando la recuperación…"
+
+msgid "Nothing to cancel"
+msgstr "Nada que cancelar"
+
+msgid "This recovery has already ended: it was cancelled, someone signed in, or the new setup is done."
+msgstr "Esta recuperación ya terminó: se canceló, alguien inició sesión o la nueva configuración está hecha."
+
+msgid "Set up your account again"
+msgstr "Configure su cuenta de nuevo"
+
+msgid "Three steps, as on the first day. When you create the new passkey, your old passkeys, password and authenticator stop working and every device is signed out. If your bot trades live, it stays on paper until you confirm Live in the app."
+msgstr "Tres pasos, como el primer día. Cuando cree la llave de acceso nueva, sus llaves de acceso, contraseña y autenticador anteriores dejan de funcionar y todos los dispositivos cierran sesión. Si su bot opera en real, queda en papel hasta que confirme Live en la app."
+
+msgid "A setup link works once, only after the wait, and ends when someone cancels the recovery or signs in. Start again to get a new one."
+msgstr "Un enlace de configuración funciona una vez, solo después de la espera, y termina cuando alguien cancela la recuperación o inicia sesión. Empiece de nuevo para recibir uno nuevo."
 
 msgid "Sign in with your passkey, and the setup goes on where you stopped."
 msgstr "Inicie sesión con su llave de acceso y la configuración sigue donde se quedó."
@@ -2557,6 +2767,36 @@ msgstr "Pulse Iniciar bot en la app. Opera en simulado desde la próxima sesión
 #, python-format
 msgid "%(n)s of %(total)s"
 msgstr "%(n)s de %(total)s"
+
+msgid "Starting the recovery…"
+msgstr "Iniciando la recuperación…"
+
+msgid "Recovery hasn’t started"
+msgstr "La recuperación no ha empezado"
+
+msgid "Nothing changed on your account. Try again."
+msgstr "No cambió nada en su cuenta. Inténtelo de nuevo."
+
+msgid "Try again"
+msgstr "Intentar de nuevo"
+
+msgid "Sign in with it: the passkey alone opens your account."
+msgstr "Inicie sesión con ella: la llave de acceso sola abre su cuenta."
+
+msgid "Sign in with your email, password and authenticator code."
+msgstr "Inicie sesión con su correo, contraseña y código del autenticador."
+
+msgid "Sign in with your passkey, or get a reset link by email."
+msgstr "Inicie sesión con su llave de acceso, o reciba un enlace de restablecimiento por correo."
+
+msgid "Sign in with your passkey: it alone opens your account."
+msgstr "Inicie sesión con su llave de acceso: ella sola abre su cuenta."
+
+msgid "Still have your passkey? Sign in with it. No reset link is needed."
+msgstr "¿Aún tiene su llave de acceso? Inicie sesión con ella. No necesita un enlace de restablecimiento."
+
+msgid "Your new password works from now on, with your authenticator code."
+msgstr "Su nueva contraseña funciona desde ahora, con su código del autenticador."
 
 msgid "The tickr.bot app for your iPhone or iPad"
 msgstr "La app de tickr.bot para su iPhone o iPad"

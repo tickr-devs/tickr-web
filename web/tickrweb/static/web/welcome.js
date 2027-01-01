@@ -1,4 +1,6 @@
-// An invite's page (account/welcome.html): the token from the link's fragment, taken off the address
+// An invite's page, and a recovery's setup link (account/welcome.html; the routes and the token's
+// field come from the page's data-start, data-finish and data-field): the token from the link's
+// fragment, taken off the address
 // at once; tickr-auth's invite/register/start shows the invited email (spends nothing, so a mail
 // scanner opening the link changes nothing), the passkey is created, invite/register/finish answers
 // the setup token and the rest goes on in web/setup.js. Each passkey attempt asks for fresh options.
@@ -23,7 +25,7 @@
   };
   const fail = (e) => {
     create.disabled = !canCreate;
-    if (e && e.code === 'invite_refused') return gone();
+    if (e && e.code === box.dataset.refused) return gone();
     if (!canCreate) return banner.show('unsupported');
     if (e && e.status === 429) return banner.show('busy');
     if (e && (e.status === 401 || e.status === 403)) return banner.show('refused');
@@ -31,7 +33,7 @@
   };
   // Every start goes through here, so the invited email is shown whichever answered first.
   const begin = async () => {
-    const r = await A.call(api, '/invite/register/start', { invite: token });
+    const r = await A.call(api, box.dataset.start, { [box.dataset.field]: token });
     box.querySelector('[data-invite-email]').textContent = r.email;
     return r;
   };
@@ -56,7 +58,7 @@
     if (!cred) { create.disabled = !canCreate; banner.show('cancel'); return; }
     let done;
     try {
-      done = await A.call(api, '/invite/register/finish', { registration: start.registration, credential: A.credentialJSON(cred) });
+      done = await A.call(api, box.dataset.finish, { registration: start.registration, credential: A.credentialJSON(cred) });
     } catch (e) { fail(e); return; }
     box.querySelectorAll('[data-welcome]').forEach((el) => { el.hidden = true; });
     window.TickrSetup.start({ api, csrf: box.dataset.csrf, box, banner, answer: done });

@@ -11,6 +11,16 @@ urlpatterns = [
     path("account/login/", views.account_login),
     # An invite's link; the token is in its fragment (views.welcome). Before allauth's URLs.
     path("account/welcome", views.welcome, name="welcome"),
+    # The ways back in through tickr-auth (views.auth_page); a mail link's token is in its fragment.
+    path("account/help", views.auth_page, {"page": "help"}, name="signin_help"),
+    path("account/forgot", views.auth_page, {"page": "forgot"}, name="forgot"),
+    path("account/reset", views.auth_page, {"page": "reset"}, name="reset"),
+    path("account/noauth", views.auth_page, {"page": "noauth"}, name="noauth"),
+    path("account/recover", views.auth_page, {"page": "recover"}, name="recover"),
+    path(
+        "account/recover/cancel", views.auth_page, {"page": "recover_cancel"}, name="recover_cancel"
+    ),
+    path("account/recover/setup", views.auth_page, {"page": "recover_setup"}, name="recover_setup"),
     path("account/", include("allauth.urls")),
     # After allauth's URLs, so that reverse("account_login") gives /login.
     path("login", views.login_page, name="account_login"),

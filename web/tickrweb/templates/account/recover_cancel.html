@@ -1,0 +1,20 @@
+{% extends "account/base_entrance.html" %}
+{% load i18n static %}
+{% comment %}The cancel link of a recovery's first mail, /account/recover/cancel#<token>: the script
+stops the recovery once the page has loaded (stopping is always safe, so it asks nothing).
+web/recovery.js.{% endcomment %}
+{% block head_title %}{% translate "Recovery cancelled" %}{% endblock head_title %}
+{% block extra_head %}{{ block.super }}<meta name="referrer" content="no-referrer">{% endblock %}
+{% block content %}
+<div id="ra" style="display:contents" data-page="cancel" data-bot-api="{{ bot_api }}" data-csrf="{{ csrf_token }}">
+<div class="head" data-state="working"><h1 class="h1">{% translate "Cancelling the recovery…" %}</h1></div>
+<div class="head" data-state="cancelled" hidden><h1 class="h1">{% translate "Recovery cancelled" %}</h1><p class="lede">{% translate "Nothing changed on your account." %}</p></div>
+<div class="head" data-state="gone" hidden><h1 class="h1">{% translate "Nothing to cancel" %}</h1><p class="lede">{% translate "This recovery has already ended: it was cancelled, someone signed in, or the new setup is done." %}</p></div>
+{% include "account/_auth_page.html" %}
+<section class="card mcard" data-state="cancelled" hidden><div class="alldone">{% include "icons/check.svg" %}</div><p class="pkp">{% translate "If you didn’t start it, someone may know your email password. Change it, and check Devices on tickr.bot." %}</p><a class="b-sec" href="{% url 'account_login' %}">{% translate "Go to sign in" %}</a></section>
+<section class="card mcard" data-state="gone" hidden><a class="b-sec" href="{% url 'account_login' %}">{% translate "Go to sign in" %}</a></section>
+<section class="card mcard" data-state="retry" hidden><button class="b-pri" type="button" data-cancel>{% translate "Cancel recovery" %}</button></section>
+{% include "account/_auth_words.html" %}
+</div>
+{% endblock content %}
+{% block extra_body %}{{ block.super }}<script src="{% static 'web/tickrauth.js' %}" defer></script><script src="{% static 'web/recovery.js' %}" defer></script>{% endblock %}
