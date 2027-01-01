@@ -121,6 +121,22 @@ invite-again or remove, `email` the person, `by` the admin who made it, and for 
 its `jti` once (`sitegrant.receipt`); without one it changes nothing, so an admin session alone
 cannot remove, reopen or mail anyone.
 
+A person who owns a bot is removed in steps (`member/remove` answers `closing`): tickr-auth has the
+bot stop buying, close its positions and delete the Webull key, and only then closes the account.
+The page shows the steps (`cabinet/_removing.html`) from `member/removal`, read with the token of
+the answer, which it keeps in the browser's localStorage (`tickr-removal-<id>`) and nowhere else.
+At the end it gets the receipt there and the site does its part. Until then the person still signs
+in, here and in the apps, to see and sell what is held. tickr-auth ends the bot and the apps'
+sign-ins without this page; the site's account and sessions end when the owner next has People
+open, as step 4 says. An open site session reads nothing of the bot by then: that takes a grant
+tickr-auth no longer signs.
+
+The token is only a shortcut. Without it (another browser, cleared site data) the person is still
+listed as open: holding Remove goes on with the same removal and answers a new token, and once
+tickr-auth has closed the account, `ok` with a new receipt, which closes the site's. Each
+`member/remove` replaces the token, and inviting the person again ends it at tickr-auth (401), so an
+old one cannot close an account opened anew; the page also drops it for a person already removed.
+
 ### Ways back in through tickr-auth
 
 While the site grant is on: `/account/help` (what did you lose), `/account/forgot` (a reset link,

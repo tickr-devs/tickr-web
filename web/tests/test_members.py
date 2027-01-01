@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import time
+from pathlib import Path
 
 import jwt
 import pytest
@@ -17,6 +18,8 @@ from django.test import Client
 from django.utils import timezone
 
 from tickrweb import sitegrant
+
+BASE = Path(__file__).resolve().parents[1]
 
 pytestmark = pytest.mark.django_db
 
@@ -270,6 +273,58 @@ def test_the_people_page_runs_the_changes_through_tickr_auth(owner):
     assert "Removed" in html
     assert f'id="{removed.pk}-member-again"' in html
     assert 'data-page="people"' in html and '<tr data-email="max@example.com">' in html
+
+
+def test_remove_says_what_happens_with_and_without_a_bot_and_has_its_steps(owner):
+    anna, max_ = _account("anna@example.com"), _account("max@example.com")
+    get_user_model().objects.filter(pk=anna.pk).update(last_login=timezone.now())
+    # Invite again resets last_login, so "never signed in" says nothing of a bot.
+    get_user_model().objects.filter(pk=max_.pk).update(last_login=None)
+    gone = _account("gone@example.com")
+    get_user_model().objects.filter(pk=gone.pk).update(is_active=False)
+    html = _client(owner).get("/app/people").content.decode()
+
+    def card(person):
+        return html.split(f'data-person="{person.pk}"')[1].split("</section>")[0]
+
+    for person in (anna, max_):
+        assert "If they have a bot, it stops buying at once" in card(person)
+        steps = card(person).split("data-removing")[1]
+        assert f'data-url="/app/people/{person.pk}/remove" hidden' in steps
+        assert [s.split('"')[0] for s in steps.split('data-step="')[1:]] == [
+            "waiting", "closing_positions", "deleting_key", "closed"]  # tickr-auth's states
+        assert "on the site, when you next open this page" in steps
+    assert "data-removing" not in card(gone)  # named, so the script drops a token left for them
+    assert f'data-person="{owner.pk}"' not in html
+    for word in ("has_bot", "removal_under_way", "watch_ended", "unreadable"):
+        assert f'data-k="{word}"' in html
+
+
+def test_the_script_follows_a_removal_to_its_receipt_and_guesses_nothing():
+    js = (BASE / "tickrweb" / "static" / "web" / "members.js").read_text()
+    # The token is in this browser only, and goes at the end, on a refusal and after the removal.
+    assert "`tickr-removal-${card.dataset.person}`" in js and js.count("localStorage.") == 3
+    assert "sessionStorage" not in js and js.count("forget(card);") == 3
+    assert "if (failed.status === 401) forget(card);" in js
+    assert "if (!card.querySelector('[data-removing]')) { forget(card); return; }" in js
+    # Both answers are checked before anything is shown, kept or sent on.
+    assert "answer('remove', await A.call(api, '/member/removal', { watch: token }))" in js
+    assert "const made = answer(kind, done);" in js and "receipt: done.receipt" not in js
+    assert "throw failure(0, 'unreadable');" in js
+    # A removal that only started never reaches the site; its end does, with the receipt.
+    change = js[js.index("const change = async"):js.index("const say = ")]
+    assert change.index("return false;") < change.index("await site(url, body);")
+    look = js[js.index("const look = async"):js.index("const change = async")]
+    assert "{ receipt: told.receipt }" in look
+    # It ends only while no other change runs, and lets none start before it is done.
+    assert look.index("if (running || ") < look.index("busy(true);") < look.index("await site(")
+    # One watcher per card, checked again after the answer; only no answer is asked again.
+    assert look.count("if (watching.get(card) !== token) return;") == 2
+    assert "e.status === 429 || e.status >= 500" in js
+    # A look takes down only its own banner, and shows one only where no other stands.
+    assert "if (says === card) quiet();" in look and "says === null" in look
+    assert "banner." not in look and js.count("banner.hide()") == 1
+    assert "new CustomEvent('b-reset'" in js[:js.index("const look = async")]
 
 
 def test_early_access_invites_only_through_tickr_auth(owner):

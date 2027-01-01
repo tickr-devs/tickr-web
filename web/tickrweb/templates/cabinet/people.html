@@ -38,11 +38,11 @@
 </tr>{% endfor %}
 </tbody></table></div></section>
 {% if members_on %}
-{% for p in people %}{% if p != user %}<section class="card"><div class="ch">{% include "app/label.html" with text=p.email %}</div>
-<div class="grid2">
+{% for p in people %}{% if p != user %}<section class="card" data-person="{{ p.pk }}"><div class="ch">{% include "app/label.html" with text=p.email %}</div>
+<div class="grid2" data-changes>
 <div data-member="again" data-email="{{ p.email }}" data-url="{% url 'member_invite_again' p.pk %}">{% translate "Invite again" as t %}{% translate "The person’s passkeys, password and authenticator stop working, their sessions end, and a new link goes to their email." as c %}{% include "app/action.html" with icon="icons/send.svg" title=t consequence=c tone="amber" hold=hold_ms.member_invite_again type="button" note_id=p.pk|stringformat:"s"|add:"-member-again" auth=True %}</div>
-{% if p.is_active %}<div data-member="remove" data-email="{{ p.email }}" data-url="{% url 'member_remove' p.pk %}">{% translate "Remove" as t %}{% translate "The account closes and every sign-in on the site and in the apps ends at once." as c %}{% include "app/action.html" with icon="icons/out.svg" title=t consequence=c tone="red" hold=hold_ms.member_remove type="button" note_id=p.pk|stringformat:"s"|add:"-member-remove" auth=True %}</div>{% endif %}
-</div></section>{% endif %}{% endfor %}
+{% if p.is_active %}<div data-member="remove" data-email="{{ p.email }}" data-url="{% url 'member_remove' p.pk %}">{% translate "Remove" as t %}{% translate "If they have a bot, it stops buying at once, closes its positions the same day, and its Webull key is deleted. Then the account closes and every sign-in ends. Their Webull account stays theirs." as c %}{% include "app/action.html" with icon="icons/out.svg" title=t consequence=c tone="red" hold=hold_ms.member_remove type="button" note_id=p.pk|stringformat:"s"|add:"-member-remove" auth=True %}</div>{% endif %}
+</div>{% if p.is_active %}{% include "cabinet/_removing.html" %}{% endif %}</section>{% endif %}{% endfor %}
 {% include "cabinet/_member_words.html" %}
 </div>
 {% endif %}
