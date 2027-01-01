@@ -339,6 +339,10 @@ BUTTON_HOLD_MS = {
     "device_sign_out": 1000,
     # Sign every other device out at once (Apps page): longer, it ends every app's session.
     "devices_sign_out_others": 2000,
+    # Invite a person again (People): wipes their passkeys, password and authenticator.
+    "member_invite_again": 2000,
+    # Remove a person (People): closes the account and ends every sign-in at once.
+    "member_remove": 2000,
 }
 
 LOGGING = {

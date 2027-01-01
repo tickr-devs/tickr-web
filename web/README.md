@@ -102,6 +102,25 @@ authenticator's QR is drawn in the browser (`web/qr.js`), so its secret never re
 The setup token lives only in the page's memory: a person who stops half way signs in at `/login`
 with the passkey, tickr-auth answers a new setup token, and the same steps go on there.
 
+### People through tickr-auth
+
+While the site grant is on, the owner invites, invites again and removes people at tickr-auth with
+a passkey proof made for that one change (`web/members.js`: `invite/create`, `invite/again`,
+`member/remove`), from People and from Early access. The site then does its part
+(`tickrweb/members.py`): `POST /app/people/invite {email, invite, lang}` makes or reopens the
+person's account here and mails the link; `POST /app/people/<id>/invite-again {invite, lang}` ends
+the person's sessions here and mails the new link; `POST /app/people/<id>/remove` closes the account
+and ends its sessions (a removed admin loses the role). The invite token is used for that one
+email and never stored or logged. Early access no longer creates accounts by its own form then
+(405).
+
+Each of these requests carries `receipt`, tickr-auth's signed answer to that change (`typ`
+tickr-member-receipt+jwt, `token_use` member-change, `aud` the site; claims `change` invite,
+invite-again or remove, `email` the person, `by` the admin who made it, and for an invite
+`invite_sha256`, the hex SHA-256 of the token). The site checks it with the pinned key and spends
+its `jti` once (`sitegrant.receipt`); without one it changes nothing, so an admin session alone
+cannot remove, reopen or mail anyone.
+
 ## Configuration
 
 `tickrweb/settings.py` is the configuration; every number in it has a comment. Per-server values

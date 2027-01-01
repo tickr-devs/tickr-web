@@ -1,0 +1,1 @@
+{% load i18n %}{% translate "You’re invited to tickr.bot" %}

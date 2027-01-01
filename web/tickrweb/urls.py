@@ -4,7 +4,7 @@
 from django.urls import include, path
 from django.views.i18n import set_language
 
-from . import grants, sitegrant, views, waitlist
+from . import grants, members, sitegrant, views, waitlist
 
 urlpatterns = [
     # Before allauth's URLs: its own sign-in page only leads to /login while the site grant is on.
@@ -23,6 +23,10 @@ urlpatterns = [
     path("app/early-access", views.early_access, name="early_access"),
     path("app/people", views.people, name="people"),
     path("app/people/<int:pk>/role", views.set_role, name="set_role"),
+    # People through tickr-auth (tickrweb/members.py): the site's part after the owner's change.
+    path("app/people/invite", members.invite, name="member_invite"),
+    path("app/people/<int:pk>/invite-again", members.invite_again, name="member_invite_again"),
+    path("app/people/<int:pk>/remove", members.remove, name="member_remove"),
     # The EN/ES switch on every page (a POST form; under /app so the proxy sends it here).
     path("app/language", set_language, name="set_language"),
     path("api/healthz", views.healthz, name="healthz"),
