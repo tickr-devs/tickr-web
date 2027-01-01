@@ -10,7 +10,7 @@ keys. It imports nothing from `src/tickr`.
 |---|---|
 | `/`, `/how-it-works/`, … | Static marketing pages (built separately), served by Caddy |
 | `/static/` | This app's CSS and allauth's scripts (`collectstatic`), served by Caddy |
-| `/login` | Sign-in: password, passkey, or a code emailed to you; while the site grant is on, the passkey or the backup password and authenticator code at tickr-auth (`/account/login/` then only leads here) |
+| `/login` | Sign-in: password, passkey, or a code emailed to you; while the site grant is on, the passkey or the backup password and authenticator code at tickr-auth (`/account/login/` then only leads here), and `?setup` finishes a setup even with a session open |
 | `/account/…` | allauth: passkeys, password, emailed codes, signed-in devices |
 | `/app` | The cabinet (signed in only): Overview, Security, Devices |
 | `/app/early-access`, `/app/people` | Admin sections of the cabinet (admins only) |
@@ -100,7 +100,13 @@ backup password (`setup/password`) and an authenticator (`setup/totp/enroll`, co
 `totp/enroll/confirm`), and the last step signs in with the passkey and opens `/app?tour=1`. The
 authenticator's QR is drawn in the browser (`web/qr.js`), so its secret never reaches this server.
 The setup token lives only in the page's memory: a person who stops half way signs in at `/login`
-with the passkey, tickr-auth answers a new setup token, and the same steps go on there.
+with the passkey, tickr-auth answers a new setup token, and the same steps go on there. tickr-auth
+answers a setup token to the passkey sign-in of any account that lacks a password or an
+authenticator (also one made before setups existed), so such an account sets both at its next
+sign-in. The bot pages' sign-in card (`web/live.js`) sends such an answer to `/login?setup=1`,
+which shows the sign-in page with a notice even to a person whose site session is open; without
+`?setup` a signed-in person goes to Overview. While the site grant is off the card says the
+passkey cannot open the bot instead.
 
 ### People through tickr-auth
 

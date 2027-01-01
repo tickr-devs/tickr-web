@@ -1,6 +1,6 @@
 {% load i18n static %}<!DOCTYPE html>
 {% get_current_language as LANG %}
-<html lang="{{ LANG }}">
+<html lang="{{ LANG }}"{% if setup_at_login %} data-setup-at="/login?setup=1"{% endif %}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
