@@ -9,6 +9,11 @@ from . import grants, members, sitegrant, views, waitlist
 urlpatterns = [
     # Before allauth's URLs: its own sign-in page only leads to /login while the site grant is on.
     path("account/login/", views.account_login),
+    # Before allauth's URLs: its pages that add a credential only lead to Security while the site
+    # grant is on (views._old_add).
+    path("account/2fa/webauthn/add/", views.old_add_webauthn),
+    path("account/password/set/", views.old_password_set),
+    path("account/2fa/totp/activate/", views.old_activate_totp),
     # An invite's link; the token is in its fragment (views.welcome). Before allauth's URLs.
     path("account/welcome", views.welcome, name="welcome"),
     # The ways back in through tickr-auth (views.auth_page); a mail link's token is in its fragment.

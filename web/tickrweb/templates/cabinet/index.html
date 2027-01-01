@@ -7,7 +7,7 @@
 <div class="ph"><h1 class="h1" tabindex="-1">{% translate "Overview" %}</h1>
 <div class="tphx" data-demo-head hidden><span class="badge amber" role="note" aria-label="{% translate 'Demo data: an example day for the tour' %}">{% translate "Demo" %}</span></div></div>
 <div data-own>
-{% if not passkey_count %}
+{% if not passkey_count and not setup_at_login %}{# While /login is tickr-auth's a site passkey opens nothing new: no offer to add one. #}
 <div class="ban warning mid"><span class="gi">{% include "icons/key.svg" %}</span><span class="bt"><b>{% translate "Add a passkey." %}</b><span>{% translate "Sign in with Face ID or Touch ID. The admin sections and the apps need it." %}</span></span><a class="b-pri sm" href="{% url 'mfa_add_webauthn' %}">{% translate "Add passkey" %}</a></div>
 {% endif %}
 <div class="grid2">
@@ -92,11 +92,12 @@
 </section>
 {% endif %}
 <section class="card"><div class="ch">{% translate "Security" as t %}{% include "app/label.html" with text=t %}</div>
+{% if setup_at_login %}<p class="lede">{% translate "Sign-in has moved to tickr.bot’s own sign-in. Security shows what is left of the old one." %}</p>{% else %}
 <dl class="kv">
 <div><dt>{% translate "Passkeys" %}</dt><dd>{% if passkey_count %}<span class="num">{{ passkey_count }}</span>{% else %}<span style="color:var(--amber2)">{% translate "None yet" %}</span>{% endif %}</dd></div>
 <div><dt>{% translate "Password" %}</dt><dd>{% if user.has_usable_password %}{% translate "Set" %}{% else %}<span class="dim">{% translate "Not set" %}</span>{% endif %}</dd></div>
 <div><dt>{% translate "Authenticator app" %}</dt><dd>{% if has_totp %}{% translate "On" %}{% else %}<span class="dim">{% translate "Off" %}</span>{% endif %}</dd></div>
-</dl>
+</dl>{% endif %}
 {% url 'mfa_index' as href %}{% translate "Security" as label %}{% include "app/foot.html" with href=href label=label count=None %}
 </section>
 <section class="card"><div class="ch">{% translate "Account" as t %}{% include "app/label.html" with text=t %}</div>
