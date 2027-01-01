@@ -1,0 +1,60 @@
+{% extends "mfa/base_manage.html" %}
+{% load i18n static %}
+{# Security through tickr-auth (mockup board PSiteLook, picture security/3): what the account signs
+   in with, read at tickr-auth with the session's account read (views.security), and the changes,
+   each proved with a passkey (web/security.js). Removing a passkey, a new password and a new
+   authenticator end every other sign-in of the account; adding a passkey ends none. #}
+{% block head_title %}{% translate "Security" %}{% endblock %}
+{% block content %}
+<div class="ph"><h1 class="h1">{% translate "Security" %}</h1></div>
+<p class="lede">{% translate "One passkey signs you in to the site and your bot. A password together with an authenticator app is the way back in if you lose every passkey." %}</p>
+<div id="sec" style="display:contents" data-bot-api="{{ bot_api }}" data-csrf="{{ csrf_token }}" data-read="{{ account_read }}" data-lang="{{ LANG }}">
+<div class="ban error" role="alert" data-err hidden><span class="gi">{% include "icons/alert.svg" %}</span><span class="bt"><b data-err-title></b><span data-err-text></span></span></div>
+<div class="ban mid" role="status" data-ok hidden><span class="gi">{% include "icons/check.svg" %}</span><span class="bt"><b data-ok-title></b><span data-ok-text></span></span></div>
+<section class="card shero" data-summary aria-busy="true"><span class="it">{% include "icons/shield.svg" %}</span>
+<span class="sp"><b data-f="title"><span class="sk" style="width:220px"></span></b><small class="num" data-f="line"><span class="sk" style="width:260px"></span></small></span>
+<span class="ssteps" aria-hidden="true"><i data-step="passkey"></i><i data-step="password"></i><i data-step="totp"></i></span></section>
+<section class="card" data-again hidden><div class="ch">{% translate "Sign in again" as t %}{% include "app/label.html" with text=t %}</div>
+<p class="lede">{% translate "This page reads what your account signs in with through a passkey sign-in, and the last one has ended or was made before this page. Sign in with your passkey to see it." %}</p>
+<button class="b-pri" type="button" data-signin><span class="kg">{% include "icons/key.svg" %}</span>{% translate "Sign in with passkey" %}</button></section>
+<div class="grid2" data-cards>
+<section class="card"><div class="ch">{% translate "Passkeys" as t %}{% include "app/label.html" with text=t %}<span class="note num" data-f="count"></span></div>
+<div data-passkeys><div class="lrow"><span class="sk" style="width:60%"></span></div></div>
+<template data-passkey><div class="lrow"><span class="it" style="--itc:var(--green)">{% include "icons/key.svg" %}</span><span class="sp"><span data-f="name"></span><small class="num" data-f="when"></small></span><button class="b-lnk" type="button" data-remove>{% translate "Remove" %}</button></div></template>
+<p class="note" data-f="last" hidden>{% translate "Your only passkey can’t be removed. Add another one first." %}</p>
+<button class="cfoot" type="button" data-act="passkey-register"><span class="sp">{% translate "Add a passkey (asks your passkey)" %}</span><span class="cc">{% include "icons/chev.svg" %}</span></button>
+</section>
+<section class="card"><div class="ch">{% translate "Password" as t %}{% include "app/label.html" with text=t %}</div>
+<dl class="kv"><div><dt>{% translate "Password" %}</dt><dd data-f="password"><span class="sk" style="width:80px"></span></dd></div></dl>
+<form class="fstack" data-part="password" hidden>
+<input type="email" name="email" autocomplete="username" value="{{ user.email }}" hidden>
+<div><div class="frow"><span class="it">{% include "icons/lock.svg" %}</span><label class="sr" for="sc-pw">{% translate "New password" %}</label><input type="password" id="sc-pw" name="password" placeholder="{% translate 'New password' %}" autocomplete="new-password" minlength="{{ password_min }}" required></div></div>
+<div><div class="frow"><span class="it">{% include "icons/lock.svg" %}</span><label class="sr" for="sc-rp">{% translate "Repeat password" %}</label><input type="password" id="sc-rp" name="repeat" placeholder="{% translate 'Repeat password' %}" autocomplete="new-password" minlength="{{ password_min }}" required></div></div>
+<p class="hint">{% blocktranslate with n=password_min %}At least {{ n }} characters.{% endblocktranslate %} {% translate "Saving it signs out your apps and the bot’s web pages." %}</p>
+<div class="actions"><button class="b-pri" type="submit">{% translate "Save password (asks your passkey)" %}</button><button class="b-sec" type="button" data-cancel>{% translate "Cancel" %}</button></div>
+</form>
+<button class="cfoot" type="button" data-act="password-set"><span class="sp" data-f="password-act">{% translate "Change password (asks your passkey)" %}</span><span class="cc">{% include "icons/chev.svg" %}</span></button>
+</section>
+<section class="card"><div class="ch">{% translate "Authenticator app" as t %}{% include "app/label.html" with text=t %}</div>
+<dl class="kv"><div><dt>{% translate "Status" %}</dt><dd data-f="totp"><span class="sk" style="width:48px"></span></dd></div></dl>
+<div class="fstack" data-part="totp" hidden>
+<div class="mtotp ondesk"><div class="qr" data-qr="{% translate 'QR code for your authenticator app' %}"></div><span class="apps">{% translate "Can’t scan? Type this key into the app:" %}</span>
+<div class="keyrow"><label class="sr" for="sc-k1">{% translate "Key" %}</label><input class="secret" id="sc-k1" type="text" readonly data-key><button class="b-sec sm" type="button" data-copy data-copied="{% translate 'Copied' %}">{% translate "Copy" %}</button></div></div>
+<div class="mtotp onphone"><a class="b-sec full" href="#" data-otpauth>{% include "icons/key.svg" %}{% translate "Add to an authenticator app" %}</a><span class="apps">{% translate "Opens Passwords or the authenticator app you use. Or copy the key:" %}</span>
+<div class="keyrow"><label class="sr" for="sc-k2">{% translate "Key" %}</label><input class="secret" id="sc-k2" type="text" readonly data-key><button class="b-sec sm" type="button" data-copy data-copied="{% translate 'Copied' %}">{% translate "Copy" %}</button></div></div>
+<form class="fstack">
+<label class="sr" for="sc-code">{% translate "Code" %}</label>
+<input class="code" id="sc-code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" placeholder="······" required>
+<p class="hint">{% translate "The old app stops working when you confirm. Confirming signs out your apps and the bot’s web pages." %}</p>
+<div class="actions"><button class="b-pri" type="submit">{% translate "Confirm" %}</button><button class="b-sec" type="button" data-cancel>{% translate "Cancel" %}</button></div>
+</form>
+</div>
+<button class="cfoot" type="button" data-act="totp-enroll"><span class="sp" data-f="totp-act">{% translate "Set up again (asks your passkey)" %}</span><span class="cc">{% include "icons/chev.svg" %}</span></button>
+</section>
+</div>
+<p class="note" style="margin-top:16px">{% translate "Removing a passkey, a new password or a new authenticator app signs out your apps and the bot’s web pages. Adding a passkey signs out nothing." %} <a class="b-lnk" href="?old=1">{% translate "Old sign-in settings" %}</a></p>
+<template data-words><p data-k="cancel"><b>{% translate 'No passkey was used' %}</b><span>{% translate 'The window was closed before it finished. Nothing changed.' %}</span></p><p data-k="unsupported"><b>{% translate 'This browser can’t use passkeys' %}</b><span>{% translate 'Open this page in Safari, Chrome or Edge.' %}</span></p><p data-k="busy"><b>{% translate 'Too many tries' %}</b><span>{% translate 'Wait a few minutes, then try again.' %}</span></p><p data-k="down"><b>{% translate 'Sign-in isn’t answering' %}</b><span>{% translate 'Try again in a minute.' %}</span></p><p data-k="refused"><b>{% translate 'That passkey didn’t confirm it' %}</b><span>{% translate 'Use a passkey of this account. Nothing changed.' %}</span></p><p data-k="last_passkey"><b>{% translate 'That is your only passkey' %}</b><span>{% translate 'Add another passkey first, then remove this one.' %}</span></p><p data-k="no_passkey"><b>{% translate 'That passkey is already gone' %}</b><span>{% translate 'The list shows what is left.' %}</span></p><p data-k="removed"><b>{% translate 'Passkey removed' %}</b><span>{% translate 'Your apps and the bot’s web pages ask you to sign in again.' %}</span></p><p data-k="added"><b>{% translate 'Passkey added' %}</b><span>{% translate 'You can sign in with it now.' %}</span></p><p data-k="password_saved"><b>{% translate 'Password saved' %}</b><span>{% translate 'Your apps and the bot’s web pages ask you to sign in again.' %}</span></p><p data-k="totp_saved"><b>{% translate 'Authenticator app set up' %}</b><span>{% translate 'Your apps and the bot’s web pages ask you to sign in again.' %}</span></p>{% include "account/_setup_words.html" %}</template>
+<template data-says><p data-k="passkey">{% translate "Passkey" %}</p><p data-k="set">{% translate "Set. Works only together with the authenticator app" %}</p><p data-k="notset">{% translate "Not set" %}</p><p data-k="on">{% translate "On" %}</p><p data-k="off">{% translate "Off" %}</p><p data-k="set-password">{% translate "Set a password (asks your passkey)" %}</p><p data-k="change-password">{% translate "Change password (asks your passkey)" %}</p><p data-k="set-totp">{% translate "Set up (asks your passkey)" %}</p><p data-k="again-totp">{% translate "Set up again (asks your passkey)" %}</p><p data-k="all">{% translate "Your account is well protected" %}</p><p data-k="some">{% translate "Your way back in isn’t complete" %}</p><p data-k="added-on">{% translate "Added %(date)s" %}</p><p data-k="used-on">{% translate "last used %(date)s" %}</p><p data-k="passkeys-one">{% translate "1 passkey" %}</p><p data-k="passkeys-other">{% translate "%(n)s passkeys" %}</p><p data-k="password-on">{% translate "password set" %}</p><p data-k="password-off">{% translate "no password" %}</p><p data-k="totp-on">{% translate "authenticator app on" %}</p><p data-k="totp-off">{% translate "authenticator app off" %}</p><p data-k="never-used">{% translate "not used yet" %}</p></template>
+</div>
+{% endblock %}
+{% block extra_body %}{{ block.super }}<script src="{% static 'web/tickrauth.js' %}" defer></script><script src="{% static 'web/qr.js' %}" defer></script><script src="{% static 'web/security.js' %}" defer></script>{% endblock %}

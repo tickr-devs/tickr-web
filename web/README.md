@@ -11,7 +11,7 @@ keys. It imports nothing from `src/tickr`.
 | `/`, `/how-it-works/`, … | Static marketing pages (built separately), served by Caddy |
 | `/static/` | This app's CSS and allauth's scripts (`collectstatic`), served by Caddy |
 | `/login` | Sign-in: password, passkey, or a code emailed to you; while the site grant is on, the passkey or the backup password and authenticator code at tickr-auth (`/account/login/` then only leads here), and `?setup` finishes a setup even with a session open |
-| `/account/…` | allauth: passkeys, password, emailed codes, signed-in devices |
+| `/account/…` | allauth: passkeys, password, emailed codes, signed-in devices; while the site grant is on, `/account/2fa/` (Security) is tickr-auth's (below) |
 | `/app` | The cabinet (signed in only): Overview, Security, Devices |
 | `/app/early-access`, `/app/people` | Admin sections of the cabinet (admins only) |
 | `/api/auth/app/v1/…`, `/api/app/…`, `/.well-known/apple-app-site-association` | The apps' native sign-in (below) |
@@ -88,6 +88,20 @@ issuer, the audience and a lifetime of at most 60 seconds, refuses a grant whose
 address is the grant's email. Refusals are `{"error": cause}` (`malformed` 400; `wrong_type`, `invalid`, `expired`,
 `lifetime`, `used` 401; `no_account` 403). Unset, the route answers 404. The grant opens nothing at
 the bot.
+
+### Security through tickr-auth
+
+While the site grant is on, a site sign-in also answers an account read (`typ`
+tickr-account-read+jwt), which `/api/site/session` keeps in the session after checking it with the
+pinned key and that its `sub` is the site grant's (`sitegrant.keep_read`). With one, `/account/2fa/`
+(`views.security`, `account/security.html`, `web/security.js`) reads tickr-auth's
+`account/factors` with it and offers: add a passkey, remove one (never the last), a new password, a
+new authenticator, each proved with a passkey asked for that change (`passkey-register`,
+`passkey-remove`, `password-set`, `totp-enroll`). All but adding end the account's other sign-ins
+and answer a new account read, kept through `POST /api/site/account-read`. Without a read (a
+session from before, or tickr-auth without these routes) the page is allauth's old one with a
+notice; `?signin` runs a passkey sign-in that brings a read, and `?old` shows the old page. allauth's
+pages that add an old credential lead back to Security meanwhile (`views._old_add`).
 
 ### Invites and setup
 
