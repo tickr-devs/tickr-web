@@ -103,6 +103,7 @@ names the variable:
 | `TICKR_WEB_DB_PASSWORD` | Postgres password (secret; optional with peer/trust auth) |
 | `TICKR_WEB_FROM_EMAIL` | Sender, e.g. `tickr.bot <hello@tickr.bot>` |
 | `TICKR_WEB_SES_REGION` | Amazon SES region, e.g. `us-east-1`; mail is sent with the server's instance role |
+| `TICKR_WEB_TESTFLIGHT_URL` | Public TestFlight link "Get the app" mails; without it the page says the invitation is not ready |
 | `TICKR_WEB_DEBUG` | `1` only on a developer machine |
 
 ## Tests
