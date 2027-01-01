@@ -1,0 +1,18 @@
+{% extends "app/shell.html" %}
+{% load i18n %}
+{# Get the app (board app-get): the iPhone and iPad app through TestFlight. "Get the app" on the other pages is a POST here that mails the link once (views.get_app); without a configured link the page says the invitation is not ready. #}
+{% block head_title %}{% translate "Get the app" %}{% endblock %}
+{% block content %}
+<div class="ph"><h1 class="h1">{% translate "Get the app" %}</h1></div>
+<p class="lede">{% translate "The app is in private testing, so it comes by invitation. Your iPhone or iPad needs iOS 26 or later." %}</p>
+<section class="card brk-narrow"><div class="ch">{% translate "On your iPhone or iPad" as t %}{% include "app/label.html" with text=t %}<span class="badge amber">{% translate "Private testing" %}</span></div>
+<ol class="brk-how">
+<li><span><b>{% translate "Install TestFlight" %}</b><br>{% translate "Apple’s own app for trying apps before the App Store. Free." %}</span></li>
+<li><span><b>{% translate "Open the invitation" %}</b><br>{% if sent %}{% blocktranslate with email=user.email %}We sent it to <b>{{ email }}</b>. Open the email on the iPhone or iPad and press <b>View in TestFlight</b>, then <b>Install</b>.{% endblocktranslate %}{% elif ready %}{% blocktranslate with email=user.email %}It goes to <b>{{ email }}</b>. Open the email on the iPhone or iPad and press <b>View in TestFlight</b>, then <b>Install</b>.{% endblocktranslate %}{% else %}{% blocktranslate with email=user.email %}It is not ready yet. It will go to <b>{{ email }}</b>.{% endblocktranslate %}{% endif %}</span></li>
+<li><span><b>{% translate "Sign in" %}</b><br>{% translate "With the same passkey as here." %}</span></li>
+<li><span><b>{% translate "Allow notifications" %}</b><br>{% translate "The bot sends its alerts there and does not start without them." %}</span></li>
+</ol>
+<div class="brk-acts"><a class="b-pri" href="https://apps.apple.com/app/testflight/id899247664" target="_blank" rel="noopener">{% include "icons/phone.svg" %}{% translate "Get TestFlight" %}</a>{% if ready %}<form method="post">{% csrf_token %}<button class="b-sec" type="submit" name="again" value="1">{% if sent %}{% translate "Send the invitation again" %}{% else %}{% translate "Send the invitation" %}{% endif %}</button></form>{% endif %}</div>
+<p class="devnote">{% include "icons/clock.svg" %}<span>{% translate "This step is marked done by itself once the app is signed in and notifications are on." %}</span></p>
+</section>
+{% endblock %}
