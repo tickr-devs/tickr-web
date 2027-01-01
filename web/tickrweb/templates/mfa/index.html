@@ -5,7 +5,7 @@
 {% block content %}
 <div class="ph"><h1 class="h1">{% translate "Security" %}</h1></div>
 {% if setup_at_login %}{# /login is tickr-auth's (context_processors.frame): what this page set no longer opens it, but still signs in to the apps and allauth's remaining pages, so the controls that remove or change an existing credential stay; those that add one are hidden (their pages lead back here, views._old_add). #}
-<div class="ban warning mid" role="note"><span class="gi">{% include "icons/alert.svg" %}</span><span class="bt"><b>{% translate "Sign-in has moved to tickr.bot’s own sign-in" %}</b><span>{% translate "The passkeys, password, authenticator app and recovery codes below belong to the old sign-in. tickr.bot’s sign-in page no longer asks for them, but the apps still can, so remove or change any you no longer trust. What tickr.bot’s sign-in still lacks, a password or an authenticator app, it asks for at your next sign-in with your passkey. This page will manage them soon." %}</span></span></div>
+<div class="ban warning mid" role="note"><span class="gi">{% include "icons/alert.svg" %}</span><span class="bt"><b>{% translate "Sign-in has moved to tickr.bot’s own sign-in" %}</b><span>{% translate "The passkeys, password, authenticator app and recovery codes below belong to the old sign-in. tickr.bot’s sign-in page no longer asks for them, but older versions of the apps still can, so remove or change any you no longer trust. What tickr.bot’s sign-in still lacks, a password or an authenticator app, it asks for at your next sign-in with your passkey. This page will manage them soon." %}</span></span></div>
 {% else %}
 <p class="lede">{% translate "Sign in with Face ID, Touch ID or your device's lock. Needed for the admin sections." %}</p>
 {% with n=authenticators.webauthn|length unused=authenticators.recovery_codes.get_unused_codes|length %}
@@ -23,7 +23,7 @@
 </section>
 {% endwith %}
 <section class="card"><div class="ch">{% translate "Password" as t %}{% include "app/label.html" with text=t %}</div>
-<dl class="kv"><div><dt>{% translate "Password" %}</dt><dd>{% if user.has_usable_password %}{% translate "Set" %}{% else %}<span class="dim">{% translate "Not set: you sign in with a passkey or an emailed code" %}</span>{% endif %}</dd></div></dl>
+<dl class="kv"><div><dt>{% translate "Password" %}</dt><dd>{% if user.has_usable_password %}{% translate "Set" %}{% elif setup_at_login %}<span class="dim">{% translate "Not set" %}</span>{% else %}<span class="dim">{% translate "Not set: you sign in with a passkey or an emailed code" %}</span>{% endif %}</dd></div></dl>
 {% if user.has_usable_password %}{% url 'account_change_password' as href %}{% translate "Change password" as label %}{% include "app/foot.html" with href=href label=label count=None %}{% elif not setup_at_login %}{% url 'account_set_password' as href %}{% translate "Set a password" as label %}{% include "app/foot.html" with href=href label=label count=None %}{% endif %}
 </section>
 {% if "totp" in MFA_SUPPORTED_TYPES %}

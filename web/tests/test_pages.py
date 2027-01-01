@@ -731,7 +731,8 @@ def test_while_sign_in_is_tickr_auths_nothing_offers_to_add_an_old_credential(se
     client.force_login(user)
     security = client.get("/account/2fa/").content.decode()
     for gone in (reverse("mfa_add_webauthn"), reverse("account_set_password"),
-                 reverse("mfa_activate_totp"), "Available after you set up an authenticator app"):
+                 reverse("mfa_activate_totp"), "Available after you set up an authenticator app",
+                 "you sign in with a passkey or an emailed code"):
         assert gone not in security, gone
     overview = client.get("/app").content.decode()
     assert "Add a passkey." not in overview
@@ -758,6 +759,7 @@ def test_without_the_whole_switch_security_and_overview_are_as_before(settings, 
     client.force_login(user)
     security = client.get("/account/2fa/").content.decode()
     assert "Sign-in has moved" not in security
+    assert "you sign in with a passkey or an emailed code" in security
     for offered in ('class="card shero', reverse("mfa_add_webauthn"),
                     reverse("account_set_password"), reverse("mfa_activate_totp")):
         assert offered in security, offered
