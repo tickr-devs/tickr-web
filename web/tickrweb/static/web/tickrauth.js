@@ -70,7 +70,8 @@
     const site = await fetch('/api/site/session', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrf },
-      body: JSON.stringify({ site_grant: done.site_grant }),
+      // The account read, when tickr-auth answers one, is what Security lists the sign-in with.
+      body: JSON.stringify({ site_grant: done.site_grant, account_read: done.account_read }),
     });
     if (!site.ok) return site.status === 403 ? 'refused' : 'down';
     if (done.grant) {

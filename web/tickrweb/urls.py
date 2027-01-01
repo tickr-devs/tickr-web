@@ -26,6 +26,8 @@ urlpatterns = [
         "account/recover/cancel", views.auth_page, {"page": "recover_cancel"}, name="recover_cancel"
     ),
     path("account/recover/setup", views.auth_page, {"page": "recover_setup"}, name="recover_setup"),
+    # Security: tickr-auth's page while the session holds an account read (views.security).
+    path("account/2fa/", views.security, name="security"),
     path("account/", include("allauth.urls")),
     # After allauth's URLs, so that reverse("account_login") gives /login.
     path("login", views.login_page, name="account_login"),
@@ -52,6 +54,8 @@ urlpatterns = [
     path("api/auth/", include("allauth.headless.urls")),
     # One passkey opens the site: tickr-auth's site grant becomes a session (tickrweb/sitegrant.py).
     path("api/site/session", sitegrant.session, name="site_session"),
+    # A newer account read after a change on Security (tickrweb/sitegrant.py).
+    path("api/site/account-read", sitegrant.account_read, name="site_account_read"),
     path("api/app/bot-grant", grants.bot_grant, name="bot_grant"),
     path("api/app/grant-key.pem", grants.grant_key, name="grant_key"),
     path(

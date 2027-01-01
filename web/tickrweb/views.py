@@ -11,6 +11,7 @@ from pathlib import Path
 
 from allauth.account.views import login as allauth_login
 from allauth.account.views import password_set as allauth_password_set
+from allauth.mfa.base.views import index as allauth_security
 from allauth.mfa.models import Authenticator
 from allauth.mfa.totp.views import activate_totp as allauth_activate_totp
 from allauth.mfa.webauthn.views import add_webauthn as allauth_add_webauthn
@@ -32,7 +33,7 @@ from django.utils.translation import get_language, ngettext
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from . import app_invite
+from . import app_invite, sitegrant
 from .invites import account_addresses, invite
 from .mail import failure_summary
 from .models import Subscriber
@@ -430,6 +431,23 @@ def _old_add(view):
 old_add_webauthn = _old_add(allauth_add_webauthn)
 old_password_set = _old_add(allauth_password_set)
 old_activate_totp = _old_add(allauth_activate_totp)
+
+
+def security(request):
+    """/account/2fa/, Security: while sign-in is tickr-auth's and the session holds an account
+    read, tickr-auth's page (account/security.html, web/security.js) lists and changes what the
+    account signs in with; otherwise, and with ?old, allauth's page of the old sign-in
+    (mfa/index.html), whose notice links ?signin: this page with no read, which starts with the
+    passkey sign-in that answers one."""
+    on = members_on() and request.user.is_authenticated and "old" not in request.GET
+    read = sitegrant.current_read(request) if on else None
+    if not on or (read is None and "signin" not in request.GET):
+        return allauth_security(request)
+    return render(request, "account/security.html", {
+        "bot_api": settings.BOT_API_ORIGIN,
+        "account_read": read or "",
+        "password_min": settings.SETUP_PASSWORD_MIN,
+    })
 
 
 def login_page(request):

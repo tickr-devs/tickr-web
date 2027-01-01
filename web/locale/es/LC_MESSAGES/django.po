@@ -2929,3 +2929,126 @@ msgstr "El inicio de sesión se ha trasladado al de tickr.bot. En Seguridad ver�
 
 msgid "None"
 msgstr "Ninguna"
+
+#, python-format
+msgid "%(n)s passkeys"
+msgstr "%(n)s llaves de acceso"
+
+msgid "1 passkey"
+msgstr "1 llave de acceso"
+
+msgid "Add a passkey (asks your passkey)"
+msgstr "Añadir una llave de acceso (pide su llave de acceso)"
+
+msgid "Add another passkey first, then remove this one."
+msgstr "Añada primero otra llave de acceso y después elimine esta."
+
+#, python-format
+msgid "Added %(date)s"
+msgstr "Añadida el %(date)s"
+
+msgid "Authenticator app set up"
+msgstr "App de autenticación configurada"
+
+msgid "Change password (asks your passkey)"
+msgstr "Cambiar la contraseña (pide su llave de acceso)"
+
+msgid "Manage with your passkey"
+msgstr "Gestionar con su llave de acceso"
+
+msgid "Old sign-in settings"
+msgstr "Ajustes del inicio de sesión anterior"
+
+msgid "One passkey signs you in to the site and your bot. A password together with an authenticator app is the way back in if you lose every passkey."
+msgstr "Una llave de acceso le permite entrar en el sitio y en su bot. Una contraseña junto con una app de autenticación es la forma de volver a entrar si pierde todas sus llaves de acceso."
+
+msgid "Open this page in Safari, Chrome or Edge."
+msgstr "Abra esta página en Safari, Chrome o Edge."
+
+msgid "Passkey added"
+msgstr "Llave de acceso añadida"
+
+msgid "Passkey removed"
+msgstr "Llave de acceso eliminada"
+
+msgid "Password saved"
+msgstr "Contraseña guardada"
+
+msgid "Removing a passkey, a new password or a new authenticator app signs out your apps and the bot’s web pages. Adding a passkey signs out nothing."
+msgstr "Eliminar una llave de acceso, una contraseña nueva o una app de autenticación nueva cierran la sesión en sus apps y en las páginas web del bot. Añadir una llave de acceso no cierra ninguna sesión."
+
+msgid "Save password (asks your passkey)"
+msgstr "Guardar la contraseña (pide su llave de acceso)"
+
+msgid "Saving it signs out your apps and the bot’s web pages."
+msgstr "Al guardarla se cierra la sesión en sus apps y en las páginas web del bot."
+
+msgid "Set a password (asks your passkey)"
+msgstr "Crear una contraseña (pide su llave de acceso)"
+
+msgid "Set up (asks your passkey)"
+msgstr "Configurar (pide su llave de acceso)"
+
+msgid "Set up again (asks your passkey)"
+msgstr "Configurar de nuevo (pide su llave de acceso)"
+
+msgid "Set. Works only together with the authenticator app"
+msgstr "Creada. Solo funciona junto con la app de autenticación"
+
+msgid "Sign in again"
+msgstr "Vuelva a iniciar sesión"
+
+msgid "That is your only passkey"
+msgstr "Es su única llave de acceso"
+
+msgid "That passkey didn’t confirm it"
+msgstr "Esa llave de acceso no lo confirmó"
+
+msgid "That passkey is already gone"
+msgstr "Esa llave de acceso ya no existe"
+
+msgid "The list shows what is left."
+msgstr "La lista muestra las que quedan."
+
+msgid "The old app stops working when you confirm. Confirming signs out your apps and the bot’s web pages."
+msgstr "La app anterior deja de funcionar cuando confirme. Al confirmar se cierra la sesión en sus apps y en las páginas web del bot."
+
+msgid "This browser can’t use passkeys"
+msgstr "Este navegador no puede usar llaves de acceso"
+
+msgid "This page reads what your account signs in with through a passkey sign-in, and the last one has ended or was made before this page. Sign in with your passkey to see it."
+msgstr "Esta página lee con qué inicia sesión su cuenta a través de un inicio de sesión con llave de acceso, y el último ha terminado o es anterior a esta página. Inicie sesión con su llave de acceso para verlo."
+
+msgid "Use a passkey of this account. Nothing changed."
+msgstr "Use una llave de acceso de esta cuenta. No ha cambiado nada."
+
+msgid "You can sign in with it now."
+msgstr "Ya puede iniciar sesión con ella."
+
+msgid "Your apps and the bot’s web pages ask you to sign in again."
+msgstr "Sus apps y las páginas web del bot le pedirán que vuelva a iniciar sesión."
+
+msgid "Your only passkey can’t be removed. Add another one first."
+msgstr "Su única llave de acceso no se puede eliminar. Añada otra primero."
+
+msgid "Your way back in isn’t complete"
+msgstr "Su forma de volver a entrar no está completa"
+
+#, python-format
+msgid "last used %(date)s"
+msgstr "usada por última vez el %(date)s"
+
+msgid "no password"
+msgstr "sin contraseña"
+
+msgid "not used yet"
+msgstr "aún sin usar"
+
+msgid "password set"
+msgstr "contraseña creada"
+
+msgid "The change is still reaching your bot"
+msgstr "El cambio todavía está llegando a su bot"
+
+msgid "Sign in again in a few seconds."
+msgstr "Vuelva a iniciar sesión en unos segundos."

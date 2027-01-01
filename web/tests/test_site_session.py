@@ -200,3 +200,83 @@ def test_the_pinned_key_is_tickr_auths():
 
     with open(settings.BASE_DIR / "tickrweb" / "keys" / "tickr-auth.pem", "rb") as f:
         assert serialization.load_pem_public_key(f.read()).key_size >= 2048
+
+
+def read(key=KEY, typ=sitegrant.READ_TYPE, sub="2", lifetime=604800, **change):
+    now = int(time.time())
+    claims = {"iss": ISS, "aud": ISS, "sub": sub, "token_use": "account-read", "iat": now,
+              "exp": now + lifetime, "sv": 0}
+    claims.update(change)
+    claims = {k: v for k, v in claims.items() if v is not None}
+    return jwt.encode(claims, key, algorithm="RS256", headers={"typ": typ})
+
+
+def sign_in_with(client, account_read):
+    return client.post("/api/site/session",
+                       json.dumps({"site_grant": grant(), "account_read": account_read}),
+                       content_type="application/json")
+
+
+def keep(client, account_read):
+    return client.post("/api/site/account-read", json.dumps({"account_read": account_read}),
+                       content_type="application/json")
+
+
+def test_a_sign_in_keeps_the_account_read_of_its_own_account():
+    member()
+    c = Client()
+    token = read()
+    assert sign_in_with(c, token).status_code == 204
+    assert c.session[sitegrant.SUB_KEY] == "2"
+    assert c.session[sitegrant.READ_KEY] == token
+
+
+@pytest.mark.parametrize("bad", [
+    read(sub="3"),  # another account's
+    read(key=OTHER),  # not signed with the pinned key
+    read(typ=sitegrant.TYPE),  # another token type
+    read(aud=AUD),  # meant for the site, not for tickr-auth
+    read(token_use="site-session"),
+    read(lifetime=-120),  # expired
+    "not a token",
+    17,
+])
+def test_a_refused_account_read_leaves_the_sign_in_as_it_is(bad):
+    member()
+    c = Client()
+    assert sign_in_with(c, bad).status_code == 204
+    assert c.session["_auth_user_id"]
+    assert sitegrant.READ_KEY not in c.session
+
+
+def test_a_newer_account_read_is_kept_only_for_the_signed_in_account():
+    member()
+    c = Client()
+    assert sign_in_with(c, read()).status_code == 204
+    newer = read(sv=1)
+    assert keep(c, newer).status_code == 204
+    assert c.session[sitegrant.READ_KEY] == newer
+    other = keep(c, read(sub="3"))
+    assert other.status_code == 403 and other.json() == {"error": "wrong_account"}
+    assert c.session[sitegrant.READ_KEY] == newer
+    assert keep(Client(), read()).status_code == 401  # no session
+    # A session the site opened otherwise names no tickr-auth account: nothing is kept.
+    c2 = Client()
+    c2.force_login(get_user_model().objects.get(email="anna@example.com"))
+    refused = keep(c2, read())
+    assert refused.status_code == 403 and sitegrant.READ_KEY not in c2.session
+
+
+def test_the_account_read_route_is_gone_while_the_site_grant_is_off(settings):
+    settings.SITE_GRANT_AUDIENCE = ""
+    assert keep(Client(), read()).status_code == 404
+
+
+@pytest.mark.parametrize("second", [None, read(sub="3"), read(key=OTHER)])
+def test_a_new_sign_in_without_a_good_read_drops_the_earlier_one(second):
+    member()
+    c = Client()
+    assert sign_in_with(c, read()).status_code == 204
+    assert sitegrant.READ_KEY in c.session
+    assert sign_in_with(c, second).status_code == 204
+    assert sitegrant.READ_KEY not in c.session and sitegrant.READ_END_KEY not in c.session

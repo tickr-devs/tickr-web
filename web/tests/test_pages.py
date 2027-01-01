@@ -765,3 +765,51 @@ def test_without_the_whole_switch_security_and_overview_are_as_before(settings, 
         assert offered in security, offered
     assert "Add a passkey." in client.get("/app").content.decode()
     assert client.get(reverse("mfa_activate_totp")).get("Location") != reverse("mfa_index")
+
+
+def _with_read(client, end_in=3600, token="r.e.ad"):
+    session = client.session
+    session["tickr_auth_sub"] = "2"
+    session["tickr_account_read"] = token
+    session["tickr_account_read_exp"] = int(time.time()) + end_in
+    session.save()
+    return client
+
+
+@pytest.mark.parametrize("language", ["en", "es"])
+def test_with_an_account_read_security_is_tickr_auths_page(settings, language):
+    _site_grant_on(settings)
+    client = _with_read(_owner_client(language))
+    html = client.get("/account/2fa/").content.decode()
+    assert 'data-read="r.e.ad"' in html and 'data-bot-api="https://api.tickr.bot"' in html
+    assert "web/security.js" in html and "web/tickrauth.js" in html and "web/qr.js" in html
+    for action in ("passkey-register", "password-set", "totp-enroll"):
+        assert f'data-act="{action}"' in html
+    assert 'href="?old=1"' in html
+    assert 'data-k="revocation_pending"' in html  # a sign-in right after a change: try shortly
+    assert reverse("mfa_add_webauthn") not in html and 'class="card shero weak' not in html
+    if language == "en":
+        # Every change but adding a passkey is said to sign out the apps before its button.
+        assert "Saving it signs out your apps and the bot’s web pages." in html
+        assert "Confirming signs out your apps and the bot’s web pages." in html
+        assert "Adding a passkey signs out nothing." in html
+
+
+def test_security_is_the_old_page_without_a_read_with_old_or_with_the_switch_off(settings):
+    _site_grant_on(settings)
+    client = _owner_client("en")
+    no_read = client.get("/account/2fa/").content.decode()
+    assert "Sign-in has moved" in no_read and 'href="?signin=1"' in no_read
+    _with_read(client, end_in=-1)
+    assert "web/security.js" not in client.get("/account/2fa/").content.decode()  # expired
+    _with_read(client)
+    assert "Sign-in has moved" in client.get("/account/2fa/?old=1").content.decode()
+    settings.SITE_GRANT_AUDIENCE = ""
+    off = client.get("/account/2fa/").content.decode()
+    assert "web/security.js" not in off and "Sign-in has moved" not in off
+
+
+def test_the_notices_sign_in_opens_the_page_with_no_read(settings):
+    _site_grant_on(settings)
+    html = _owner_client("en").get("/account/2fa/?signin=1").content.decode()
+    assert 'data-read=""' in html and "data-signin" in html
